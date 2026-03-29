@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,15 +25,27 @@ Route::post('/logout', [LoginController::class, 'logout'])
 
 // Access level 1 (Superadmin)
 
-Route::middleware(['auth', 'access:1'])->group(function () {
+Route::middleware(['auth', 'access:admin'])->group(function () {
     Route::get('/admin', function () {
-        return view('admin.admin');
+        $users = User::all();
+
+        return view('admin.admin', compact('users'));
     })->name('admin');
+
+    Route::get('/admin/user/{user}', function (User $user) {
+        return view('admin.user', compact('user'));
+    })->name('admin.user');
+});
+
+Route::middleware(['auth', 'access:inventory'])->group(function () {
+    Route::get('/inventory', function () {
+        return view('inventory.inventory');
+    })->name('inventory');
 });
 
 // Access level 7 (Normal users and above)
 
-Route::middleware(['auth', 'access:7'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('/profile', function () {
         return view('profile.profile');
     })->name('profile');
