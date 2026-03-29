@@ -30,7 +30,8 @@
         <div class="navbar-end gap-1">
             @auth
                 <p class="text-xs text-primary-content/80">
-                    {{ Str::before(Auth::user()->name ?? 'Guest', ' ') ?? 'Guest' }} - {{ Auth::user()->access_level ?? 8 }}
+                    {{ Str::before(Auth::user()->name ?? 'Guest', ' ') ?? 'Guest' }} -
+                    {{ Auth::user()->accessLevel->generic_level ?? 8 }}
                 </p>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf

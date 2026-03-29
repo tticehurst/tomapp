@@ -4,7 +4,6 @@
             <div class="card-body gap-4">
                 <div>
                     <h1 class="text-lg font-semibold text-base-content">Sign in</h1>
-                    <p class="text-xs text-base-content/50 mt-0.5">Welcome back to {{ config('app.name') }}</p>
                 </div>
 
                 <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-3">

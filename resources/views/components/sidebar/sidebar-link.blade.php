@@ -3,8 +3,7 @@
 ])
 
 @php
-    $user = Auth::user();
-    $userLevel = $user->access_level ?? 8; // guest fallback
+    $userLevel = Auth::user()->accessLevel->generic_level ?? 8; // guest fallback
 @endphp
 
 @if ($userLevel <= $access)

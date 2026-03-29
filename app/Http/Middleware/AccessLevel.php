@@ -16,7 +16,7 @@ class AccessLevel
      */
     public function handle(Request $request, Closure $next, int $level): Response
     {
-        $userLevel = Auth::user()->access_level ?? 8;
+        $userLevel = Auth::user()->accessLevel->generic_level ?? 8;
         if ($userLevel > $level) {
             abort(403);
         }

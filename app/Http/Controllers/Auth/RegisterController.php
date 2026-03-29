@@ -29,6 +29,8 @@ class RegisterController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        $user->accessLevel()->create();
+
         Auth::login($user);
 
         return redirect('/')->with('success', 'Account created! (You are now logged in)');
