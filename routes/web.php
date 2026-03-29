@@ -23,8 +23,8 @@ Route::post('/logout', [LoginController::class, 'logout'])
 
 Route::middleware(['auth', 'access:1'])->group(function () {
     Route::get('/admin', function () {
-        return 'Admin Page';
-    });
+        return view('admin.admin');
+    })->name('admin');
 });
 
 Route::middleware(['auth', 'access:7'])->group(function () {
