@@ -14,6 +14,11 @@ jobs:
       - uses: shivammathur/setup-php@15c43e89cdef867065b0213be354c2841860869e
         with:
           php-version: "8.5"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
       - uses: actions/checkout@v4
       - name: Copy .env
         run: php -r "file_exists('.env') || copy('.env.example', '.env');"
@@ -27,13 +32,9 @@ jobs:
         run: |
           mkdir -p database
           touch database/database.sqlite
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
 
       - name: Install NPM dependencies
-        run: npm ci
+        run: npm install
 
       - name: Build assets
         run: npm run build
