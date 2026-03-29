@@ -20,3 +20,15 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout')
     ->middleware('auth');
+
+Route::middleware(['auth', 'access:1'])->group(function () {
+    Route::get('/admin', function () {
+        return 'Admin Page';
+    });
+});
+
+Route::middleware(['auth', 'access:7'])->group(function () {
+    Route::get('/profile', function () {
+        return view('profile.profile');
+    })->name('profile');
+});

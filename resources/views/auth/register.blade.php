@@ -4,7 +4,6 @@
             <div class="card-body gap-4">
                 <div>
                     <h1 class="text-lg font-semibold text-base-content">Create account</h1>
-                    <p class="text-xs text-base-content/50 mt-0.5">Get started with {{ config('app.name') }}</p>
                 </div>
 
                 <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-3">

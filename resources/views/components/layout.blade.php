@@ -25,6 +25,7 @@
                 class="font-semibold text-base tracking-tight text-primary-content hover:text-primary-content/80 transition-colors ml-1">
                 {{ config('app.name') }}
             </a>
+            <p> - {{ Str::of(Route::currentRouteName() ?? 'Welcome')->ucFirst() }}</p>
         </div>
         <div class="navbar-end gap-1">
             @auth
@@ -51,7 +52,7 @@
     <!-- Success Toast -->
     @if (session('success'))
         <div class="toast toast-top toast-center z-50">
-            <div class="alert alert-success shadow-md">
+            <div class="alert alert-success shadow-md animate-fade-out">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 stroke-current" fill="none"
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
