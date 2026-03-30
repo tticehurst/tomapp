@@ -10,9 +10,10 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'profile_icon'])]
+#[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -38,6 +39,16 @@ class User extends Authenticatable
         return $this->hasOne(AccessLevel::class);
     }
 
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function updatedUsers()
+    {
+        return $this->hasMany(User::class, 'updated_by');
+    }
+
     protected static function booted(): void
     {
         static::creating(function (User $user) {
@@ -49,6 +60,10 @@ class User extends Authenticatable
 
         static::created(function (User $user) {
             $user->accessLevel()->create();
+        });
+
+        static::updating(function (User $user) {
+            $user->updated_by = Auth::user()?->id;
         });
     }
 }
