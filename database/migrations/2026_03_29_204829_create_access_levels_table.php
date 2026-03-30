@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->boolean('access_inventory')->default(false);
-            $table->boolean('access_users')->default(false);
             $table->boolean('access_tickets')->default(false);
             $table->boolean('access_admin')->default(false);
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
