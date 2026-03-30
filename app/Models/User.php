@@ -10,8 +10,9 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'profile_icon'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,11 +29,26 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'logged_in_at' => 'datetime',
         ];
     }
 
     public function accessLevel()
     {
         return $this->hasOne(AccessLevel::class);
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if (! $user->profile_icon) {
+                $uuid = Str::uuid();
+                $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
+            }
+        });
+
+        static::created(function (User $user) {
+            $user->accessLevel()->create();
+        });
     }
 }

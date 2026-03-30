@@ -5,7 +5,7 @@
         <ul class="list">
             @foreach ($users as $user)
                 <li class="list-row">
-                    <img class="size-10 rounded-box" src="https://img.daisyui.com/images/profile/demo/3@94.webp" />
+                    <img class="size-10 rounded-box" src="{{ $user->profile_icon }}" />
 
                     <div>
                         <div>{{ $user->name }}</div>

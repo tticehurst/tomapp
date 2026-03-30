@@ -28,8 +28,8 @@ class RegisterController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
-
-        $user->accessLevel()->create();
+        Auth::user()->logged_in_at = now();
+        Auth::user()->save();
 
         Auth::login($user);
 

@@ -23,6 +23,9 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
+            Auth::user()->logged_in_at = now();
+            Auth::user()->save();
+
             return redirect()->intended('/')->with('success', 'Welcome back '.Auth::user()->name.'!');
         }
 
