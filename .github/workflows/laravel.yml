@@ -2,7 +2,7 @@ name: Laravel
 
 on:
   pull_request:
-  on_demand:
+  workflow_dispatch:
 
 jobs:
   laravel-tests:
