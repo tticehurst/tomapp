@@ -32,17 +32,19 @@ Route::middleware(['auth', 'access:admin'])->group(function () {
         ->names('admin.user');
 });
 
-// Route::middleware(['auth', 'access:inventory'])->group(function () {
-//     Route::get('/inventory', function () {
-//         return view('inventory.inventory');
-//     })->name('inventory');
-// });
+Route::middleware(['auth', 'access:inventory'])->group(function () {
+    Route::get('/inventory', function () {
+        return view('inventory.inventory');
+    })->name('inventory');
+});
+
+Route::middleware(['auth', 'access:tickets'])->group(function () {
+    Route::get('/tickets', function () {
+        return view('tickets.tickets');
+    })->name('tickets');
+});
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileUserController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileUserController::class, 'update'])->name('profile.update');
 });
-
-// Route::get('/profile', function () {
-//     return view('profile.profile');
-// })->name('profile');
