@@ -1,0 +1,84 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class LoginUserTest extends TestCase
+{
+    /**
+     * A basic feature test example.
+     */
+    use RefreshDatabase;
+
+    public function test_get_login_page(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertStatus(200);
+    }
+
+    public function test_post_login_page_correct_credentials(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'first.last@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'first.last@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertArrayHasKey('success', session()->all());
+        $response->assertRedirect('/');
+    }
+
+    public function test_post_login_page_incorrect_credentials(): void
+    {
+        User::factory()->create([
+            'email' => 'first.last@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'first@example.com',
+            'password' => 'wrong-password',
+        ]);
+
+        $response->assertSessionHasErrors(['email' => __('auth.failed')]);
+    }
+
+    public function test_post_login_no_password_provided(): void
+    {
+        User::factory()->create([
+            'email' => 'first.last@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'first.last@example.com',
+            'password' => '',
+        ]);
+
+        $response->assertSessionHasErrors(['password']);
+    }
+
+    public function test_post_login_no_email_provided(): void
+    {
+        User::factory()->create([
+            'email' => 'first.last@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => '',
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+    }
+}

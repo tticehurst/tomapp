@@ -29,7 +29,7 @@ class LoginController extends Controller
             return redirect()->intended('/')->with('success', 'Welcome back '.Auth::user()->name.'!');
         }
 
-        return back()->withErrors(['email' => 'The provided credentials do not match our records.'])->onlyInput('email');
+        return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
     }
 
     public function logout(Request $request)
