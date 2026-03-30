@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Profile\ProfileUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,29 +13,36 @@ Route::get('/', function () {
 // Auth middleware
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'showForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login']);
+    Route::get('/login', [LoginController::class, 'index'])->name('login');
+    Route::post('/login', [LoginController::class, 'store']);
 
-    Route::get('/register', [RegisterController::class, 'showForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register']);
+    Route::get('/register', [RegisterController::class, 'index'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store']);
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout')
     ->middleware('auth');
 
-// Access level 1 (Superadmin)
+Route::middleware(['auth', 'access:admin'])->group(function () {
+    Route::get('/admin', [AdminUserController::class, 'index'])->name('admin');
 
-Route::middleware(['auth', 'access:1'])->group(function () {
-    Route::get('/admin', function () {
-        return view('admin.admin');
-    })->name('admin');
+    Route::resource('admin/user', AdminUserController::class)
+        ->only(['edit', 'update', 'destroy'])
+        ->names('admin.user');
 });
 
-// Access level 7 (Normal users and above)
+// Route::middleware(['auth', 'access:inventory'])->group(function () {
+//     Route::get('/inventory', function () {
+//         return view('inventory.inventory');
+//     })->name('inventory');
+// });
 
-Route::middleware(['auth', 'access:7'])->group(function () {
-    Route::get('/profile', function () {
-        return view('profile.profile');
-    })->name('profile');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [ProfileUserController::class, 'show'])->name('profile');
+    Route::put('/profile', [ProfileUserController::class, 'update'])->name('profile.update');
 });
+
+// Route::get('/profile', function () {
+//     return view('profile.profile');
+// })->name('profile');

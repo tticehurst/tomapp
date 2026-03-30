@@ -25,13 +25,23 @@
                 class="font-semibold text-base tracking-tight text-primary-content hover:text-primary-content/80 transition-colors ml-1">
                 {{ config('app.name') }}
             </a>
-            <p> - {{ Str::of(Route::currentRouteName() ?? 'Welcome')->ucFirst() }}</p>
+            <p> - {{ Str::headline(Route::currentRouteName() ?? 'Welcome') }}</p>
         </div>
         <div class="navbar-end gap-1">
             @auth
-                <p class="text-xs text-primary-content/80">
-                    {{ Str::before(Auth::user()->name ?? 'Guest', ' ') ?? 'Guest' }} - {{ Auth::user()->access_level ?? 8 }}
-                </p>
+                <div class="text-xs text-primary-content/80 flex flex-row items-center">
+                    <img src="{{ Auth::user()->profile_icon }}" alt="Profile Icon" class="size-6 rounded-box mr-2">
+                    <p>
+                        {{ Str::before(Auth::user()->name ?? 'Guest', ' ') }} -
+                        <span x-data="loginTimer({{ Auth::user()->logged_in_at?->timestamp ?? 0 }})">
+                            Logged in <span x-text="diff"></span>
+                        </span>
+                    </p>
+                    {{-- static one --}}
+                    {{-- Logged in at: {{ Auth::user()->logged_in_at?->diffForHumans() ?? 'N/A' }} --}}
+                    </p>
+                </div>
+
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit"

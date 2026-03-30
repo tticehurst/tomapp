@@ -3,7 +3,7 @@
         Navigation
     </p>
 
-    <x-sidebar.sidebar-link href="/" access="8">
+    <x-sidebar.sidebar-link href="/">
         <x-slot name="icon">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                 stroke-width="1.5">
@@ -14,52 +14,71 @@
         Home
     </x-sidebar.sidebar-link>
 
-    <x-sidebar.sidebar-link href="/profile" access="7">
-        <x-slot name="icon">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-        </x-slot>
-        Profile
-    </x-sidebar.sidebar-link>
-
-    <x-sidebar.sidebar-link href="/admin" access="1">
-        <x-slot name="icon">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-        </x-slot>
-        Admin
-    </x-sidebar.sidebar-link>
-
-    {{-- Extra items injected per-page --}}
-    {{ $slot ?? '' }}
-
-    <div x-data="{ isDark: localStorage.getItem('theme') === 'tomapp-dark' }" class="mt-auto border-t border-base-content/10 p-4">
-        <div class="flex items-center gap-3 group">
-
-            <div class="h-4 w-4">
-                <svg x-show="!isDark" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-orange-400" fill="none"
-                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    @auth
+        <x-sidebar.sidebar-link href="/profile">
+            <x-slot name="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707m12.728 12.728L5.121 5.121M19 12a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
-                <svg x-show="isDark" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-300"
-                    fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            </x-slot>
+            Profile
+        </x-sidebar.sidebar-link>
+
+        <x-sidebar.sidebar-link href="/admin" access="admin">
+            <x-slot name="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
+            </x-slot>
+            Admin
+        </x-sidebar.sidebar-link>
+
+        {{-- add separator --}}
+        <div class="border-t border-base-content/15 my-2 m-2"></div>
+
+        <x-sidebar.sidebar-link href="/inventory" access="inventory">
+            <x-slot name="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M20.25 7.5l-.625 10.125a3 3 0 01-3 3h-9.25a3 3 0 01-3-3L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                </svg>
+            </x-slot>
+            Inventory
+        </x-sidebar.sidebar-link>
+
+        {{-- Extra items injected per-page --}}
+        {{ $slot ?? '' }}
+    @endauth
+
+
+
+    <div x-data="{ isDark: localStorage.getItem('theme') === 'tomapp-dark' }" class="mt-auto border-t border-base-content/10 p-4 w-full overflow-hidden">
+        <div class="flex items-center justify-between gap-2 group w-full">
+
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="shrink-0 h-4 w-4">
+                    <svg x-show="!isDark" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-orange-400"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707m12.728 12.728L5.121 5.121M19 12a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <svg x-show="isDark" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-300"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </div>
+                <span class="text-sm font-medium truncate" x-text="isDark ? 'Dark Mode' : 'Light Mode'"></span>
             </div>
 
-            <span class="text-sm font-medium grow" x-text="isDark ? 'Dark Mode' : 'Light Mode'"></span>
-
-            <input type="checkbox" class="toggle toggle-primary toggle-sm" data-toggle-theme="tomapp-dark,tomapp"
-                data-act-class="ACTIVECLASS" x-model="isDark" />
+            <input type="checkbox" class="toggle toggle-primary toggle-sm shrink-0"
+                data-toggle-theme="tomapp-dark,tomapp" data-act-class="ACTIVECLASS" x-model="isDark" />
         </div>
     </div>
 </nav>

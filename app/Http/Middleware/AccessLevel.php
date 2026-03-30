@@ -14,11 +14,17 @@ class AccessLevel
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, int $level): Response
+    public function handle(Request $request, Closure $next, string $permission): Response
     {
-        $userLevel = Auth::user()->access_level ?? 8;
-        if ($userLevel > $level) {
-            abort(403);
+        // Check if user is logged in and has an accessLevel record
+        $access = Auth::user()?->accessLevel;
+
+        // We check if the specific column (e.g., 'access_inventory') exists and is true
+        // We prepend 'access_' if you want to just pass "inventory" as the argument
+        $column = "access_{$permission}";
+
+        if (! $access || ! $access->$column) {
+            abort(403, 'You do not have permission to access this section.');
         }
 
         return $next($request);

@@ -1,13 +1,17 @@
 @props([
-    'access' => 8, // default = guest
+    'access' => null,
 ])
 
 @php
-    $user = Auth::user();
-    $userLevel = $user->access_level ?? 8; // guest fallback
+    $showLink = true;
+
+    if ($access && Auth::check()) {
+        $column = "access_{$access}";
+        $showLink = (bool) Auth::user()->accessLevel->$column ?? false;
+    }
 @endphp
 
-@if ($userLevel <= $access)
+@if ($showLink)
     <a
         {{ $attributes->merge([
             'class' =>
@@ -15,7 +19,7 @@
         ]) }}>
 
         @if ($icon ?? false)
-            <span class="h-4 w-4 shrink-0">{{ $icon }}</span>
+            <span class="shrink-0">{{ $icon }}</span>
         @endif
 
         <span>{{ $slot }}</span>
