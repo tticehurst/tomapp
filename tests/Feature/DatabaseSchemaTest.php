@@ -60,7 +60,6 @@ class DatabaseSchemaTest extends TestCase
             'created_at',
             'updated_at',
             'access_inventory',
-            'access_users',
             'access_admin',
             'access_tickets',
             'user_id',
