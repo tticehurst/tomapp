@@ -24,6 +24,6 @@ jobs:
       - name: Create Database
         run: |
           mkdir -p database
-          touch database/database.sqlite
+          touch database/test_database.sqlite
       - name: Execute tests (Unit and Feature tests) via PHPUnit/Pest
         run: php artisan test
