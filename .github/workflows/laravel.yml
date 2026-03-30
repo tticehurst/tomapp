@@ -4,13 +4,12 @@ on:
   pull_request:
   workflow_dispatch:
 
-runs-on: self-hosted
 
 jobs:
   laravel-tests:
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - uses: actions/checkout@v4
