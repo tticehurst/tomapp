@@ -3,6 +3,9 @@ name: Laravel
 on:
   pull_request:
   workflow_dispatch:
+  push:
+    branches:
+      - development
 
 jobs:
   laravel-tests:
