@@ -38,8 +38,11 @@ jobs:
 
       - name: Build assets
         run: npm run build
-      - name: Execute tests (Unit and Feature tests) via PHPUnit/Pest
+
+      - name: Run Migrations
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: database/database.sqlite
+        run: php artisan migrate --force
+      - name: Execute tests (Unit and Feature tests) via PHPUnit/Pest
         run: php artisan test

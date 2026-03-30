@@ -44,7 +44,7 @@ class AdminUserController extends Controller
      */
     public function edit(User $user)
     {
-        return view('admin.user.edit', compact('user'));
+        return view('profile.profile', compact('user'));
     }
 
     /**
