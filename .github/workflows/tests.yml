@@ -70,17 +70,10 @@ jobs:
           chmod -R 777 storage bootstrap/cache
           mkdir -p database && touch database/test_database.sqlite
 
-      - name: Setup Chrome
-        uses: browser-actions/setup-chrome@v2
-        id: setup-chrome
-        with:
-          chrome-version: 147.0.7727.50
-          install-chromedriver: true
-
       - name: Install Dusk & ChromeDriver
         run: |
           php artisan dusk:install
-          php artisan dusk:chrome-driver 147.0.7727.50
+          php artisan dusk:chrome-driver --detect
 
       - name: Run Dusk browser tests
         run: php artisan dusk --without-tty -n
