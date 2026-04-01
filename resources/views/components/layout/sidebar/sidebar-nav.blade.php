@@ -3,7 +3,7 @@
         Navigation
     </p>
 
-    <x-sidebar.sidebar-link href="/">
+    <x-layout.sidebar.sidebar-link href="/">
         <x-slot name="icon">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                 stroke-width="1.5">
@@ -12,10 +12,10 @@
             </svg>
         </x-slot>
         Home
-    </x-sidebar.sidebar-link>
+    </x-layout.sidebar.sidebar-link>
 
     @auth
-        <x-sidebar.sidebar-link href="/profile">
+        <x-layout.sidebar.sidebar-link href="/profile">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" stroke-width="1.5">
@@ -24,9 +24,9 @@
                 </svg>
             </x-slot>
             Profile
-        </x-sidebar.sidebar-link>
+        </x-layout.sidebar.sidebar-link>
 
-        <x-sidebar.sidebar-link href="/admin" access="admin">
+        <x-layout.sidebar.sidebar-link href="/admin" access="admin">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" stroke-width="1.5">
@@ -36,12 +36,12 @@
                 </svg>
             </x-slot>
             Admin
-        </x-sidebar.sidebar-link>
+        </x-layout.sidebar.sidebar-link>
 
         {{-- add separator --}}
         <div class="border-t border-base-content/15 my-2 m-2"></div>
 
-        <x-sidebar.sidebar-link href="/inventory" access="inventory">
+        <x-layout.sidebar.sidebar-link href="/inventory" access="inventory">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
@@ -50,7 +50,7 @@
                 </svg>
             </x-slot>
             Inventory
-        </x-sidebar.sidebar-link>
+        </x-layout.sidebar.sidebar-link>
 
         {{-- Extra items injected per-page --}}
         {{ $slot ?? '' }}

@@ -1,4 +1,4 @@
-<x-layout>
+<x-layout.layout>
     <x-card.card>
         <x-slot name="header">List of users</x-slot>
 
@@ -47,4 +47,4 @@
             @endforeach
         </ul>
     </x-card.card>
-</x-layout>
+</x-layout.layout>

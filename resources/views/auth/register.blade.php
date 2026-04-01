@@ -1,4 +1,4 @@
-<x-layout>
+<x-layout.layout>
     <div class="flex items-center justify-center min-h-[calc(100vh-12rem)]">
         <div class="card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-sm">
             <div class="card-body gap-4">
@@ -63,4 +63,4 @@
             </div>
         </div>
     </div>
-</x-layout>
+</x-layout.layout>

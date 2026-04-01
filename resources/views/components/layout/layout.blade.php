@@ -37,8 +37,6 @@
                             Logged in <span x-text="diff"></span>
                         </span>
                     </p>
-                    {{-- static one --}}
-                    {{-- Logged in at: {{ Auth::user()->logged_in_at?->diffForHumans() ?? 'N/A' }} --}}
                     </p>
                 </div>
 
@@ -77,18 +75,9 @@
     @endif
 
     <!-- Shell: sidebar + content -->
-    <div class="flex flex-1">
+    <div class="flex flex-1 relative">
 
-        <!-- Sidebar -->
-        <aside id="sidebar"
-            class="bg-base-100 border-r border-base-content/15 shrink-0 flex flex-col overflow-hidden transition-[width] duration-200 ease-in-out"
-            :class="sidebarOpen ? 'w-[12.5%]' : 'w-0 border-r-0'">
-            <div class="flex-1 py-2 min-w-[12.5vw] whitespace-nowrap">
-                <x-sidebar>
-                    {{ $sidebar ?? '' }}
-                </x-sidebar>
-            </div>
-        </aside>
+        <x-layout.sidebar.sidebar></x-layout.sidebar.sidebar>
 
         <!-- Main column -->
         <div class="flex flex-col flex-1 min-w-0">
@@ -107,9 +96,7 @@
                 </span>
             </footer>
         </div>
-
     </div>
-
 </body>
 
 </html>
