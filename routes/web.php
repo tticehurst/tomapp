@@ -48,3 +48,21 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileUserController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileUserController::class, 'update'])->name('profile.update');
 });
+
+if (! app()->isProduction()) {
+    Route::get('/debug/db', function () {
+        return [
+            'db_database' => config('database.connections.sqlite.database'),
+            'env_db' => env('DB_DATABASE'),
+            'session_driver' => config('session.driver'),
+            'can_write' => is_writable(dirname(config('database.connections.sqlite.database'))),
+        ];
+    });
+
+    Route::get('/debug/opcache', function () {
+        return [
+            'opcache_enabled' => function_exists('opcache_get_status') && opcache_get_status()['opcache_enabled'],
+            'opcache_cache_full' => function_exists('opcache_get_status') && opcache_get_status()['cache_full'],
+        ];
+    });
+}
