@@ -98,4 +98,4 @@ jobs:
           touch database/test_database.sqlite
 
       - name: Execute browser tests with Laravel Dusk
-        run: php artisan dusk
+        run: php artisan dusk --without-tty -n
