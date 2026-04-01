@@ -69,8 +69,10 @@ jobs:
         run: |
           php -r "file_exists('.env') || copy('.env.dusk.ci', '.env');"
           php artisan key:generate
+          php artisan migrate --force
           chmod -R 777 storage bootstrap/cache
           mkdir -p database && touch database/test_database.sqlite
+          chmod -R 777 database
 
       - name: Install Dusk & ChromeDriver
         run: |
