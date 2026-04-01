@@ -74,12 +74,13 @@ jobs:
         uses: browser-actions/setup-chrome@v2
         id: setup-chrome
         with:
-          chrome-version: latest
+          chrome-version: 147.0.7727.50
+          install-chromedriver: true
 
       - name: Install Dusk & ChromeDriver
         run: |
           php artisan dusk:install
-          php artisan dusk:chrome-driver ${{ steps.setup-chrome.outputs.chrome-version }}
+          php artisan dusk:chrome-driver 147.0.7727.50
 
       - name: Run Dusk browser tests
         run: php artisan dusk --without-tty -n
