@@ -98,7 +98,13 @@
 
             <footer
                 class="px-6 py-3 bg-base-100 border-t border-base-content/15 text-base-content/45 text-xs flex items-center">
-                <span>© {{ date('Y') }} {{ config('app.name') }}</span>
+                <span>© {{ date('Y') }} {{ config('app.name') }} -
+                    <a href="https://github.com/tticehurst/tomapp/commit/{{ env('COMMIT_REF') }}" target="_blank"
+                        rel="noopener noreferrer"
+                        class="underline text-secondary hover:text-secondary/80 transition-colors">
+                        #{{ Str::limit(env('COMMIT_REF'), 7, '') }}
+                    </a>
+                </span>
             </footer>
         </div>
 
