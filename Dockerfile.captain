@@ -2,7 +2,7 @@ FROM composer:2 AS composer_build
 
 WORKDIR /app
 
-COPY . .
+COPY composer.json composer.lock ./
 
 RUN composer install \
     --no-dev \
@@ -12,7 +12,9 @@ RUN composer install \
     --no-scripts
 
 
-FROM node:22-alpine AS node_build
+COPY . .
+
+FROM node:24-alpine AS node_build
 
 WORKDIR /app
 
@@ -22,9 +24,8 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+
 RUN pnpm run build
-
-
 
 FROM alpine:3.23
 
@@ -57,46 +58,40 @@ RUN apk add --no-cache \
     curl \
     tini
 
-RUN mkdir -p /run/apache2 && chown apache:apache /run/apache2
-
-RUN sed -i \
-    's|/var/www/localhost/htdocs|/var/www/html/public|g' \
-    /etc/apache2/httpd.conf
-
-RUN sed -i '/LoadModule rewrite_module/s/#//g' /etc/apache2/httpd.conf
-
-RUN printf '<Directory "/var/www/html/public">\n\
+# Apache + PHP config consolidated into one layer
+RUN mkdir -p /run/apache2 && chown apache:apache /run/apache2 \
+    && sed -i \
+        -e 's|/var/www/localhost/htdocs|/var/www/html/public|g' \
+        -e '/LoadModule rewrite_module/s/#//g' \
+        /etc/apache2/httpd.conf \
+    && printf '<Directory "/var/www/html/public">\n\
     Options Indexes FollowSymLinks\n\
     AllowOverride All\n\
     Require all granted\n\
-</Directory>\n' >> /etc/apache2/httpd.conf
-
-RUN sed -i 's/variables_order = .*/variables_order = "EGPCS"/' /etc/php84/php.ini
-RUN echo "error_log = /proc/self/fd/2" >> /etc/php84/php.ini \
- && echo "log_errors = On" >> /etc/php84/php.ini
-RUN printf 'opcache.enable=1\n\
+</Directory>\n' >> /etc/apache2/httpd.conf \
+    && sed -i 's/variables_order = .*/variables_order = "EGPCS"/' /etc/php84/php.ini \
+    && echo "error_log = /proc/self/fd/2" >> /etc/php84/php.ini \
+    && echo "log_errors = On" >> /etc/php84/php.ini \
+    && printf 'opcache.enable=1\n\
 opcache.memory_consumption=128\n\
 opcache.interned_strings_buffer=8\n\
 opcache.max_accelerated_files=10000\n\
 opcache.validate_timestamps=0\n\
-opcache.fast_shutdown=1\n' \
-    > /etc/php84/conf.d/opcache-optimized.ini
+opcache.fast_shutdown=1\n' > /etc/php84/conf.d/opcache-optimized.ini
+
 WORKDIR /var/www/html
 
 COPY --from=composer_build --chown=apache:apache /app /var/www/html
-
 COPY --from=node_build --chown=apache:apache /app/public/build /var/www/html/public/build
-
 COPY --chown=apache:apache .env.production /var/www/html/.env
 
 RUN mkdir -p \
-    /var/www/html/storage/framework/sessions \
-    /var/www/html/storage/framework/views \
-    /var/www/html/storage/framework/cache \
-    /var/www/html/storage/logs \
-    /var/www/html/bootstrap/cache \
-    /var/www/html/database \
-    /var/www/html/database/data \
+        /var/www/html/storage/framework/sessions \
+        /var/www/html/storage/framework/views \
+        /var/www/html/storage/framework/cache \
+        /var/www/html/storage/logs \
+        /var/www/html/bootstrap/cache \
+        /var/www/html/database/data \
     && chown -R apache:apache \
         /var/www/html/storage \
         /var/www/html/bootstrap/cache \
