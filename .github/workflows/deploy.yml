@@ -21,7 +21,7 @@ jobs:
           ref: caprover
 
       - name: Tarball code
-        run: tar -c deploy.tar .
+        run: tar -cf deploy.tar .
 
       - name: Deploy to CapRover
         uses: caprover/deploy-from-github@main
