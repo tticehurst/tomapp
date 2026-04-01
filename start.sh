@@ -1,8 +1,16 @@
 #!/bin/sh
 set -e
-set -a
-. /var/www/html/.env
-set +a
+
+while IFS='=' read -r key value; do
+    case "$key" in
+        '#'*|'') continue ;;
+    esac
+    # Strip inline comments and surrounding quotes from value
+    value=$(echo "$value" | sed 's/#.*//' | sed 's/^["'\'']//' | sed 's/["'\'']$//' | xargs)
+    if [ -z "$(eval echo \"\$$key\")" ]; then
+        export "$key=$value"
+    fi
+done < /var/www/html/.env
 
 chown -R apache:apache "$(dirname "$DB_DATABASE")"
 chmod -R 775 "$(dirname "$DB_DATABASE")"
