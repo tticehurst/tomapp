@@ -60,12 +60,14 @@ jobs:
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
           restore-keys: ${{ runner.os }}-composer-
 
-      - name: Install dependencies
+      - name: Install dependencies (composer)
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
+      - name: Build assets (Node)
+        run: npm install -g pnpm && pnpm install && pnpm run build
       - name: Bootstrap application
         run: |
-          php -r "file_exists('.env') || copy('.env.production', '.env');"
+          php -r "file_exists('.env') || copy('.env.dusk.ci', '.env');"
           php artisan key:generate
           chmod -R 777 storage bootstrap/cache
           mkdir -p database && touch database/test_database.sqlite
@@ -73,7 +75,26 @@ jobs:
       - name: Install Dusk & ChromeDriver
         run: |
           php artisan dusk:install
-          php artisan dusk:chrome-driver --detect
+          google-chrome --version
+          php artisan dusk:chrome-driver $(google-chrome --version | grep -oP '\d+' | head -1)
+
+      - name: Start Laravel server
+        run: php artisan serve --no-reload &
 
       - name: Run Dusk browser tests
         run: php artisan dusk --without-tty -n
+
+      - name: Upload Screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: tests/Browser/screenshots
+
+      # If there's a failure, upload the Dusk console logs as an artifact
+      - name: Upload Console Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: console
+          path: tests/Browser/console
