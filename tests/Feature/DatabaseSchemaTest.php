@@ -25,7 +25,7 @@ class DatabaseSchemaTest extends TestCase
 
     public function test_users_table_has_correct_columns(): void
     {
-        $this->assertTrue(Schema::hasColumns('users', [
+        $expectedColumns = [
             'id',
             'name',
             'email',
@@ -38,21 +38,42 @@ class DatabaseSchemaTest extends TestCase
             'profile_icon',
             'logged_in_at',
             'updated_by',
-        ]));
+        ];
+
+        // Get the actual columns from the database
+        $actualColumns = Schema::getColumnListing('users');
+
+        // Sort both so the order doesn't cause a false failure
+        sort($expectedColumns);
+        sort($actualColumns);
+
+        $this->assertEquals(
+            $expectedColumns,
+            $actualColumns
+        );
     }
 
-    public function test_access_level_table_hsa_correct_columns(): void
+    public function test_access_level_table_has_correct_columns(): void
     {
-        $this->assertTrue(Schema::hasColumns('access_levels', [
-            'id',
+        $expectedColumns = [
+            'id', // Don't forget your primary key!
             'created_at',
             'updated_at',
-            // custom ones below
             'access_inventory',
             'access_admin',
             'access_tickets',
-            'access_users',
             'user_id',
-        ]));
+        ];
+
+        // Get the actual columns from the database
+        $actualColumns = Schema::getColumnListing('access_levels');
+
+        // Sort both so the order doesn't cause a false failure
+        sort($expectedColumns);
+        sort($actualColumns);
+
+        $this->assertEquals(
+            $expectedColumns,
+            $actualColumns);
     }
 }
