@@ -78,7 +78,7 @@ jobs:
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
       - name: Install chromium-browser
-        run: apt-get install -y chromium-browser
+        run: apt-get update && apt-get install -y chromium-browser
 
       - name: Install Laravel Dusk
         run: php artisan dusk:install
