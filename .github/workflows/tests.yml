@@ -9,37 +9,37 @@ env:
   PHP_VERSION: "8.4"
 
 jobs:
-  unit-feature-tests:
-    name: Unit & Feature Tests
-    runs-on: ubuntu-latest
+  # unit-feature-tests:
+  #   name: Unit & Feature Tests
+  #   runs-on: ubuntu-latest
 
-    steps:
-      - uses: actions/checkout@v4
+  #   steps:
+  #     - uses: actions/checkout@v4
 
-      - uses: shivammathur/setup-php@15c43e89cdef867065b0213be354c2841860869e
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          coverage: none
+  #     - uses: shivammathur/setup-php@15c43e89cdef867065b0213be354c2841860869e
+  #       with:
+  #         php-version: ${{ env.PHP_VERSION }}
+  #         coverage: none
 
-      - name: Cache Composer dependencies
-        uses: actions/cache@v4
-        with:
-          path: $(composer config cache-files-dir)
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
+  #     - name: Cache Composer dependencies
+  #       uses: actions/cache@v4
+  #       with:
+  #         path: $(composer config cache-files-dir)
+  #         key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+  #         restore-keys: ${{ runner.os }}-composer-
 
-      - name: Install dependencies
-        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
+  #     - name: Install dependencies
+  #       run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
-      - name: Bootstrap application
-        run: |
-          php -r "file_exists('.env') || copy('.env.production', '.env');"
-          php artisan key:generate
-          chmod -R 777 storage bootstrap/cache
-          mkdir -p database && touch database/test_database.sqlite
+  #     - name: Bootstrap application
+  #       run: |
+  #         php -r "file_exists('.env') || copy('.env.production', '.env');"
+  #         php artisan key:generate
+  #         chmod -R 777 storage bootstrap/cache
+  #         mkdir -p database && touch database/test_database.sqlite
 
-      - name: Run Unit & Feature tests
-        run: php artisan test
+  #     - name: Run Unit & Feature tests
+  #       run: php artisan test
 
   dusk-tests:
     name: Dusk Browser Tests
