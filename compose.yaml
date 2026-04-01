@@ -1,0 +1,11 @@
+services:
+    app:
+        image: tomapp
+        ports:
+            - "8000:80"
+        environment:
+            APP_KEY: base64:oGcPjrqUrL75wiaSY/FZLNnHNdXa64Oyns/c+YcDJZ4=
+            APP_URL: http://192.168.0.65:8000
+            APP_DEBUG: true
+        volumes:
+            - ./DOCKER_DB:/var/www/html/database/data
