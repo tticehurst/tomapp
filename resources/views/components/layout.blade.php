@@ -25,7 +25,7 @@
                 class="font-semibold text-base tracking-tight text-primary-content hover:text-primary-content/80 transition-colors ml-1">
                 {{ config('app.name') }}
             </a>
-            <p> - {{ Str::headline(Route::currentRouteName() ?? 'Welcome') }}</p>
+            <p> - {{ request()->routeIs('welcome') ? 'Welcome' : Str::headline(Route::currentRouteName()) }}</p>
         </div>
         <div class="navbar-end gap-1">
             @auth
