@@ -5,7 +5,7 @@
 </div>
 
 <aside id="sidebar"
-    class="top-11 bg-base-100 border-r border-base-content/15 flex flex-col overflow-hidden transition-[width,transform] duration-200 ease-in-out
+    class="bg-base-100 border-r border-base-content/15 flex flex-col overflow-hidden transition-[width,transform] duration-200 ease-in-out
            fixed inset-y-0 left-0 z-30
            md:relative md:inset-y-auto md:left-auto md:z-auto md:shrink-0"
     :class="{
