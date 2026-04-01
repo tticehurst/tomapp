@@ -72,7 +72,8 @@ RUN printf '<Directory "/var/www/html/public">\n\
 </Directory>\n' >> /etc/apache2/httpd.conf
 
 RUN sed -i 's/variables_order = .*/variables_order = "EGPCS"/' /etc/php84/php.ini
-
+RUN echo "error_log = /proc/self/fd/2" >> /etc/php84/php.ini \
+ && echo "log_errors = On" >> /etc/php84/php.ini
 RUN printf 'opcache.enable=1\n\
 opcache.memory_consumption=128\n\
 opcache.interned_strings_buffer=8\n\
