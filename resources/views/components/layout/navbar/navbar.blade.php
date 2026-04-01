@@ -15,7 +15,7 @@
     </div>
     <div class="navbar-center">
         <p class="text-base text-primary-content/70">
-            {{ request()->routeIs('welcome') ? 'Welcome' : Str::headline(Route::currentRouteName()) }}
+            {{ request()->routeIs('welcome') ? 'Welcome' : Str::replace('.', ' / ', Str::headline(Route::currentRouteName())) }}
         </p>
     </div>
     <div class="navbar-end gap-1">
