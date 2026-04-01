@@ -1,3 +1,3 @@
-<x-layout>
+<x-layout.layout>
 
-</x-layout>
+</x-layout.layout>
