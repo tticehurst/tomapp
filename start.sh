@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
-export $(grep -v '^#' /var/www/html/.env | xargs)
+set -a
+. /var/www/html/.env
+set +a
 
 chown -R apache:apache "$(dirname "$DB_DATABASE")"
 chmod -R 775 "$(dirname "$DB_DATABASE")"
