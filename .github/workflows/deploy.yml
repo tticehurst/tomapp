@@ -1,0 +1,45 @@
+name: Deploy to caprover
+on:
+  push:
+    branches:
+      - caprover
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Confirm to proceed with the deployment"
+        required: true
+        default: "no"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get manual user confirmation and assert permitted release branch in use
+        run: |
+          if [[ "${{ github.event.inputs.confirm}}" == "yes" ]]; then
+          echo "Manual user input confirmed, proceeding with the workflow."
+          else
+              echo "Manual user input not confirmed, exiting workflow."
+              exit 1
+          fi
+
+          echo branch is ${{ github.ref_name }}
+          if [[ "${{ github.ref_name}}" != "caprover" ]]; then
+          echo "This workflow can only be run on the 'caprover' branch."
+          exit 1
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: caprover
+
+      - name: Tarball code
+        run: tar -c deploy.tar .
+
+      - name: Deploy to CapRover
+        uses: caprover/deploy-from-github@main
+        with:
+          server: ${{ secrets.CAPROVER_URL }}
+          app: ${{ secrets.CAPROVER_APP }}
+          token: ${{ secrets.CAPROVER_TOKEN }}
