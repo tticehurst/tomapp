@@ -3,7 +3,9 @@ name: Laravel PhpUnit Tests
 on:
   pull_request:
   workflow_dispatch:
-
+  push:
+    branches:
+      - caprover
 
 jobs:
   laravel-tests:
