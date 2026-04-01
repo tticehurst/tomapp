@@ -8,7 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen flex flex-col bg-base-200 font-sans text-sm" x-data="{ sidebarOpen: true }">
+<body class="min-h-screen flex flex-col bg-base-200 font-sans text-sm" x-data="{ sidebarOpen: window.innerWidth >= 768 }">
 
     <!-- Navbar -->
     <x-layout.navbar.navbar></x-layout.navbar.navbar>

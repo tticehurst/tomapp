@@ -56,8 +56,6 @@
         {{ $slot ?? '' }}
     @endauth
 
-
-
     <div x-data="{ isDark: localStorage.getItem('theme') === 'tomapp-dark' }" class="mt-auto border-t border-base-content/10 p-4 w-full overflow-hidden">
         <div class="flex items-center justify-between gap-2 group w-full">
 

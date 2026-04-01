@@ -9,10 +9,8 @@
            fixed inset-y-0 left-0 z-30
            md:relative md:inset-y-auto md:left-auto md:z-auto md:shrink-0"
     :class="{
-        // Desktop: width toggle
         'md:w-[12.5%]': sidebarOpen,
         'md:w-0 md:border-r-0': !sidebarOpen,
-        // Mobile: translate toggle, fixed width
         'translate-x-0': sidebarOpen,
         '-translate-x-full': !sidebarOpen,
     }">
