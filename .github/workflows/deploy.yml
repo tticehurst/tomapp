@@ -12,23 +12,9 @@ on:
 
 jobs:
   deploy:
+    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'yes' && github.ref_name == 'caprover') || (github.event_name == 'push' && github.ref_name == 'caprover')
     runs-on: ubuntu-latest
     steps:
-      - name: Get manual user confirmation and assert permitted release branch in use
-        run: |
-          if [[ "${{ github.event.inputs.confirm}}" == "yes" ]]; then
-          echo "Manual user input confirmed, proceeding with the workflow."
-          else
-              echo "Manual user input not confirmed, exiting workflow."
-              exit 1
-          fi
-
-          echo branch is ${{ github.ref_name }}
-          if [[ "${{ github.ref_name}}" != "caprover" ]]; then
-          echo "This workflow can only be run on the 'caprover' branch."
-          exit 1
-          fi
-
       - name: Checkout code
         uses: actions/checkout@v4
         with:
