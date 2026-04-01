@@ -19,6 +19,9 @@ jobs:
         with:
           ref: caprover
 
+      - name: Write commit ref to file
+        run: echo "COMMIT_REF=${{ github.sha }}" >> .env.production
+
       - name: Tarball code
         run: tar -cf deploy.tar .
 
