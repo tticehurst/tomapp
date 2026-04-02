@@ -41,3 +41,4 @@ Dockerfile.captain
 phpunit.xml
 README.md
 docker_data/
+bin/

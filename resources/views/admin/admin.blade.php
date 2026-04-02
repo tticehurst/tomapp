@@ -1,49 +1,54 @@
 <x-layout.layout>
     <x-card.card>
         <x-slot name="header">List of users</x-slot>
-
-        <ul class="list">
+        {{-- make a divider --}}
+        <div class="divider m-0"></div>
+        <ul>
             @foreach ($users as $user)
-                <li class="list-row">
-                    <img class="size-10 rounded-box" src="{{ $user->profile_icon }}" />
+                <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="avatar shrink-0 size-10 rounded-box">
+                            <img src="{{ $user->profile_icon }}" alt="{{ $user->name }}" />
+                        </div>
 
-                    <div>
-                        <div>{{ $user->name }}</div>
-                        <div class="text-xs uppercase font-semibold opacity-60">{{ $user->email }}</div>
+                        <div class="min-w-0">
+                            <div class="font-semibold truncate">{{ $user->name }}</div>
+                            <div class="tooltip tooltip-bottom before:text-xs" data-tip="{{ $user->email }}">
+                                <p class="text-xs opacity-60 truncate">{{ $user->email }}</p>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="text-xs font-semibold opacity-60 mr-5">
-                        <div class="uppercase font-extrabold">Access:</div>
-
+                    <div class="flex flex-wrap gap-1 sm:justify-center">
                         @foreach ($user->accessLevel->toArray() as $key => $value)
                             @if (str_starts_with($key, 'access_'))
-                                <div class="flex justify-between gap-5">
+                                <div
+                                    class="badge badge-sm gap-1 {{ $value === 1 ? 'badge-success' : 'badge-ghost opacity-50' }}">
                                     <span>{{ Str::headline(str_replace('access_', '', $key)) }}</span>
-                                    <span class="font-bold text-right tabular-nums">{{ $value }}</span>
                                 </div>
                             @endif
                         @endforeach
                     </div>
 
-                    <div class="flex flex-col justify-center gap-2">
-                        <a href="{{ route('admin.user.edit', $user) }}" class="w-full">
-                            <button class="btn btn-secondary btn-sm w-16">
-                                Edit
-                            </button>
+                    <div class="flex gap-2 sm:justify-end shrink-0">
+                        <a href="{{ route('admin.user.edit', $user) }}"
+                            class="btn btn-secondary btn-sm flex-1 sm:flex-none">
+                            Edit
                         </a>
 
-                        <form action="{{ route('admin.user.destroy', $user) }}" method="POST" class="w-full">
+                        <form action="{{ route('admin.user.destroy', $user) }}" method="POST"
+                            class="flex-1 sm:flex-none">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-warning btn-sm w-16"
+                            <button type="submit" class="btn btn-warning btn-sm w-full"
                                 onclick="return confirm('Are you sure you want to delete this user?')">
                                 Delete
                             </button>
                         </form>
-
                     </div>
-
                 </li>
+
+                <div class="divider m-0"></div>
             @endforeach
         </ul>
     </x-card.card>

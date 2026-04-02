@@ -27,6 +27,56 @@ class AccessLevelMiddlewareTest extends TestCase
         return $user;
     }
 
+    protected function signInWithAccessLevelAdmin(): User
+    {
+        $user = User::factory()->create([
+            'email' => 'first.last@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        if ($user instanceof User) {
+            $user->accessLevel->access_admin = 1;
+            $user->accessLevel->save();
+            $this->actingAs($user);
+        }
+
+        return $user;
+    }
+
+    protected function signInWithAccessLevelInventory(): User
+    {
+        $user = User::factory()->create([
+            'email' => 'first.last@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        if ($user instanceof User) {
+            $user->accessLevel->access_inventory = 1;
+            $user->accessLevel->save();
+            $this->actingAs($user);
+        }
+
+        return $user;
+    }
+
+    protected function signInWithAccessLevelTickets(): User
+    {
+        $user = User::factory()->create([
+            'email' => 'first.last@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        if ($user instanceof User) {
+            $user->accessLevel->access_tickets = 1;
+            $user->accessLevel->save();
+            $this->actingAs($user);
+        }
+
+        return $user;
+    }
+
+    // actual tests
+
     public function test_unauthenticated_user_can_get_homepage(): void
     {
         $response = $this->get('/');
@@ -106,4 +156,79 @@ class AccessLevelMiddlewareTest extends TestCase
     }
 
     // TODO - finish with all the access levels
+
+    // Admin tests
+    public function test_authenticated_user_with_access_level_admin_get_admin_page(): void
+    {
+        $this->signInWithAccessLevelAdmin();
+
+        $response = $this->get('/admin');
+        $response->assertStatus(200);
+    }
+
+    public function test_authenticated_user_with_access_level_admin_get_inventory_page(): void
+    {
+        $this->signInWithAccessLevelAdmin();
+
+        $response = $this->get('/inventory');
+        $response->assertStatus(403);
+    }
+
+    public function test_authenticated_user_with_access_level_admin_get_tickets_page(): void
+    {
+        $this->signInWithAccessLevelAdmin();
+
+        $response = $this->get('/tickets');
+        $response->assertStatus(403);
+    }
+
+    // Inventory tests
+    public function test_authenticated_user_with_access_level_inventory_get_inventory_page(): void
+    {
+        $this->signInWithAccessLevelInventory();
+
+        $response = $this->get('/inventory');
+        $response->assertStatus(200);
+    }
+
+    public function test_authenticated_user_with_access_level_inventory_get_admin_page(): void
+    {
+        $this->signInWithAccessLevelInventory();
+
+        $response = $this->get('/admin');
+        $response->assertStatus(403);
+    }
+
+    public function test_authenticated_user_with_access_level_inventory_get_tickets_page(): void
+    {
+        $this->signInWithAccessLevelInventory();
+
+        $response = $this->get('/tickets');
+        $response->assertStatus(403);
+    }
+
+    // Ticket tests
+    public function test_authenticated_user_with_access_level_tickets_get_tickets_page(): void
+    {
+        $this->signInWithAccessLevelTickets();
+
+        $response = $this->get('/tickets');
+        $response->assertStatus(200);
+    }
+
+    public function test_authenticated_user_with_access_level_tickets_get_admin_page(): void
+    {
+        $this->signInWithAccessLevelTickets();
+
+        $response = $this->get('/admin');
+        $response->assertStatus(403);
+    }
+
+    public function test_authenticated_user_with_access_level_tickets_get_inventory_page(): void
+    {
+        $this->signInWithAccessLevelTickets();
+
+        $response = $this->get('/inventory');
+        $response->assertStatus(403);
+    }
 }
