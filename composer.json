@@ -37,7 +37,7 @@
     "scripts": {
         "setup": [
             "composer install",
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php -r \"file_exists('.env') || copy('.env.production', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
             "npm install",
@@ -50,6 +50,10 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"
+        ],
+        "test-dusk": [
+            "@php artisan config:clear --ansi",
+            "@php artisan dusk"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
