@@ -92,9 +92,8 @@ jobs:
           mkdir -p database
           chmod -R 777 database
 
-      - name: Install Dusk & ChromeDriver
+      - name: Install Dusk chrome driver
         run: |
-          php artisan dusk:install
           google-chrome --version
           php artisan dusk:chrome-driver $(google-chrome --version | grep -oP '\d+' | head -1)
 
@@ -102,7 +101,7 @@ jobs:
         run: php artisan serve --no-reload &
 
       - name: Run Dusk browser tests
-        run: php artisan dusk --without-tty -n
+        run: php artisan dusk --without-tty
 
       - name: Upload Screenshots
         if: failure()

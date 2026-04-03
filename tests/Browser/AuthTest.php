@@ -27,7 +27,8 @@ class AuthTest extends DuskTestCase
                 ->type('email', $user->email)
                 ->type('password', 'password')
                 ->press('login')
-                ->assertPathIs('/');
+                ->waitForRoute('welcome', [], 10)
+                ->assertRouteIs('welcome');
         });
     }
 }
