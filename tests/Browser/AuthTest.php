@@ -4,6 +4,7 @@ namespace Tests\Browser;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
@@ -29,7 +30,7 @@ class AuthTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user) {
             $browser->visit('/')
-                ->clickAndWaitForReload('@login-header')
+                ->clickAndWaitForReload('@login-navbar')
                 ->assertRouteIs('login')
                 ->type('email', $user->email)
                 ->type('password', 'password')
@@ -43,7 +44,7 @@ class AuthTest extends DuskTestCase
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/')
-                ->clickAndWaitForReload('@login-header')
+                ->clickAndWaitForReload('@login-navbar')
                 ->assertRouteIs('login')
                 ->type('email', 'invalid@example.com')
                 ->type('password', 'invalidpassword')
@@ -54,13 +55,30 @@ class AuthTest extends DuskTestCase
         });
     }
 
+    public function test_login_with_valid_credentials_can_see_name_in_navbar(): void
+    {
+        $user = $this->createUser();
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $browser->visit('/')
+                ->clickAndWaitForReload('@login-navbar')
+                ->assertRouteIs('login')
+                ->type('email', $user->email)
+                ->type('password', 'password')
+                ->press('@login-submit')
+                ->waitForRoute('welcome', [], 10)
+                ->assertRouteIs('welcome')
+                ->assertSeeIn('@username-navbar', Str::before($user->name, ' '));
+        });
+    }
+
     public function test_logout(): void
     {
         $user = $this->createUser();
 
         $this->browse(function (Browser $browser) use ($user) {
             $browser->visit('/')
-                ->clickAndWaitForReload('@login-header')
+                ->clickAndWaitForReload('@login-navbar')
                 ->assertRouteIs('login')
                 ->type('email', $user->email)
                 ->type('password', 'password')
@@ -68,7 +86,7 @@ class AuthTest extends DuskTestCase
                 ->waitForRoute('welcome', [], 10)
                 ->assertRouteIs('welcome');
 
-            $browser->press('@logout-header')
+            $browser->press('@logout-navbar')
                 ->waitForRoute('welcome', [], 10)
                 ->assertRouteIs('welcome')
                 ->assertGuest();
