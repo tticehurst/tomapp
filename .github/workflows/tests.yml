@@ -21,12 +21,19 @@ jobs:
           php-version: ${{ env.PHP_VERSION }}
           coverage: pcov
 
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+      
       - name: Cache Composer dependencies
         uses: actions/cache@v4
         with:
-          path: $(composer config cache-files-dir)
+          path: |
+            ${{ steps.composer-cache.outputs.dir }}
+            vendor
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
+          restore-keys: |
+            ${{ runner.os }}-composer-
 
       - name: Install dependencies
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
@@ -53,12 +60,19 @@ jobs:
           php-version: ${{ env.PHP_VERSION }}
           coverage: none
 
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+      
       - name: Cache Composer dependencies
         uses: actions/cache@v4
         with:
-          path: $(composer config cache-files-dir)
+          path: |
+            ${{ steps.composer-cache.outputs.dir }}
+            vendor
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
+          restore-keys: |
+            ${{ runner.os }}-composer-
 
       - name: Install dependencies (composer)
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
