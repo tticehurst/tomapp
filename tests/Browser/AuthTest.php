@@ -14,21 +14,64 @@ class AuthTest extends DuskTestCase
      */
     use DatabaseTruncation;
 
-    public function test_login_with_factory_user(): void
+    private function createUser(): User
     {
-        $user = User::factory()->create([
+        return User::factory()->create([
             'name' => 'First Last',
             'email' => 'first.last@example.com',
             'password' => bcrypt('password'),
         ]);
+    }
+
+    public function test_login_with_factory_user(): void
+    {
+        $user = $this->createUser();
 
         $this->browse(function (Browser $browser) use ($user) {
-            $browser->visit('/login')
+            $browser->visit('/')
+                ->clickAndWaitForReload('@login-header')
+                ->assertRouteIs('login')
                 ->type('email', $user->email)
                 ->type('password', 'password')
-                ->press('login')
+                ->press('@login-submit')
                 ->waitForRoute('welcome', [], 10)
                 ->assertRouteIs('welcome');
+        });
+    }
+
+    public function test_login_with_invalid_credentials(): void
+    {
+        $this->browse(function (Browser $browser) {
+            $browser->visit('/')
+                ->clickAndWaitForReload('@login-header')
+                ->assertRouteIs('login')
+                ->type('email', 'invalid@example.com')
+                ->type('password', 'invalidpassword')
+                ->press('@login-submit')
+                ->assertRouteIs('login')
+                ->assertSee('These credentials do not match our records.');
+
+        });
+    }
+
+    public function test_logout(): void
+    {
+        $user = $this->createUser();
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $browser->visit('/')
+                ->clickAndWaitForReload('@login-header')
+                ->assertRouteIs('login')
+                ->type('email', $user->email)
+                ->type('password', 'password')
+                ->press('@login-submit')
+                ->waitForRoute('welcome', [], 10)
+                ->assertRouteIs('welcome');
+
+            $browser->press('@logout-header')
+                ->waitForRoute('welcome', [], 10)
+                ->assertRouteIs('welcome')
+                ->assertGuest();
         });
     }
 }

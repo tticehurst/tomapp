@@ -37,7 +37,7 @@
                         <span class="label-text text-xs">Remember me</span>
                     </label>
 
-                    <button type="submit" name="login" class="btn btn-primary btn-sm w-full mt-1">
+                    <button type="submit" dusk="login-submit" class="btn btn-primary btn-sm w-full mt-1">
                         Sign in
                     </button>
                 </form>
