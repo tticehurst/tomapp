@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Setup .env for testing
+        run: cp .env.dusk .env
+
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ env.PHP_VERSION }}
@@ -40,7 +43,6 @@ jobs:
 
       - name: Bootstrap application
         run: |
-          php -r "file_exists('.env') || copy('.env.production', '.env');"
           php artisan key:generate
           chmod -R 777 storage bootstrap/cache
           mkdir -p database && touch database/test_database.sqlite
@@ -54,6 +56,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Setup .env.dusk
+        run: cp .env.dusk .env
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -81,7 +86,6 @@ jobs:
         run: npm install -g pnpm && pnpm install && pnpm run build
       - name: Bootstrap application
         run: |
-          php -r "file_exists('.env') || copy('.env.dusk', '.env');"
           sed -i "s@APP_URL=.*@APP_URL=http://$BUILD_HOST:8000@g" .env
           php artisan key:generate
           php artisan migrate --force
