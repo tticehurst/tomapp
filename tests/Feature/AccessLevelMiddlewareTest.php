@@ -99,28 +99,28 @@ class AccessLevelMiddlewareTest extends TestCase
     {
         $response = $this->get('/inventory');
         $response->assertStatus(302);
-        $response->assertRedirect('/login');
+        $response->assertRedirectToRoute('login');
     }
 
     public function test_unauthenticated_user_cannot_get_admin_page(): void
     {
         $response = $this->get('/admin');
         $response->assertStatus(302);
-        $response->assertRedirect('/login');
+        $response->assertRedirectToRoute('login');
     }
 
     public function test_unauthenticated_user_cannot_get_tickets_page(): void
     {
         $response = $this->get('/tickets');
         $response->assertStatus(302);
-        $response->assertRedirect('/login');
+        $response->assertRedirectToRoute('login');
     }
 
     public function test_unauthenticated_user_cannot_get_profile_page(): void
     {
         $response = $this->get('/profile');
         $response->assertStatus(302);
-        $response->assertRedirect('/login');
+        $response->assertRedirectToRoute('login');
     }
 
     public function test_authenticated_user_without_access_level_cannot_get_inventory_page(): void

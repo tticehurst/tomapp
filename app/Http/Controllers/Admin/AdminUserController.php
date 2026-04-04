@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AdminUserController extends Controller
 {
@@ -60,6 +61,13 @@ class AdminUserController extends Controller
      */
     public function destroy(User $user)
     {
-        print_r('User deleted'.$user->name);
+        if ($user->id === Auth::user()->id) {
+            return back()->withErrors(['error' => 'You cannot delete your own account.']);
+        } else {
+            $user->delete();
+
+            return redirect()->route('admin')->with('success', 'User deleted successfully. ('.$user->name.')');
+        }
+
     }
 }

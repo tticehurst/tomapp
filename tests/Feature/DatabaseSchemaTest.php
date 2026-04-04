@@ -76,4 +76,10 @@ class DatabaseSchemaTest extends TestCase
             $expectedColumns,
             $actualColumns);
     }
+
+    // TODO - update for rooms table
+    // TODO - update for room managers table
+    // TODO - update with logs table
+    // TODO - update with tickets table
+
 }

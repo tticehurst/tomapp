@@ -26,6 +26,9 @@ Route::post('/logout', [LoginController::class, 'logout'])
 
 Route::middleware(['auth', 'access:admin'])->group(function () {
     Route::get('/admin', [AdminUserController::class, 'index'])->name('admin');
+    Route::get('/admin/logs', function () {
+        return view('admin.logs.logs');
+    })->name('logs');
 
     Route::resource('admin/user', AdminUserController::class)
         ->only(['edit', 'update', 'destroy'])

@@ -52,6 +52,28 @@
             Inventory
         </x-layout.sidebar.sidebar-link>
 
+        <x-layout.sidebar.sidebar-link href="/tickets" access="tickets">
+            <x-slot name="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 9l10.5-3m0 6.553v3m0 0l-10.5 3m0-6.553v-3m0 0l10.5 3M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </x-slot>
+            Tickets
+        </x-layout.sidebar.sidebar-link>
+
+        <x-layout.sidebar.sidebar-link href="/admin/logs" access="admin">
+            <x-slot name="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </x-slot>
+            Logs
+        </x-layout.sidebar.sidebar-link>
+
         {{-- Extra items injected per-page --}}
         {{ $slot ?? '' }}
     @endauth

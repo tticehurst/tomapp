@@ -92,4 +92,20 @@ class AuthTest extends DuskTestCase
                 ->assertGuest();
         });
     }
+
+    public function test_signup_with_valid_data(): void
+    {
+        $this->browse(function (Browser $browser) {
+            $browser->visit('/')
+                ->clickAndWaitForReload('@signup-navbar')
+                ->assertRouteIs('register')
+                ->type('name', 'First Last')
+                ->type('email', 'First.Last@example.com')
+                ->type('password', 'password')
+                ->type('password_confirmation', 'password')
+                ->press('@signup-submit')
+                ->waitForRoute('welcome', [], 10)
+                ->assertRouteIs('welcome');
+        });
+    }
 }
