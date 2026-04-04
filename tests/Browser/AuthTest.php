@@ -97,13 +97,13 @@ class AuthTest extends DuskTestCase
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/')
-                ->clickAndWaitForReload('@signup-navbar')
+                ->clickAndWaitForReload('@register-navbar')
                 ->assertRouteIs('register')
                 ->type('name', 'First Last')
                 ->type('email', 'First.Last@example.com')
                 ->type('password', 'password')
                 ->type('password_confirmation', 'password')
-                ->press('@signup-submit')
+                ->press('@register-submit')
                 ->waitForRoute('welcome', [], 10)
                 ->assertRouteIs('welcome');
         });
