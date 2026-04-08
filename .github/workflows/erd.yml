@@ -4,11 +4,11 @@ name: Generate ERD
 on:
   push:
     branches:
-      - main
+      - master
   workflow_dispatch:
   pull_request:
     branches:
-      - main
+      - master
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
