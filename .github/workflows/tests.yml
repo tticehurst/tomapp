@@ -82,8 +82,8 @@ jobs:
       - name: Install dependencies (composer)
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
-      - name: Install dependencies (npm)
-        run: npm install -g pnpm && pnpm install
+      - name: Install pnpm)
+        run: npm install -g pnpm
 
       - name: Get npm cache directory
         id: npm-cache
@@ -96,6 +96,9 @@ jobs:
           key: ${{ runner.os }}-npm-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-npm-
+
+      - name: Install dependencies (pnpm)
+        run: pnpm install --prefer-frozen-lockfile
 
       - name: Bootstrap application
         run: |
