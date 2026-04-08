@@ -42,3 +42,5 @@ phpunit.xml
 README.md
 docker_data/
 bin/
+graph.txt
+graph.png

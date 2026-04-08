@@ -49,6 +49,19 @@ class User extends Authenticatable
         return $this->hasMany(User::class, 'updated_by');
     }
 
+    public function managedRooms()
+    {
+        return $this->hasManyThrough(
+            Room::class,
+            RoomManager::class,
+            // room keys
+            'user_id',
+            'id',
+            // room manager keys
+            'id',
+            'room_id');
+    }
+
     protected static function booted(): void
     {
         static::creating(function (User $user) {

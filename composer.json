@@ -15,6 +15,7 @@
         "laravel/tinker": "^3.0"
     },
     "require-dev": {
+        "beyondcode/laravel-er-diagram-generator": "^6.0",
         "fakerphp/faker": "^1.23",
         "laravel/dusk": "^8.5",
         "laravel/pail": "^1.2.5",

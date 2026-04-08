@@ -23,3 +23,5 @@ Homestead.yaml
 Thumbs.db
 /docker_data
 bin/
+graph.png
+graph.txt
