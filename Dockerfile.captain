@@ -85,7 +85,7 @@ WORKDIR /var/www/html
 
 COPY --from=composer_build --chown=apache:apache /app /var/www/html
 COPY --from=node_build --chown=apache:apache /app/public/build /var/www/html/public/build
-COPY --chown=apache:apache .env.production /var/www/html/.env
+# COPY --chown=apache:apache .env.production /var/www/html/.env
 
 RUN mkdir -p \
         /var/www/html/storage/framework/sessions \
