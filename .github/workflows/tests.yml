@@ -99,11 +99,8 @@ jobs:
 
       - name: Bootstrap application
         run: |
-          php artisan key:generate
-          php artisan migrate --force
-          chmod -R 777 storage bootstrap/cache
           mkdir -p database
-          chmod -R 777 database
+          chmod -R 777 storage bootstrap/cache database
 
       - name: Install Dusk chrome driver
         run: |
