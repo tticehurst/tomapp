@@ -55,6 +55,13 @@ jobs:
           php-version: ${{ env.PHP_VERSION }}
           coverage: none
 
+      - name: Cache apt packages
+        uses: actions/cache@v4
+        id: apt-cache
+        with:
+          path: /var/cache/apt/archives
+          key: ${{ runner.os }}-apt-graphviz
+
       - name: Install graphviz
         run: sudo apt-get install graphviz -y --no-install-recommends
 
