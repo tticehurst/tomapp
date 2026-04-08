@@ -1,4 +1,10 @@
 <x-layout.layout>
+    <x-slot name="sidebar">
+        <x-layout.sidebar.sidebar-link>
+
+        </x-layout.sidebar.sidebar-link>
+    </x-slot>
+
     <div class="flex flex-row flex-wrap gap-6">
         <x-card.card>
             <x-slot name="header">List of users</x-slot>
@@ -6,6 +12,16 @@
             <div class="divider m-0"></div>
             <ul>
                 @foreach ($users as $user)
+                    <div class="flex flex-wrap gap-1 justify-start">
+                        @foreach ($user->accessLevel->toArray() as $key => $value)
+                            @if (str_starts_with($key, 'access_'))
+                                <div
+                                    class="badge badge-sm gap-1 {{ $value === 1 ? 'badge-success' : 'badge-ghost opacity-50' }}">
+                                    <span>{{ Str::headline(str_replace('access_', '', $key)) }}</span>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
                     <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
                         <div class="flex items-center gap-3 flex-1 min-w-0">
                             <div class="avatar shrink-0 size-10 rounded-box">
@@ -18,17 +34,6 @@
                                     <p class="text-xs opacity-60 truncate">{{ $user->email }}</p>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-1 sm:justify-center">
-                            @foreach ($user->accessLevel->toArray() as $key => $value)
-                                @if (str_starts_with($key, 'access_'))
-                                    <div
-                                        class="badge badge-sm gap-1 {{ $value === 1 ? 'badge-success' : 'badge-ghost opacity-50' }}">
-                                        <span>{{ Str::headline(str_replace('access_', '', $key)) }}</span>
-                                    </div>
-                                @endif
-                            @endforeach
                         </div>
 
                         <div class="flex gap-2 sm:justify-end shrink-0">

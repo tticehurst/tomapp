@@ -48,7 +48,11 @@
     <!-- Shell: sidebar + content -->
     <div class="flex flex-1 relative">
 
-        <x-layout.sidebar.sidebar></x-layout.sidebar.sidebar>
+        <x-layout.sidebar.sidebar>
+            <x-slot name="sidebar">
+                {{ $sidebar ?? '' }}
+            </x-slot>
+        </x-layout.sidebar.sidebar>
 
         <!-- Main column -->
         <div class="flex flex-col flex-1 min-w-0">
