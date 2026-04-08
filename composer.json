@@ -55,7 +55,7 @@
         "test-dusk": [
             "@php artisan config:clear --ansi",
             "@php artisan key:generate --ansi --env=dusk",
-            "npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve\" \"php artisan dusk\" --names=server,dusk --kill-others"
+            "npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

@@ -48,7 +48,7 @@ jobs:
           mkdir -p database && touch database/test_database.sqlite
 
       - name: Run Unit & Feature tests
-        run: php artisan test --without-tty --coverage
+        run: composer test
 
   dusk-tests:
     name: Dusk Browser Tests
@@ -56,9 +56,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup .env.dusk
-        run: cp .env.dusk .env
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -97,11 +94,8 @@ jobs:
           google-chrome --version
           php artisan dusk:chrome-driver $(google-chrome --version | grep -oP '\d+' | head -1)
 
-      - name: Start Laravel server
-        run: php artisan serve --no-reload &
-
       - name: Run Dusk browser tests
-        run: php artisan dusk --without-tty
+        run: composer test-dusk
 
       - name: Upload Screenshots
         if: failure()
