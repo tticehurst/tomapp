@@ -22,6 +22,6 @@ class Room extends Model
 
     public function managedBy()
     {
-        return $this->belongsTo(RoomManager::class, 'managed_by');
+        return $this->belongsToMany(User::class, 'room_managers', 'room_id', 'user_id');
     }
 }

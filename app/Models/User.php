@@ -51,15 +51,7 @@ class User extends Authenticatable
 
     public function managedRooms()
     {
-        return $this->hasManyThrough(
-            Room::class,
-            RoomManager::class,
-            // room keys
-            'user_id',
-            'id',
-            // room manager keys
-            'id',
-            'room_id');
+        return $this->belongsToMany(Room::class, 'room_managers', 'user_id', 'room_id');
     }
 
     protected static function booted(): void
