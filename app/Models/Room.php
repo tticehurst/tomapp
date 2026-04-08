@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['room_name', 'room_description'])]
+#[Fillable(['room_name', 'room_description', 'created_by', 'managed_by'])]
 class Room extends Model
 {
     protected function casts(): array
@@ -15,13 +15,13 @@ class Room extends Model
         ];
     }
 
-    public function roomManager()
-    {
-        return $this->hasMany(RoomManager::class, 'room_id');
-    }
-
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function managedBy()
+    {
+        return $this->belongsTo(RoomManager::class, 'managed_by');
     }
 }
