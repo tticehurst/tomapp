@@ -49,7 +49,7 @@ class AuthTest extends DuskTestCase
                 ->type('email', 'invalid@example.com')
                 ->type('password', 'invalidpassword')
                 ->press('@login-submit')
-                ->assertRouteIs('login')
+                ->waitForRoute('login', [], 10)
                 ->assertSee('These credentials do not match our records.');
 
         });
