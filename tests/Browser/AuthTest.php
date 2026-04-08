@@ -17,10 +17,10 @@ class AuthTest extends DuskTestCase
 
     private function createUser(): User
     {
+        // this inserts into the db already, so we can use the credentials to login
         return User::factory()->create([
-            'name' => 'First Last',
-            'email' => 'first.last@example.com',
-            'password' => bcrypt('password'),
+            'email' => fake()->unique()->safeEmail(),
+            'name' => fake()->unique()->name(),
         ]);
     }
 
@@ -99,13 +99,47 @@ class AuthTest extends DuskTestCase
             $browser->visit('/')
                 ->clickAndWaitForReload('@register-navbar')
                 ->assertRouteIs('register')
-                ->type('name', 'First Last')
-                ->type('email', 'First.Last@example.com')
+                ->type('name', fake()->unique()->name())
+                ->type('email', fake()->unique()->safeEmail())
                 ->type('password', 'password')
                 ->type('password_confirmation', 'password')
                 ->press('@register-submit')
                 ->waitForRoute('welcome', [], 10)
                 ->assertRouteIs('welcome');
+        });
+    }
+
+    public function test_signup_with_duplicate_email(): void
+    {
+        $user = $this->createUser();
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $browser->visit('/')
+                ->clickAndWaitForReload('@register-navbar')
+                ->assertRouteIs('register')
+                ->type('name', 'First Last')
+                ->type('email', $user->email)
+                ->type('password', 'password')
+                ->type('password_confirmation', 'password')
+                ->press('@register-submit')
+                ->waitForRoute('register', [], 10)
+                ->assertSee('The email has already been taken.');
+        });
+    }
+
+    public function test_signup_with_invalid_email(): void
+    {
+        $this->browse(function (Browser $browser) {
+            $browser->visit('/')
+                ->clickAndWaitForReload('@register-navbar')
+                ->assertRouteIs('register')
+                ->type('name', 'First Last')
+                ->type('email', 'invalid-email@examplecom')
+                ->type('password', 'password')
+                ->type('password_confirmation', 'password')
+                ->press('@register-submit')
+                ->waitForRoute('register', [], 10)
+                ->assertSee('The email field must be a valid email address.');
         });
     }
 }
