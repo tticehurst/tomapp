@@ -58,7 +58,7 @@ class User extends Authenticatable
     {
         static::creating(function (User $user) {
             if (! $user->profile_icon) {
-                $uuid = Str::uuid();
+                $uuid = $user->email ?? Str::uuid();
                 $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
             }
         });
