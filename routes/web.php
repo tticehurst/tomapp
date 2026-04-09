@@ -4,10 +4,15 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    if (User::count() === 0) {
+        return view('setup');
+    } else {
+        return view('welcome');
+    }
 })->name('welcome');
 
 // Auth middleware
