@@ -4,18 +4,15 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
-use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    if (User::count() === 0) {
-        return view('setup');
-    } else {
-        return view('welcome');
-    }
+    return view('welcome');
 })->name('welcome');
 
-// Auth middleware
+Route::get('/setup', function () {
+    return view('setup');
+})->name('setup');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
