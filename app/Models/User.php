@@ -69,8 +69,6 @@ class User extends Authenticatable
 
         static::created(function (User $user) {
             $user->accessLevel()->create();
-            $user->accessLevel->access_admin = Meta::get('setup_complete') ? true : false;
-            $user->accessLevel->save();
         });
 
         static::updating(function (User $user) {

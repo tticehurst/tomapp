@@ -94,6 +94,10 @@ class SetupController extends Controller
 
         Auth::login($user);
         $user->logged_in_at = now();
+
+        $user->accessLevel->access_admin = 1;
+        $user->accessLevel->save();
+
         $user->save();
 
         return redirect()->route('welcome')->with('success', 'Setup complete! Welcome to '.config('app.name').'.');
