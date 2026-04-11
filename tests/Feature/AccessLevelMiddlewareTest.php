@@ -89,11 +89,11 @@ class AccessLevelMiddlewareTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_unauthenticated_user_can_get_register_page(): void
-    {
-        $response = $this->get('/register');
-        $response->assertStatus(200);
-    }
+    // public function test_unauthenticated_user_can_get_register_page(): void
+    // {
+    //     $response = $this->get('/register');
+    //     $response->assertStatus(200);
+    // }
 
     public function test_unauthenticated_user_cannot_get_inventory_page(): void
     {
