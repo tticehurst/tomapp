@@ -16,7 +16,7 @@ class Meta extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        return static::find($key)?->value ?? $default;
+        return static::find($key)->value ?? $default;
     }
 
     public static function set(string $key, mixed $value): void

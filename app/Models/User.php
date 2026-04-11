@@ -13,6 +13,9 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
+/**
+ * @property-read AccessLevel|null $accessLevel
+ */
 #[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable

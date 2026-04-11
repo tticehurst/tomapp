@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (Str::contains(env('APP_URL'), 'https')) {
+        if (Str::contains(config('app.url'), 'https')) {
             URL::forceScheme('https');
         } else {
             URL::forceScheme('http');
