@@ -10,6 +10,8 @@ class Meta extends Model
 {
     public $incrementing = false;
 
+    public $timestamps = false;
+
     public $primaryKey = 'key';
 
     public $keyType = 'string';

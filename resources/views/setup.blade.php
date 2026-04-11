@@ -3,10 +3,15 @@
         step: 1,
         totalSteps: 3,
         errors: {},
-        ldapTested: false,
         ldapTesting: false,
-        ldapMessage: '',
         ldapSuccess: false,
+        toast: { show: false, message: '', success: false },
+        skipCert: false,
+    
+        showToast(message, success) {
+            this.toast = { show: true, message, success };
+            setTimeout(() => this.toast.show = false, 4000);
+        },
     
         validate() {
             this.errors = {};
@@ -48,7 +53,6 @@
     
         async testLdap() {
             this.ldapTesting = true;
-            this.ldapMessage = '';
             this.ldapSuccess = false;
     
             const body = new FormData();
@@ -69,10 +73,10 @@
                 });
                 const data = await res.json();
                 this.ldapSuccess = data.success;
-                this.ldapMessage = data.message;
+                this.showToast(data.message, data.success);
             } catch (e) {
                 this.ldapSuccess = false;
-                this.ldapMessage = 'Unexpected error. Please try again.';
+                this.showToast('Unexpected error. Please try again.', false);
             } finally {
                 this.ldapTesting = false;
             }
@@ -100,6 +104,20 @@
         }
     }">
 
+        {{-- Alpine toast --}}
+        <div class="toast toast-top toast-center z-50" x-show="toast.show" x-transition>
+            <div class="alert shadow-md" :class="toast.success ? 'alert-success' : 'alert-error'">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 stroke-current" fill="none"
+                    viewBox="0 0 24 24">
+                    <path x-show="toast.success" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path x-show="!toast.success" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span x-text="toast.message"></span>
+            </div>
+        </div>
+
         <div class="card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-2xl mb-10">
             <div class="card-body ml-5">
 
@@ -125,8 +143,8 @@
                                     <span class="label-text text-xs font-medium">Name</span>
                                 </label>
                                 <input type="text" name="name" value="{{ old('name') }}" placeholder="Your name"
-                                    class="input input-bordered input-sm w-full"
-                                    :class="errors.name ? 'input-error' : ''" autofocus />
+                                    autofocus class="input input-bordered input-sm w-full"
+                                    :class="errors.name ? 'input-error' : ''" />
                                 <span class="text-error text-xs" x-show="errors.name" x-text="errors.name"></span>
                             </div>
 
@@ -177,8 +195,7 @@
                                     </label>
                                     <input type="text" name="ip_address" value="{{ old('ip_address') }}"
                                         placeholder="192.168.1.1" class="input input-bordered input-sm w-full"
-                                        :class="errors.ip_address ? 'input-error' : ''"
-                                        @input="ldapSuccess = false; ldapMessage = ''" />
+                                        :class="errors.ip_address ? 'input-error' : ''" @input="ldapSuccess = false" />
                                     <span class="text-error text-xs" x-show="errors.ip_address"
                                         x-text="errors.ip_address"></span>
                                 </div>
@@ -189,8 +206,7 @@
                                     </label>
                                     <input type="number" name="port" value="{{ old('port', 636) }}"
                                         class="input input-bordered input-sm w-full"
-                                        :class="errors.port ? 'input-error' : ''"
-                                        @input="ldapSuccess = false; ldapMessage = ''" />
+                                        :class="errors.port ? 'input-error' : ''" @input="ldapSuccess = false" />
                                     <span class="text-error text-xs" x-show="errors.port" x-text="errors.port"></span>
                                 </div>
                             </div>
@@ -201,8 +217,7 @@
                                 </label>
                                 <input type="text" name="domain_name" value="{{ old('domain_name') }}"
                                     placeholder="DC=example,DC=com" class="input input-bordered input-sm w-full"
-                                    :class="errors.domain_name ? 'input-error' : ''"
-                                    @input="ldapSuccess = false; ldapMessage = ''" />
+                                    :class="errors.domain_name ? 'input-error' : ''" @input="ldapSuccess = false" />
                                 <span class="text-error text-xs" x-show="errors.domain_name"
                                     x-text="errors.domain_name"></span>
                             </div>
@@ -214,8 +229,7 @@
                                 <input type="text" name="username" value="{{ old('username') }}"
                                     placeholder="administrator@domain.com"
                                     class="input input-bordered input-sm w-full"
-                                    :class="errors.username ? 'input-error' : ''"
-                                    @input="ldapSuccess = false; ldapMessage = ''" />
+                                    :class="errors.username ? 'input-error' : ''" @input="ldapSuccess = false" />
                                 <span class="text-error text-xs" x-show="errors.username"
                                     x-text="errors.username"></span>
                             </div>
@@ -226,22 +240,21 @@
                                 </label>
                                 <input type="password" name="ldap_password" placeholder="LDAP bind password"
                                     class="input input-bordered input-sm w-full"
-                                    :class="errors.ldap_password ? 'input-error' : ''"
-                                    @input="ldapSuccess = false; ldapMessage = ''" />
+                                    :class="errors.ldap_password ? 'input-error' : ''" @input="ldapSuccess = false" />
                                 <span class="text-error text-xs" x-show="errors.ldap_password"
                                     x-text="errors.ldap_password"></span>
                             </div>
 
                             {{-- Connection options --}}
-                            <div class="bg-base-200 rounded-lg p-3 flex flex-col gap-2">
+                            <div class="bg-base-200 rounded-lg p-3 flex flex-col gap-3">
                                 <p class="text-xs font-medium text-base-content/60 uppercase tracking-wide">Connection
                                     Options</p>
 
                                 <div class="flex flex-wrap gap-4">
                                     <label class="flex items-center gap-2 cursor-pointer">
                                         <input type="checkbox" name="use_ssl" value="1"
-                                            class="checkbox checkbox-sm" {{ old('use_ssl') ? 'checked' : '' }}
-                                            @change="ldapSuccess = false; ldapMessage = '';
+                                            class="checkbox checkbox-sm" checked
+                                            @change="ldapSuccess = false;
                                                 if ($event.target.checked) {
                                                     document.querySelector('[name=use_tls]').checked = false;
                                                     document.querySelector('[name=port]').value = 636;
@@ -253,8 +266,8 @@
 
                                     <label class="flex items-center gap-2 cursor-pointer">
                                         <input type="checkbox" name="use_tls" value="1"
-                                            class="checkbox checkbox-sm" {{ old('use_tls') ? 'checked' : '' }}
-                                            @change="ldapSuccess = false; ldapMessage = '';
+                                            class="checkbox checkbox-sm"
+                                            @change="ldapSuccess = false;
                                                 if ($event.target.checked) {
                                                     document.querySelector('[name=use_ssl]').checked = false;
                                                     document.querySelector('[name=port]').value = 389;
@@ -265,36 +278,32 @@
                                     <label class="flex items-center gap-2 cursor-pointer">
                                         <input type="checkbox" name="skip_certificate_verification" value="1"
                                             class="checkbox checkbox-sm checkbox-warning"
-                                            {{ old('skip_certificate_verification') ? 'checked' : '' }}
-                                            @change="ldapSuccess = false; ldapMessage = ''" />
+                                            @change="ldapSuccess = false; skipCert = $event.target.checked" />
                                         <span class="label-text text-xs">Skip certificate verification</span>
                                     </label>
                                 </div>
 
-                                <p class="text-warning text-xs"
-                                    x-show="$el.closest('.bg-base-200').querySelector('[name=skip_certificate_verification]').checked">
-                                    ⚠ Skipping certificate verification is not recommended for production.
-                                </p>
+                                <div role="alert" class="alert alert-warning" x-show="skipCert">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current"
+                                        fill="none" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                    <span>Warning: Skipping certificate verification is not recommended for
+                                        production.</span>
+                                </div>
                             </div>
 
                             {{-- Test connection --}}
-                            <div class="flex flex-col gap-2 mt-1">
-                                <button type="button" @click="testLdap" class="btn btn-outline btn-sm w-full"
-                                    :class="ldapSuccess ? 'btn-success' : 'btn-outline'" :disabled="ldapTesting">
-                                    <span x-show="ldapTesting" class="loading loading-spinner loading-xs"></span>
-                                    <span x-show="!ldapTesting && !ldapSuccess">Test Connection</span>
-                                    <span x-show="!ldapTesting && ldapSuccess">✓ Connected</span>
-                                </button>
+                            <button type="button" @click="testLdap" class="btn btn-sm w-full"
+                                :class="ldapSuccess ? 'btn-success' : 'btn-outline'" :disabled="ldapTesting">
+                                <span x-show="ldapTesting" class="loading loading-spinner loading-xs"></span>
+                                <span x-show="!ldapTesting && !ldapSuccess">Test Connection</span>
+                                <span x-show="!ldapTesting && ldapSuccess">✓ Connected</span>
+                            </button>
 
-                                <div x-show="ldapMessage"
-                                    :class="ldapSuccess ? 'alert alert-success' : 'alert alert-error'"
-                                    class="py-2 px-3 rounded-lg text-xs">
-                                    <span x-text="ldapMessage"></span>
-                                </div>
-
-                                <span class="text-error text-xs" x-show="errors.ldap_test"
-                                    x-text="errors.ldap_test"></span>
-                            </div>
+                            <span class="text-error text-xs" x-show="errors.ldap_test"
+                                x-text="errors.ldap_test"></span>
 
                         </div>
                     </div>
@@ -306,12 +315,15 @@
                             <p class="text-base-content/60 text-xs">Please review your details before submitting. You
                                 can go back to make changes.</p>
                             <div class="divider my-1"></div>
+
                             <p class="font-medium text-xs text-base-content/50 uppercase tracking-wide">Admin User</p>
                             <p><span class="font-medium">Name:</span> <span class="text-base-content/70"
                                     id="review-name"></span></p>
                             <p><span class="font-medium">Email:</span> <span class="text-base-content/70"
                                     id="review-email"></span></p>
+
                             <div class="divider my-1"></div>
+
                             <p class="font-medium text-xs text-base-content/50 uppercase tracking-wide">Domain
                                 Controller</p>
                             <p><span class="font-medium">Domain:</span> <span class="text-base-content/70"
@@ -336,7 +348,6 @@
                         <button type="button" @click="prev" class="btn btn-ghost btn-sm" x-show="step > 1">
                             ← Back
                         </button>
-                        <div x-show="step === 1"></div>
 
                         <button type="button" @click="next" class="btn btn-primary btn-sm"
                             x-show="step < totalSteps">

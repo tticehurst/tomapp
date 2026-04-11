@@ -6,6 +6,7 @@ use App\Models\DomainController;
 use App\Models\Meta;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use LdapRecord\Auth\BindException;
@@ -71,7 +72,7 @@ class SetupController extends Controller
             'skip_certificate_verification' => ['boolean'],
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
@@ -90,6 +91,10 @@ class SetupController extends Controller
 
         Meta::set('setup_complete', 1);
         Cache::forget('setup_complete');
+
+        Auth::login($user);
+        $user->logged_in_at = now();
+        $user->save();
 
         return redirect()->route('welcome')->with('success', 'Setup complete! Welcome to '.config('app.name').'.');
     }
