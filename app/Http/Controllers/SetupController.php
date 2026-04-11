@@ -26,6 +26,9 @@ class SetupController extends Controller
             'domain_name' => ['required', 'string'],
             'username' => ['required', 'string'],
             'ldap_password' => ['required', 'string'],
+            'use_ssl' => ['boolean'],
+            'use_tls' => ['boolean'],
+            'skip_certificate_verification' => ['boolean'],
         ]);
 
         try {
@@ -35,6 +38,11 @@ class SetupController extends Controller
                 'base_dn' => $validated['domain_name'],
                 'username' => $validated['username'],
                 'password' => $validated['ldap_password'],
+                'use_ssl' => (bool) ($validated['use_ssl'] ?? true),
+                'use_tls' => (bool) ($validated['use_tls'] ?? false),
+                'options' => ($validated['skip_certificate_verification'] ?? false) ? [
+                    LDAP_OPT_X_TLS_REQUIRE_CERT => LDAP_OPT_X_TLS_NEVER,
+                ] : [],
             ]);
 
             $connection->connect();
@@ -58,24 +66,28 @@ class SetupController extends Controller
             'domain_name' => ['required', 'string'],
             'username' => ['required', 'string'],
             'ldap_password' => ['required', 'string'],
+            'use_ssl' => ['boolean'],
+            'use_tls' => ['boolean'],
+            'skip_certificate_verification' => ['boolean'],
         ]);
 
-        // Create admin user
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
-        // Create domain controller record
+
         DomainController::create([
             'domain_name' => $validated['domain_name'],
             'ip_address' => $validated['ip_address'],
             'port' => $validated['port'],
             'username' => $validated['username'],
             'password' => $validated['ldap_password'],
+            'use_ssl' => (bool) ($validated['use_ssl'] ?? false),
+            'use_tls' => (bool) ($validated['use_tls'] ?? false),
+            'skip_certificate_verification' => (bool) ($validated['skip_certificate_verification'] ?? false),
         ]);
 
-        // Mark setup as complete
         Meta::set('setup_complete', 1);
         Cache::forget('setup_complete');
 

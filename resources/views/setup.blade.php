@@ -52,12 +52,14 @@
             this.ldapSuccess = false;
     
             const body = new FormData();
-            body.append('_token', document.querySelector('[name=_csrf_token]') ? document.querySelector('[name=_csrf_token]').value : '{{ csrf_token() }}');
             body.append('ip_address', document.querySelector('[name=ip_address]').value);
             body.append('port', document.querySelector('[name=port]').value);
             body.append('domain_name', document.querySelector('[name=domain_name]').value);
             body.append('username', document.querySelector('[name=username]').value);
             body.append('ldap_password', document.querySelector('[name=ldap_password]').value);
+            body.append('use_ssl', document.querySelector('[name=use_ssl]:checked') ? '1' : '0');
+            body.append('use_tls', document.querySelector('[name=use_tls]:checked') ? '1' : '0');
+            body.append('skip_certificate_verification', document.querySelector('[name=skip_certificate_verification]:checked') ? '1' : '0');
     
             try {
                 const res = await fetch('{{ route('setup.test-ldap') }}', {
@@ -92,6 +94,9 @@
             document.getElementById('review-ip').textContent = document.querySelector('[name=ip_address]').value;
             document.getElementById('review-port').textContent = document.querySelector('[name=port]').value;
             document.getElementById('review-username').textContent = document.querySelector('[name=username]').value;
+            document.getElementById('review-ssl').textContent = document.querySelector('[name=use_ssl]:checked') ? 'Yes' : 'No';
+            document.getElementById('review-tls').textContent = document.querySelector('[name=use_tls]:checked') ? 'Yes' : 'No';
+            document.getElementById('review-skip-cert').textContent = document.querySelector('[name=skip_certificate_verification]:checked') ? 'Yes' : 'No';
         }
     }">
 
@@ -182,7 +187,7 @@
                                     <label class="label py-0">
                                         <span class="label-text text-xs font-medium">Port</span>
                                     </label>
-                                    <input type="number" name="port" value="{{ old('port', 389) }}"
+                                    <input type="number" name="port" value="{{ old('port', 636) }}"
                                         class="input input-bordered input-sm w-full"
                                         :class="errors.port ? 'input-error' : ''"
                                         @input="ldapSuccess = false; ldapMessage = ''" />
@@ -207,7 +212,8 @@
                                     <span class="label-text text-xs font-medium">Username</span>
                                 </label>
                                 <input type="text" name="username" value="{{ old('username') }}"
-                                    placeholder="administrator" class="input input-bordered input-sm w-full"
+                                    placeholder="administrator@domain.com"
+                                    class="input input-bordered input-sm w-full"
                                     :class="errors.username ? 'input-error' : ''"
                                     @input="ldapSuccess = false; ldapMessage = ''" />
                                 <span class="text-error text-xs" x-show="errors.username"
@@ -224,6 +230,51 @@
                                     @input="ldapSuccess = false; ldapMessage = ''" />
                                 <span class="text-error text-xs" x-show="errors.ldap_password"
                                     x-text="errors.ldap_password"></span>
+                            </div>
+
+                            {{-- Connection options --}}
+                            <div class="bg-base-200 rounded-lg p-3 flex flex-col gap-2">
+                                <p class="text-xs font-medium text-base-content/60 uppercase tracking-wide">Connection
+                                    Options</p>
+
+                                <div class="flex flex-wrap gap-4">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" name="use_ssl" value="1"
+                                            class="checkbox checkbox-sm" {{ old('use_ssl') ? 'checked' : '' }}
+                                            @change="ldapSuccess = false; ldapMessage = '';
+                                                if ($event.target.checked) {
+                                                    document.querySelector('[name=use_tls]').checked = false;
+                                                    document.querySelector('[name=port]').value = 636;
+                                                } else {
+                                                    document.querySelector('[name=port]').value = 389;
+                                                }" />
+                                        <span class="label-text text-xs">Use SSL (LDAPS)</span>
+                                    </label>
+
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" name="use_tls" value="1"
+                                            class="checkbox checkbox-sm" {{ old('use_tls') ? 'checked' : '' }}
+                                            @change="ldapSuccess = false; ldapMessage = '';
+                                                if ($event.target.checked) {
+                                                    document.querySelector('[name=use_ssl]').checked = false;
+                                                    document.querySelector('[name=port]').value = 389;
+                                                }" />
+                                        <span class="label-text text-xs">Use TLS (StartTLS)</span>
+                                    </label>
+
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" name="skip_certificate_verification" value="1"
+                                            class="checkbox checkbox-sm checkbox-warning"
+                                            {{ old('skip_certificate_verification') ? 'checked' : '' }}
+                                            @change="ldapSuccess = false; ldapMessage = ''" />
+                                        <span class="label-text text-xs">Skip certificate verification</span>
+                                    </label>
+                                </div>
+
+                                <p class="text-warning text-xs"
+                                    x-show="$el.closest('.bg-base-200').querySelector('[name=skip_certificate_verification]').checked">
+                                    ⚠ Skipping certificate verification is not recommended for production.
+                                </p>
                             </div>
 
                             {{-- Test connection --}}
@@ -271,6 +322,12 @@
                                     id="review-port"></span></p>
                             <p><span class="font-medium">Username:</span> <span class="text-base-content/70"
                                     id="review-username"></span></p>
+                            <p><span class="font-medium">Use SSL:</span> <span class="text-base-content/70"
+                                    id="review-ssl"></span></p>
+                            <p><span class="font-medium">Use TLS:</span> <span class="text-base-content/70"
+                                    id="review-tls"></span></p>
+                            <p><span class="font-medium">Skip Certificate Verification:</span> <span
+                                    class="text-base-content/70" id="review-skip-cert"></span></p>
                         </div>
                     </div>
 

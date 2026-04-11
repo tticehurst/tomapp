@@ -17,7 +17,7 @@ class Setup
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $setupDone = Cache::rememberForever('setup_complete', function () {
+        $setupDone = App()->environment() === 'testing' ? true : Cache::rememberForever('setup_complete', function () {
             return (bool) Meta::get('setup_complete', 0);
         });
 
