@@ -2,9 +2,10 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\User;
+use App\Models\Meta;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 
 class Setup
@@ -16,17 +17,18 @@ class Setup
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $setupDone = User::count() > 0; // or your real condition
-        // $setupDone = false;
+        $setupDone = Cache::rememberForever('setup_complete', function () {
+            return (bool) Meta::get('setup_complete', 0);
+        });
 
-        if (! $setupDone && ! $request->routeIs('setup')) {
+        if (! $setupDone && ! $request->routeIs('setup', 'setup.store', 'setup.test-ldap')) {
             return redirect()->route('setup');
         }
 
-        if ($setupDone && $request->routeIs('setup')) {
+        if ($setupDone && $request->routeIs('setup', 'setup.store', 'setup.test-ldap')) {
             return redirect()->route('welcome');
         }
 
-        return $next($request); // ← was missing, always pass through
+        return $next($request);
     }
 }

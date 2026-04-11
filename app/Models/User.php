@@ -61,14 +61,18 @@ class User extends Authenticatable
                 $uuid = $user->email ?? Str::uuid();
                 $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
             }
+
         });
 
         static::created(function (User $user) {
-            $user->accessLevel()->create();
+            $user->accessLevel()->create([
+                'is_admin' => ! Meta::get('setup_complete'),
+            ]);
         });
 
         static::updating(function (User $user) {
             $user->updated_by = Auth::user()?->id;
         });
+
     }
 }

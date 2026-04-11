@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DomainController;
+use App\Models\Meta;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use LdapRecord\Auth\BindException;
+use LdapRecord\Connection;
+
+class SetupController extends Controller
+{
+    public function index()
+    {
+        return view('setup');
+    }
+
+    public function testLdap(Request $request)
+    {
+        $validated = $request->validate([
+            'ip_address' => ['required', 'string'],
+            'port' => ['required', 'integer'],
+            'domain_name' => ['required', 'string'],
+            'username' => ['required', 'string'],
+            'ldap_password' => ['required', 'string'],
+        ]);
+
+        try {
+            $connection = new Connection([
+                'hosts' => [$validated['ip_address']],
+                'port' => (int) $validated['port'],
+                'base_dn' => $validated['domain_name'],
+                'username' => $validated['username'],
+                'password' => $validated['ldap_password'],
+            ]);
+
+            $connection->connect();
+
+            return response()->json(['success' => true, 'message' => 'Connection successful.']);
+        } catch (BindException $e) {
+            return response()->json(['success' => false, 'message' => 'Bind failed: invalid credentials.'], 422);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Could not reach domain controller: '.$e->getMessage()], 422);
+        }
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:users'],
+            'password' => ['required', 'confirmed', 'min:8'],
+            'ip_address' => ['required', 'string'],
+            'port' => ['required', 'integer'],
+            'domain_name' => ['required', 'string'],
+            'username' => ['required', 'string'],
+            'ldap_password' => ['required', 'string'],
+        ]);
+
+        // Create admin user
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
+        // Create domain controller record
+        DomainController::create([
+            'domain_name' => $validated['domain_name'],
+            'ip_address' => $validated['ip_address'],
+            'port' => $validated['port'],
+            'username' => $validated['username'],
+            'password' => $validated['ldap_password'],
+        ]);
+
+        // Mark setup as complete
+        Meta::set('setup_complete', 1);
+        Cache::forget('setup_complete');
+
+        return redirect()->route('welcome')->with('success', 'Setup complete! Welcome to '.config('app.name').'.');
+    }
+}

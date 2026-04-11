@@ -6,14 +6,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['domain_name', 'ip_address', 'username', 'password'])]
+#[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port'])]
 #[Hidden(['password'])]
 class DomainController extends Model
 {
     protected function casts(): array
     {
         return [
-            'password' => 'hashed',
+            'password' => 'encrypted',
         ];
     }
 

@@ -43,10 +43,10 @@
                 class="btn btn-ghost btn-sm text-primary-content/80 hover:text-primary-content hover:bg-primary-content/10 text-xs font-normal">
                 Sign In
             </a>
-            <a dusk="register-navbar" href="{{ route('register') }}"
+            {{-- <a dusk="register-navbar" href="{{ route('register') }}"
                 class="btn btn-sm bg-primary-content/15 hover:bg-primary-content/25 text-primary-content border-primary-content/30 text-xs font-normal">
                 Sign Up
-            </a>
+            </a> --}}
         @endauth
     </div>
 </nav>
