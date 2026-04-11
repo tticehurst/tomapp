@@ -11,7 +11,7 @@ env:
 jobs:
   unit-feature-tests:
     name: Unit & Feature Tests
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,7 @@ jobs:
 
   dusk-tests:
     name: Dusk Browser Tests
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
