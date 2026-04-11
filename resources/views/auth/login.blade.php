@@ -42,10 +42,10 @@
                     </button>
                 </form>
 
-                <p class="text-xs text-center text-base-content/50">
+                {{-- <p class="text-xs text-center text-base-content/50">
                     Don't have an account?
                     <a href="{{ route('register') }}" class="text-primary hover:underline font-medium">Sign up</a>
-                </p>
+                </p> --}}
             </div>
         </div>
     </div>
