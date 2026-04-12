@@ -55,15 +55,7 @@ jobs:
           php-version: ${{ env.PHP_VERSION }}
           coverage: none
 
-      - name: Cache graphviz binary
-        uses: actions/cache@v4
-        id: apt-cache
-        with:
-          path: /usr/bin/dot
-          key: ${{ runner.os }}-graphviz-dot
-
       - name: Install graphviz
-        if: steps.apt-cache.outputs.cache-hit != 'true'
         run: sudo apt-get install graphviz -y --no-install-recommends
 
       - name: Make required directories

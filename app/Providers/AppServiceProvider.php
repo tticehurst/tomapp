@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\DomainController;
 use App\Models\Meta;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -33,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         try {
-            if (Meta::get('setup_complete')) {
+            if (Schema::hasTable('metas') && Meta::get('setup_complete')) {
                 $this->registerLdapConnections();
             }
         } catch (QueryException $e) {
