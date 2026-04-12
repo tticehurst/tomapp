@@ -108,7 +108,7 @@ jobs:
         run: pnpm install --prefer-frozen-lockfile
 
       - name: Run setup with composer
-        run: composer setup
+        run: composer min-setup
 
       - name: Generate ERD
         run: php artisan generate:erd
