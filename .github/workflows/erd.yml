@@ -7,7 +7,6 @@ on:
       - master
     paths:
       - "app/Models/**"
-      - "app/database/migrations/**"
   workflow_dispatch:
   pull_request:
     branches:
