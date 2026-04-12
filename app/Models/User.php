@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 /**
  * @property-read AccessLevel|null $accessLevel
  */
-#[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by'])]
+#[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by', 'ldap'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
 use App\Http\Controllers\SetupController;
+use App\Ldap\LdapUser;
 use App\Models\DomainController;
 use Illuminate\Support\Facades\Route;
 use LdapRecord\Connection;
@@ -71,6 +72,18 @@ if (! app()->isProduction()) {
             'opcache_enabled' => function_exists('opcache_get_status') && opcache_get_status()['opcache_enabled'],
             'opcache_cache_full' => function_exists('opcache_get_status') && opcache_get_status()['cache_full'],
         ];
+    });
+    Route::get('/debug/ldap/users', function () {
+        $users = LdapUser::all();
+
+        return $users->map(fn ($user) => [
+            'name' => $user->getName(),
+            'username' => $user->getFirstAttribute('samaccountname'),
+            'email' => $user->getFirstAttribute('mail'),
+            'department' => $user->getFirstAttribute('department'),
+            'title' => $user->getFirstAttribute('title'),
+            'enabled' => ! $user->isDisabled(),
+        ]);
     });
     Route::get('/debug/ldap', function () {
         $controllers = DomainController::all();
