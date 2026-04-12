@@ -5,7 +5,7 @@
                 <div class="flex items-center justify-between">
                     <h1 class="text-lg font-semibold text-base-content">Sign in</h1>
                     <label class="label cursor-pointer gap-2 p-0">
-                        <span class="label-text text-xs font-medium" id="auth-type-label">Local</span>
+                        <span class="label-text text-xs font-medium">Local</span>
                         <input type="checkbox" id="ldap-toggle" class="toggle toggle-primary toggle-sm" />
                         <span class="label-text text-xs font-medium">LDAP</span>
                     </label>

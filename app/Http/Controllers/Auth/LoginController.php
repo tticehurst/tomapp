@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use LdapRecord\Auth\BindException;
 use LdapRecord\Container;
 
 class LoginController extends Controller
@@ -72,7 +73,22 @@ class LoginController extends Controller
             }
 
             $email = $ldapUser->getFirstAttribute('mail');
+
+            if (! $email) {
+                return back()
+                    ->withInput($request->only('username', 'auth_type'))
+                    ->withErrors(['username' => 'Your LDAP account does not have an email address configured.']);
+            }
+
             $name = $ldapUser->getName() ?? $validated['username'];
+
+            $existingUser = User::where('email', $email)->first();
+
+            if ($existingUser && ! $existingUser->ldap) {
+                return back()
+                    ->withInput($request->only('username', 'auth_type'))
+                    ->withErrors(['username' => 'An account with this email already exists. Please sign in using local login.']);
+            }
 
             $localUser = User::firstOrCreate(
                 ['email' => $email],
@@ -83,11 +99,6 @@ class LoginController extends Controller
                 ]
             );
 
-            if (! $localUser->ldap) {
-                $localUser->ldap = true;
-                $localUser->save();
-            }
-
             Auth::login($localUser, $request->boolean('remember'));
             $request->session()->regenerate();
 
@@ -95,10 +106,10 @@ class LoginController extends Controller
             $localUser->save();
 
             return redirect()->intended('/')->with('success', 'Welcome back '.$localUser->name.'!');
-        } catch (\Exception $e) {
+        } catch (BindException $e) {
             return back()
                 ->withInput($request->only('username', 'auth_type'))
-                ->withErrors(['username' => 'LDAP authentication failed. Please try again.']);
+                ->withErrors(['username' => 'LDAP authentication failed. Please check your credentials.']);
         }
     }
 
