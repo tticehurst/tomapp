@@ -3,6 +3,7 @@ _.log
 .env
 .env.backup
 .env.example
+.env.dusk
 .phpactor.json
 .phpunit.result.cache
 /.fleet
