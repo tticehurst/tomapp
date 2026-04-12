@@ -5,7 +5,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
 use App\Http\Controllers\SetupController;
+use App\Models\DomainController;
 use Illuminate\Support\Facades\Route;
+use LdapRecord\Connection;
 
 Route::get('/', function () {
     return view('welcome');
@@ -59,7 +61,6 @@ if (! app()->isProduction()) {
     Route::get('/debug/db', function () {
         return [
             'db_database' => config('database.connections.sqlite.database'),
-            'env_db' => env('DB_DATABASE'),
             'session_driver' => config('session.driver'),
             'can_write' => is_writable(dirname(config('database.connections.sqlite.database'))),
         ];
@@ -70,5 +71,51 @@ if (! app()->isProduction()) {
             'opcache_enabled' => function_exists('opcache_get_status') && opcache_get_status()['opcache_enabled'],
             'opcache_cache_full' => function_exists('opcache_get_status') && opcache_get_status()['cache_full'],
         ];
+    });
+    Route::get('/debug/ldap', function () {
+        $controllers = DomainController::all();
+
+        return $controllers->map(function ($dc) {
+            try {
+                $connection = new Connection([
+                    'hosts' => [$dc->ip_address],
+                    'port' => $dc->port,
+                    'base_dn' => $dc->domain_name,
+                    'username' => $dc->username,
+                    'password' => $dc->password,
+                    'use_ssl' => $dc->use_ssl,
+                    'use_tls' => $dc->use_tls,
+                    'options' => $dc->skip_certificate_verification ? [
+                        LDAP_OPT_X_TLS_REQUIRE_CERT => LDAP_OPT_X_TLS_NEVER,
+                    ] : [],
+                ]);
+
+                $connection->connect();
+
+                $results = $connection->query()->get();
+                $clean = json_decode(
+                    json_encode($results, JSON_INVALID_UTF8_SUBSTITUTE),
+                    true
+                );
+
+                return [
+                    'domain_controller' => $dc->domain_name,
+                    'ip' => $dc->ip_address,
+                    'port' => $dc->port,
+                    'use_ssl' => $dc->use_ssl,
+                    'use_tls' => $dc->use_tls,
+                    'skip_cert' => $dc->skip_certificate_verification,
+                    'status' => 'connected',
+                    'entries' => $clean,
+                ];
+            } catch (Exception $e) {
+                return [
+                    'domain_controller' => $dc->domain_name,
+                    'ip' => $dc->ip_address,
+                    'status' => 'failed',
+                    'error' => $e->getMessage(),
+                ];
+            }
+        });
     });
 }

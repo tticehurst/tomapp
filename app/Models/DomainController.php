@@ -14,6 +14,8 @@ class DomainController extends Model
     {
         return [
             'password' => 'encrypted',
+            'use_ssl' => 'boolean',
+            'use_tls' => 'boolean',
         ];
     }
 
