@@ -22,6 +22,8 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ env.PHP_VERSION }}
+          extensions: none
+          tools: composer:v2
           coverage: none
 
       - name: Get Composer cache directory
@@ -42,4 +44,4 @@ jobs:
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
       - name: Run Larastan
-        run: vendor/bin/phpstan analyse
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
