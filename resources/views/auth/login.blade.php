@@ -1,22 +1,23 @@
 <x-layout.layout>
     <div class="flex items-center justify-center min-h-[calc(100vh-12rem)]">
-        <div class="card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-sm">
+        <div class="card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-sm"
+            x-data="{ isLdap: {{ old('auth_type', 'local') === 'ldap' ? 'true' : 'false' }} }">
             <div class="card-body gap-4">
                 <div class="flex items-center justify-between">
                     <h1 class="text-lg font-semibold text-base-content">Sign in</h1>
                     <label class="label cursor-pointer gap-2 p-0">
                         <span class="label-text text-xs font-medium">Local</span>
-                        <input type="checkbox" id="ldap-toggle" class="toggle toggle-primary toggle-sm" />
+                        <input type="checkbox" class="toggle toggle-primary toggle-sm" x-model="isLdap" />
                         <span class="label-text text-xs font-medium">LDAP</span>
                     </label>
                 </div>
 
-                <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-3" id="login-form">
+                <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-3">
                     @csrf
-                    <input type="hidden" name="auth_type" id="auth_type" value="{{ old('auth_type', 'local') }}" />
+                    <input type="hidden" name="auth_type" :value="isLdap ? 'ldap' : 'local'" />
 
                     {{-- Local login: email field --}}
-                    <div class="form-control gap-1" id="email-field">
+                    <div class="form-control gap-1" x-show="!isLdap">
                         <label class="label py-0">
                             <span class="label-text text-xs font-medium">Email</span>
                         </label>
@@ -29,7 +30,7 @@
                     </div>
 
                     {{-- LDAP login: username field --}}
-                    <div class="form-control gap-1 hidden" id="username-field">
+                    <div class="form-control gap-1" x-show="isLdap">
                         <label class="label py-0">
                             <span class="label-text text-xs font-medium">Username</span>
                         </label>
@@ -68,35 +69,4 @@
             </div>
         </div>
     </div>
-
-    <script>
-        (function () {
-            const toggle = document.getElementById('ldap-toggle');
-            const authTypeInput = document.getElementById('auth_type');
-            const emailField = document.getElementById('email-field');
-            const usernameField = document.getElementById('username-field');
-
-            function applyMode(isLdap) {
-                authTypeInput.value = isLdap ? 'ldap' : 'local';
-
-                if (isLdap) {
-                    emailField.classList.add('hidden');
-                    usernameField.classList.remove('hidden');
-                } else {
-                    emailField.classList.remove('hidden');
-                    usernameField.classList.add('hidden');
-                }
-            }
-
-            // Restore state from old input on validation failure
-            const initialType = authTypeInput.value;
-            const isLdapInitial = initialType === 'ldap';
-            toggle.checked = isLdapInitial;
-            applyMode(isLdapInitial);
-
-            toggle.addEventListener('change', function () {
-                applyMode(this.checked);
-            });
-        })();
-    </script>
 </x-layout.layout>
