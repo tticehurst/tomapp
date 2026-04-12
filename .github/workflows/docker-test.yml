@@ -73,6 +73,17 @@ jobs:
           fi
           echo "HTTP $STATUS – server is up"
 
+      - name: Take screenshot
+        run: |
+          npm install -g puppeteer-cli 2>/dev/null || true
+          npx puppeteer-cli screenshot http://localhost:8080 screenshot.png --width 1280 --height 800
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screenshot
+          path: screenshot.png
+
       - name: Dump container logs on failure
         if: failure()
         run: |
