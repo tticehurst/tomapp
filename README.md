@@ -23,5 +23,7 @@
 # Deploy
 
 To deploy the app pull down the git repo and fill out the fields in the `compose.yaml` file.
+
 Fill out `APP_KEY=` with an app key generated from `php artisan key:generate --show`
+
 Fill out `APP_URL=` with your local machine's IP and the port you specify mapped to port `80`
