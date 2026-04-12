@@ -44,7 +44,7 @@ jobs:
           docker run -d \
             --name app_smoke \
             -p 8080:80 \
-            -v "${{ github.workspace }}/.env:/var/www/html/.env" \
+            -v "${{ github.workspace }}/.env.production:/var/www/html/.env" \
             -e APP_KEY="${{ steps.appkey.outputs.value }}" \
             -e APP_URL="http://localhost:8080" \
             app:smoke
