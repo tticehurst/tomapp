@@ -5,8 +5,10 @@
 [![Laravel Tests](https://github.com/tticehurst/tomapp/actions/workflows/tests.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/tests.yml)
 &nbsp;
 [![Larastan](https://github.com/tticehurst/tomapp/actions/workflows/larastan.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/larastan.yml)
-&nbsp;
+
 [![Deploy to caprover](https://github.com/tticehurst/tomapp/actions/workflows/deploy.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/deploy.yml)
+&nbsp;
+[![Docker Smoke Test](https://github.com/tticehurst/tomapp/actions/workflows/docker-test.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/docker-test.yml)
 
 [![Dependabot Updates](https://github.com/tticehurst/tomapp/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/dependabot/dependabot-updates)
 
