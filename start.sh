@@ -21,6 +21,8 @@ if [ ! -f "$DB_DATABASE" ]; then
 
     chown apache:apache "$DB_DATABASE"
     chmod 664 "$DB_DATABASE"
+
+    composer run setup
 else
     echo "Database already exists. Skipping migrations."
 fi
