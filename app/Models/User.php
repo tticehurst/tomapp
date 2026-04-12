@@ -13,7 +13,10 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by'])]
+/**
+ * @property-read AccessLevel|null $accessLevel
+ */
+#[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by', 'ldap'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -49,13 +52,19 @@ class User extends Authenticatable
         return $this->hasMany(User::class, 'updated_by');
     }
 
+    public function managedRooms()
+    {
+        return $this->belongsToMany(Room::class, 'room_managers', 'user_id', 'room_id');
+    }
+
     protected static function booted(): void
     {
         static::creating(function (User $user) {
             if (! $user->profile_icon) {
-                $uuid = Str::uuid();
+                $uuid = $user->email ?? Str::uuid();
                 $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
             }
+
         });
 
         static::created(function (User $user) {
@@ -65,5 +74,6 @@ class User extends Authenticatable
         static::updating(function (User $user) {
             $user->updated_by = Auth::user()?->id;
         });
+
     }
 }

@@ -10,11 +10,14 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "directorytree/ldaprecord-laravel": "^3.4",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0"
     },
     "require-dev": {
+        "beyondcode/laravel-er-diagram-generator": "^6.0",
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.9",
         "laravel/dusk": "^8.5",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",
@@ -37,11 +40,16 @@
     "scripts": {
         "setup": [
             "composer install",
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php -r \"file_exists('.env') || copy('.env.production', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
-            "npm install",
-            "npm run build"
+            "pnpm install",
+            "pnpm run build"
+        ],
+        "min-setup": [
+            "@php -r \"file_exists('.env') || copy('.env.production', '.env');\"",
+            "@php artisan key:generate",
+            "@php artisan migrate --force"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
@@ -49,7 +57,13 @@
         ],
         "test": [
             "@php artisan config:clear --ansi",
-            "@php artisan test"
+            "@php artisan test --coverage --ansi"
+        ],
+        "test-dusk": [
+            "pnpm build",
+            "@php artisan config:clear --ansi",
+            "@php artisan key:generate --ansi --env=dusk",
+            "npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

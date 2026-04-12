@@ -37,15 +37,15 @@
                         <span class="label-text text-xs">Remember me</span>
                     </label>
 
-                    <button type="submit" class="btn btn-primary btn-sm w-full mt-1">
+                    <button type="submit" dusk="login-submit" class="btn btn-primary btn-sm w-full mt-1">
                         Sign in
                     </button>
                 </form>
 
-                <p class="text-xs text-center text-base-content/50">
+                {{-- <p class="text-xs text-center text-base-content/50">
                     Don't have an account?
                     <a href="{{ route('register') }}" class="text-primary hover:underline font-medium">Sign up</a>
-                </p>
+                </p> --}}
             </div>
         </div>
     </div>

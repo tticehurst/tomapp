@@ -1,5 +1,6 @@
 <?php
 
+/*
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -19,7 +20,7 @@ class RegisterController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users'],
+            'email' => ['required', 'email:rfc,strict,spoof,filter_unicode'.(App()->isProduction() ? ',dns' : ''), 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -35,3 +36,4 @@ class RegisterController extends Controller
         return redirect('/')->with('success', 'Account created! (You are now logged in)');
     }
 }
+*/

@@ -9,7 +9,8 @@ RUN composer install \
     --no-interaction \
     --prefer-dist \
     --optimize-autoloader \
-    --no-scripts
+    --no-scripts \
+    --ignore-platform-req=ext-ldap
 
 
 COPY . .
@@ -33,6 +34,7 @@ RUN apk add --no-cache \
     apache2 \
     php84 \
     php84-common \
+    php84-ldap \
     php84-apache2 \
     php84-curl \
     php84-xml \
@@ -83,7 +85,7 @@ WORKDIR /var/www/html
 
 COPY --from=composer_build --chown=apache:apache /app /var/www/html
 COPY --from=node_build --chown=apache:apache /app/public/build /var/www/html/public/build
-COPY --chown=apache:apache .env.production /var/www/html/.env
+# COPY --chown=apache:apache .env.production /var/www/html/.env
 
 RUN mkdir -p \
         /var/www/html/storage/framework/sessions \

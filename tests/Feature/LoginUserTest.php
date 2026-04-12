@@ -81,4 +81,22 @@ class LoginUserTest extends TestCase
 
         $response->assertSessionHasErrors(['email']);
     }
+
+    public function test_logout(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'first.last@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        if ($user instanceof User) {
+            $this->actingAs($user);
+        }
+
+        $response = $this->post('/logout');
+
+        $this->assertGuest();
+        $response->assertRedirectToRoute('welcome');
+        $response->assertSessionHas('success', 'You have been logged out!');
+    }
 }

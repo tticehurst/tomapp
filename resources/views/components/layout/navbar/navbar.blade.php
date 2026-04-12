@@ -22,7 +22,7 @@
         @auth
             <div class="text-xs text-primary-content/80 flex flex-row items-center">
                 <img src="{{ Auth::user()->profile_icon }}" alt="Profile Icon" class="size-6 rounded-box mr-2">
-                <p>
+                <p dusk='username-navbar'>
                     {{ Str::before(Auth::user()->name ?? 'Guest', ' ') }} -
                     <span x-data="loginTimer({{ Auth::user()->logged_in_at?->timestamp ?? 0 }})">
                         Logged in <span x-text="diff"></span>
@@ -33,20 +33,20 @@
 
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit"
+                <button dusk="logout-navbar" type="submit"
                     class="btn btn-ghost btn-sm text-primary-content/80 hover:text-primary-content hover:bg-primary-content/10 text-xs font-normal">
                     Logout
                 </button>
             </form>
         @else
-            <a href="{{ route('login') }}"
+            <a dusk="login-navbar" href="{{ route('login') }}"
                 class="btn btn-ghost btn-sm text-primary-content/80 hover:text-primary-content hover:bg-primary-content/10 text-xs font-normal">
                 Sign In
             </a>
-            <a href="{{ route('register') }}"
+            {{-- <a dusk="register-navbar" href="{{ route('register') }}"
                 class="btn btn-sm bg-primary-content/15 hover:bg-primary-content/25 text-primary-content border-primary-content/30 text-xs font-normal">
                 Sign Up
-            </a>
+            </a> --}}
         @endauth
     </div>
 </nav>

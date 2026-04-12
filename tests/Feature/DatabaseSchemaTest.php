@@ -38,6 +38,7 @@ class DatabaseSchemaTest extends TestCase
             'profile_icon',
             'logged_in_at',
             'updated_by',
+            'ldap',
         ];
 
         // Get the actual columns from the database
@@ -76,4 +77,10 @@ class DatabaseSchemaTest extends TestCase
             $expectedColumns,
             $actualColumns);
     }
+
+    // TODO - update for rooms table
+    // TODO - update for room managers table
+    // TODO - update with logs table
+    // TODO - update with tickets table
+
 }

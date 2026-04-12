@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AccessLevel;
+use App\Http\Middleware\Setup;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'access' => AccessLevel::class,
+            'setup' => Setup::class,
+        ]);
+
+        $middleware->web(append: [
+            'setup',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

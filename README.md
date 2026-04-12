@@ -1,8 +1,19 @@
-Master:
-[![Laravel](https://github.com/tticehurst/tomapp/actions/workflows/laravel.yml/badge.svg?branch=master)](https://github.com/tticehurst/tomapp/actions/workflows/laravel.yml)
+<div align="center">
 
-Development:
-[![Laravel](https://github.com/tticehurst/tomapp/actions/workflows/laravel.yml/badge.svg?branch=development)](https://github.com/tticehurst/tomapp/actions/workflows/laravel.yml)
+[![Generate ERD](https://github.com/tticehurst/tomapp/actions/workflows/erd.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/erd.yml)
+&nbsp;
+[![Laravel Tests](https://github.com/tticehurst/tomapp/actions/workflows/tests.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/tests.yml)
+&nbsp;
+[![Larastan](https://github.com/tticehurst/tomapp/actions/workflows/larastan.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/larastan.yml)
+&nbsp;
+[![Deploy to caprover](https://github.com/tticehurst/tomapp/actions/workflows/deploy.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/deploy.yml)
 
-Caprover:
-[![Laravel](https://github.com/tticehurst/tomapp/actions/workflows/laravel.yml/badge.svg?branch=caprover)](https://github.com/tticehurst/tomapp/actions/workflows/laravel.yml)
+[![Dependabot Updates](https://github.com/tticehurst/tomapp/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/dependabot/dependabot-updates)
+
+</div>
+
+---
+
+# ERD
+
+![ERD](graph.png)
