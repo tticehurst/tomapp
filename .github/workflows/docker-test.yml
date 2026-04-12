@@ -28,6 +28,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Generate a throwaway APP_KEY so artisan doesn't bail out
       - name: Generate APP_KEY
         id: appkey
         run: |
@@ -51,16 +52,20 @@ jobs:
 
       - name: Wait for Apache to be ready
         run: |
-          echo "Waiting for container to become healthy..."
+          echo "Waiting for Apache to start..."
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:8080 -o /dev/null; then
-              echo "Container responded on attempt $i"
+            # Accept any HTTP response - we just want Apache to be listening
+            # Use curl's exit code 7 (connection refused) as the "not ready" signal
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080 || true)
+            if [[ "$CODE" != "000" ]]; then
+              echo "✅ Apache is up (HTTP $CODE) on attempt $i"
               exit 0
             fi
-            echo "  attempt $i/30 – not ready yet"
+            echo "  attempt $i/30 – connection refused, not ready yet"
             sleep 2
           done
-          echo "Container never became ready"
+          echo "❌ Apache never started – final logs:"
+          docker logs app_smoke
           exit 1
 
       - name: Check HTTP response is not a 5xx
@@ -68,14 +73,20 @@ jobs:
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080)
           echo "HTTP status: $STATUS"
           if [[ "$STATUS" -ge 500 ]]; then
-            echo "Server returned $STATUS"
+            echo "❌ App returned HTTP $STATUS – dumping Laravel log:"
+            docker exec app_smoke cat /var/www/html/storage/logs/laravel.log 2>/dev/null || \
+              echo "(no laravel.log found)"
+            echo "--- Apache error output ---"
+            docker logs app_smoke
             exit 1
           fi
-          echo "HTTP $STATUS – server is up"
+          echo "✅ HTTP $STATUS – app is healthy"
 
       - name: Dump container logs on failure
         if: failure()
-        run: docker logs app_smoke
+        run: |
+          docker logs app_smoke
+          docker exec app_smoke cat /var/www/html/storage/logs/laravel.log 2>/dev/null || true
 
       - name: Tear down
         if: always()
