@@ -41,8 +41,5 @@ jobs:
       - name: Install dependencies
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
-      - name: Run app setup
-        run: composer min-setup
-
       - name: Run Larastan
         run: vendor/bin/phpstan analyse

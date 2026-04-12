@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\DomainController;
 use App\Models\Meta;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -30,9 +31,17 @@ class AppServiceProvider extends ServiceProvider
         } else {
             URL::forceScheme('http');
         }
-        if (Meta::get('setup_complete')) {
-            $this->registerLdapConnections();
+
+        try {
+            if (Meta::get('setup_complete')) {
+                $this->registerLdapConnections();
+            }
+        } catch (QueryException $e) {
+            if (! str_contains($e->getMessage(), 'does not exist')) {
+                throw $e; // re-throw if it's not a missing DB error
+            }
         }
+
     }
 
     protected function registerLdapConnections(): void
