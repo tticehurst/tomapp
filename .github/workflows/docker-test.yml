@@ -1,0 +1,108 @@
+name: Docker Smoke Test
+
+on:
+  pull_request:
+    branches: ["caprover"]
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.captain
+          push: false
+          load: true
+          tags: app:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Generate APP_KEY
+        id: appkey
+        run: |
+          KEY=$(docker run --rm \
+            -e APP_KEY="" \
+            --entrypoint php \
+            app:smoke \
+            /var/www/html/artisan key:generate --show 2>/dev/null || \
+            echo "base64:$(openssl rand -base64 32)")
+          echo "value=$KEY" >> "$GITHUB_OUTPUT"
+
+      - name: Start container
+        run: |
+          docker run -d \
+            --name app_smoke \
+            -p 8080:80 \
+            -v "${{ github.workspace }}/.env.production:/var/www/html/.env" \
+            -e APP_KEY="${{ steps.appkey.outputs.value }}" \
+            -e APP_URL="http://localhost:8080" \
+            app:smoke
+
+      - name: Wait for Apache to be ready
+        run: |
+          echo "Waiting for container to become healthy..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080 -o /dev/null; then
+              echo "Container responded on attempt $i"
+              exit 0
+            fi
+            echo "  attempt $i/30 – not ready yet"
+            sleep 2
+          done
+          echo "Container never became ready"
+          exit 1
+
+      - name: Check HTTP response is not a 5xx
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080)
+          echo "HTTP status: $STATUS"
+          if [[ "$STATUS" -ge 500 ]]; then
+            echo "Server returned $STATUS"
+            exit 1
+          fi
+          echo "HTTP $STATUS – server is up"
+
+      - name: Take screenshot
+        run: |
+          chromium-browser \
+            --headless \
+            --no-sandbox \
+            --disable-gpu \
+            --screenshot=screenshot.png \
+            --window-size=1280,800 \
+            http://localhost:8080
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screenshot
+          path: screenshot.png
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: |
+          echo "=== Docker stdout/stderr ==="
+          docker logs app_smoke
+
+          echo "=== Laravel application log ==="
+          docker exec app_smoke cat /var/www/html/storage/logs/laravel.log || \
+            echo "(laravel.log not found or empty)"
+
+          echo "=== Apache error log ==="
+          docker exec app_smoke cat /var/www/logs/error.log || \
+            echo "(Apache error log not found or empty)"
+
+      - name: Tear down
+        if: always()
+        run: docker rm -f app_smoke || true

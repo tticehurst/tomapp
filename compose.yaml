@@ -8,10 +8,9 @@ services:
         container_name: tomapp
         ports:
             - "5444:80"
-        env_file:
-            - .env.production
         environment:
-            - APP_URL=http://192.168.0.65:5444
-            - APP_KEY=base64:qAUWZz1YI80G0onAxHoGoEOi7DiRoORQ0oRoa3+CnNg=
+            - APP_URL=
+            - APP_KEY=
         volumes:
             - ./docker_data:/var/www/html/database/data
+            - ./docker_data/.env:/var/www/html/.env
