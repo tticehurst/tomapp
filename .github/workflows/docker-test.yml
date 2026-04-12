@@ -39,14 +39,18 @@ jobs:
             echo "base64:$(openssl rand -base64 32)")
           echo "value=$KEY" >> "$GITHUB_OUTPUT"
 
+      - name: Prepare .env
+        run: |
+          cp .env.production .env
+          sed -i "s|^APP_KEY=.*|APP_KEY=${{ steps.appkey.outputs.value }}|" .env
+          sed -i "s|^APP_URL=.*|APP_URL=http://localhost:8080|" .env
+
       - name: Start container
         run: |
           docker run -d \
             --name app_smoke \
             -p 8080:80 \
-            -v "${{ github.workspace }}/.env.production:/var/www/html/.env" \
-            -e APP_KEY="${{ steps.appkey.outputs.value }}" \
-            -e APP_URL="http://localhost:8080" \
+            -v "${{ github.workspace }}/.env:/var/www/html/.env" \
             app:smoke
 
       - name: Wait for Apache to be ready

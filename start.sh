@@ -13,6 +13,14 @@ touch /var/www/logs/error.log
 mkdir -p /var/www/html/storage/logs
 touch /var/www/html/storage/logs/laravel.log
 
+DB_PATH=$(grep -E '^DB_DATABASE=' /var/www/html/.env | cut -d '=' -f2-)
+if [ -n "$DB_PATH" ]; then
+    mkdir -p "$(dirname "$DB_PATH")"
+    touch "$DB_PATH"
+    chown apache:apache "$(dirname "$DB_PATH")"
+    chown apache:apache "$DB_PATH"
+fi
+
 chown -R apache:apache /var/www/html
 chown -R apache:apache /var/www/logs
 
