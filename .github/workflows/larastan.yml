@@ -22,8 +22,6 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ env.PHP_VERSION }}
-          extensions: none
-          tools: composer:v2
           coverage: none
 
       - name: Get Composer cache directory
