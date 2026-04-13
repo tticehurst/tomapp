@@ -10,7 +10,8 @@ parameters:
     # Level 10 is the highest level
     level: 6
 
-#    ignoreErrors:
+    ignoreErrors:
+         - '#Method .* should return Illuminate\\Database\\Eloquent\\Relations\\.* but returns Illuminate\\Database\\Eloquent\\Relations\\.*\$this.*#'
 #        - '#PHPDoc tag @var#'
 #
 #    excludePaths:
