@@ -17,9 +17,7 @@ class Setup
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $setupDone = app()->environment('testing')
-            ? true
-            : Cache::rememberForever('setup_complete', fn () => (bool) Meta::get('setup_complete', 0));
+        $setupDone = Cache::rememberForever('setup_complete', fn () => (bool) Meta::get('setup_complete', 0));
 
         if (! $setupDone && ! $request->routeIs('setup', 'setup.store', 'setup.test-ldap')) {
             return redirect()->route('setup');

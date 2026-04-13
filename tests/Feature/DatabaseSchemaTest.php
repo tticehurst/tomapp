@@ -23,6 +23,31 @@ class DatabaseSchemaTest extends TestCase
         $this->assertTrue(Schema::hasTable('access_levels'));
     }
 
+    public function test_logs_table_exists(): void
+    {
+        $this->assertTrue(Schema::hasTable('logs'));
+    }
+
+    public function test_metas_table_exists(): void
+    {
+        $this->assertTrue(Schema::hasTable('metas'));
+    }
+
+    public function test_rooms_table_exists(): void
+    {
+        $this->assertTrue(Schema::hasTable('rooms'));
+    }
+
+    public function test_room_managers_table_exists(): void
+    {
+        $this->assertTrue(Schema::hasTable('room_managers'));
+    }
+
+    public function test_domain_controllers_table_exists(): void
+    {
+        $this->assertTrue(Schema::hasTable('domain_controllers'));
+    }
+
     public function test_users_table_has_correct_columns(): void
     {
         $expectedColumns = [
@@ -78,9 +103,119 @@ class DatabaseSchemaTest extends TestCase
             $actualColumns);
     }
 
-    // TODO - update for rooms table
-    // TODO - update for room managers table
-    // TODO - update with logs table
-    // TODO - update with tickets table
+    public function test_rooms_table_has_correct_columns(): void
+    {
+        $expectedColumns = [
+            'id',
+            'created_at',
+            'updated_at',
+            'created_by',
+            'room_name',
+            'room_description',
+            'room_active',
+        ];
 
+        $actualColumns = Schema::getColumnListing('rooms');
+
+        sort($expectedColumns);
+        sort($actualColumns);
+
+        $this->assertEquals(
+            $expectedColumns,
+            $actualColumns
+        );
+    }
+
+    public function test_room_managers_table_has_correct_columns(): void
+    {
+        $expectedColumns = [
+            'id',
+            'created_at',
+            'updated_at',
+            'created_by',
+            'room_id',
+            'user_id',
+        ];
+
+        $actualColumns = Schema::getColumnListing('room_managers');
+
+        sort($expectedColumns);
+        sort($actualColumns);
+
+        $this->assertEquals(
+            $expectedColumns,
+            $actualColumns
+        );
+    }
+
+    public function test_domain_controllers_table_has_correct_columns(): void
+    {
+        $expectedColumns = [
+            'id',
+            'created_at',
+            'updated_at',
+            'domain_name',
+            'ip_address',
+            'username',
+            'password',
+            'updated_by',
+            'port',
+            'skip_certificate_verification',
+            'use_ssl',
+            'use_tls',
+        ];
+
+        $actualColumns = Schema::getColumnListing('domain_controllers');
+
+        sort($expectedColumns);
+        sort($actualColumns);
+
+        $this->assertEquals(
+            $expectedColumns,
+            $actualColumns
+        );
+    }
+
+    public function test_logs_table_has_correct_columns(): void
+    {
+        $expectedColumns = [
+            'id',
+            'created_at',
+            'updated_at',
+            'log_content',
+            'actor_id',
+            'target_room_id',
+            'target_user_id',
+            'action',
+            'ldap',
+        ];
+
+        $actualColumns = Schema::getColumnListing('logs');
+
+        sort($expectedColumns);
+        sort($actualColumns);
+
+        $this->assertEquals(
+            $expectedColumns,
+            $actualColumns
+        );
+    }
+
+    public function test_metas_table_has_correct_columns(): void
+    {
+        $expectedColumns = [
+            'key',
+            'value',
+        ];
+
+        $actualColumns = Schema::getColumnListing('metas');
+
+        sort($expectedColumns);
+        sort($actualColumns);
+
+        $this->assertEquals(
+            $expectedColumns,
+            $actualColumns
+        );
+    }
 }
