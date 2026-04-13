@@ -7,6 +7,7 @@ use App\Http\Controllers\Profile\ProfileUserController;
 use App\Http\Controllers\SetupController;
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
+use App\Models\Log;
 use Illuminate\Support\Facades\Route;
 use LdapRecord\Connection;
 
@@ -73,6 +74,9 @@ if (! app()->isProduction()) {
             'opcache_cache_full' => function_exists('opcache_get_status') && opcache_get_status()['cache_full'],
         ];
     });
+    Route::get('/debug/logs', function () {
+        return Log::all();
+    });
     Route::get('/debug/ldap/users', function () {
         $users = LdapUser::all();
 
@@ -125,6 +129,10 @@ if (! app()->isProduction()) {
                 return [
                     'domain_controller' => $dc->domain_name,
                     'ip' => $dc->ip_address,
+                    'port' => $dc->port,
+                    'use_ssl' => $dc->use_ssl,
+                    'use_tls' => $dc->use_tls,
+                    'skip_cert' => $dc->skip_certificate_verification,
                     'status' => 'failed',
                     'error' => $e->getMessage(),
                 ];

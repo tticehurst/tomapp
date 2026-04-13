@@ -30,6 +30,7 @@ class LoginUserTest extends TestCase
         $response = $this->post('/login', [
             'email' => 'first.last@example.com',
             'password' => 'password',
+            'auth_type' => 'local',
         ]);
 
         $this->assertAuthenticatedAs($user);
@@ -47,6 +48,7 @@ class LoginUserTest extends TestCase
         $response = $this->post('/login', [
             'email' => 'first@example.com',
             'password' => 'wrong-password',
+            'auth_type' => 'local',
         ]);
 
         $response->assertSessionHasErrors(['email' => __('auth.failed')]);
@@ -62,6 +64,8 @@ class LoginUserTest extends TestCase
         $response = $this->post('/login', [
             'email' => 'first.last@example.com',
             'password' => '',
+            'auth_type' => 'local',
+
         ]);
 
         $response->assertSessionHasErrors(['password']);
@@ -77,6 +81,8 @@ class LoginUserTest extends TestCase
         $response = $this->post('/login', [
             'email' => '',
             'password' => 'password',
+            'auth_type' => 'local',
+
         ]);
 
         $response->assertSessionHasErrors(['email']);

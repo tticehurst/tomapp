@@ -1,22 +1,43 @@
 <x-layout.layout>
     <div class="flex items-center justify-center min-h-[calc(100vh-12rem)]">
-        <div class="card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-sm">
+        <div class="card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-sm" x-data="{ isLdap: {{ old('auth_type', 'local') === 'ldap' ? 'true' : 'false' }} }">
             <div class="card-body gap-4">
-                <div>
+                <div class="flex items-center justify-between">
                     <h1 class="text-lg font-semibold text-base-content">Sign in</h1>
+                    <label class="label cursor-pointer gap-2 p-0">
+                        <span class="label-text text-xs font-medium">Local</span>
+                        <input type="checkbox" class="toggle toggle-primary toggle-sm" :checked="isLdap"
+                            @change="isLdap = $event.target.checked" />
+                        <span class="label-text text-xs font-medium">LDAP</span>
+                    </label>
                 </div>
 
                 <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-3">
                     @csrf
+                    <input type="hidden" name="auth_type" :value="isLdap ? 'ldap' : 'local'" />
 
-                    <div class="form-control gap-1">
+                    {{-- Local login: email field --}}
+                    <div class="form-control gap-1" x-show="!isLdap">
                         <label class="label py-0">
                             <span class="label-text text-xs font-medium">Email</span>
                         </label>
                         <input type="email" name="email" value="{{ old('email') }}" placeholder="you@example.com"
                             class="input input-bordered input-sm w-full @error('email') input-error @enderror"
-                            autofocus />
+                            :disabled="isLdap" required autofocus />
                         @error('email')
+                            <span class="text-error text-xs">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    {{-- LDAP login: username field --}}
+                    <div class="form-control gap-1" x-show="isLdap">
+                        <label class="label py-0">
+                            <span class="label-text text-xs font-medium">Username</span>
+                        </label>
+                        <input type="text" name="username" value="{{ old('username') }}" placeholder="jdoe"
+                            class="input input-bordered input-sm w-full @error('username') input-error @enderror"
+                            :disabled="!isLdap" required />
+                        @error('username')
                             <span class="text-error text-xs">{{ $message }}</span>
                         @enderror
                     </div>
@@ -26,7 +47,8 @@
                             <span class="label-text text-xs font-medium">Password</span>
                         </label>
                         <input type="password" name="password" placeholder="••••••••"
-                            class="input input-bordered input-sm w-full @error('password') input-error @enderror" />
+                            class="input input-bordered input-sm w-full @error('password') input-error @enderror"
+                            required minlength="8" />
                         @error('password')
                             <span class="text-error text-xs">{{ $message }}</span>
                         @enderror

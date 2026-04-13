@@ -21,6 +21,12 @@
                                 </div>
                             @endif
                         @endforeach
+
+                        @if ($user->ldap)
+                            <div class="badge badge-sm gap-1 badge-info">
+                                <span>LDAP</span>
+                            </div>
+                        @endif
                     </div>
                     <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
                         <div class="flex items-center gap-3 flex-1 min-w-0">

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_ssl', 'skip_certificate_verification'])]
 #[Hidden(['password'])]
@@ -19,7 +20,8 @@ class DomainController extends Model
         ];
     }
 
-    public function updatedBy()
+    /** @return BelongsTo<User, DomainController> */
+    public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

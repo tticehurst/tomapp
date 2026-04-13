@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['room_name', 'room_description', 'created_by', 'managed_by'])]
 class Room extends Model
@@ -15,12 +17,18 @@ class Room extends Model
         ];
     }
 
-    public function createdBy()
+    /**
+     * @return BelongsTo<User, Room>
+     */
+    public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function managedBy()
+    /**
+     * @return BelongsToMany<User, Room>
+     */
+    public function managedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'room_managers', 'room_id', 'user_id');
     }
