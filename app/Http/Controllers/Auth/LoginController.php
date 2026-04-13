@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Ldap\LdapUser;
 use App\Models\User;
+use App\Services\Logger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -60,6 +61,8 @@ class LoginController extends Controller
                 ->attempt($ldapUser->getDn(), $credentials['password']);
 
             if (! $authenticated) {
+                Logger::failedLogin($credentials['username']);
+
                 return back()
                     ->withInput($request->only('username', 'auth_type'))
                     ->withErrors(['username' => 'These credentials do not match our records.']);
@@ -93,6 +96,8 @@ class LoginController extends Controller
             $user->logged_in_at = now();
             $user->save();
 
+            Logger::login($user);
+
             return redirect()->intended('/')->with('success', 'Welcome back '.$user->name.'!');
 
         } catch (BindException) {
@@ -103,7 +108,7 @@ class LoginController extends Controller
     }
 
     /**
-     * @param  array{username: string, password: string, auth_type: string, email: null, username: string}  $data
+     * @param  array{username: string, password: string, auth_type: string, email: string, username: string}  $data
      */
     private function localLogin(Request $request, array $data): RedirectResponse
     {
@@ -118,14 +123,19 @@ class LoginController extends Controller
             Auth::user()->logged_in_at = now();
             Auth::user()->save();
 
+            Logger::login(Auth::user());
+
             return redirect()->intended('/')->with('success', 'Welcome back '.Auth::user()->name.'!');
         }
+
+        Logger::failedLogin($data['email']);
 
         return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        Logger::logout(Auth::user());
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
