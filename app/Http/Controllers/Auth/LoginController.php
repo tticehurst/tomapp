@@ -36,6 +36,9 @@ class LoginController extends Controller
 
     }
 
+    /**
+     * @param  array{username: string, password: string, auth_type: string, email: null, username: string}  $data
+     */
     private function ldapLogin(Request $request, array $data): RedirectResponse
     {
         $credentials = [
@@ -99,6 +102,9 @@ class LoginController extends Controller
         }
     }
 
+    /**
+     * @param  array{username: string, password: string, auth_type: string, email: null, username: string}  $data
+     */
     private function localLogin(Request $request, array $data): RedirectResponse
     {
         $credentials = [

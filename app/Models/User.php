@@ -8,6 +8,10 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
@@ -37,22 +41,34 @@ class User extends Authenticatable
         ];
     }
 
-    public function accessLevel()
+    /**
+     * @return HasOne<AccessLevel, User>
+     */
+    public function accessLevel(): HasOne
     {
         return $this->hasOne(AccessLevel::class);
     }
 
-    public function updatedBy()
+    /**
+     * @return BelongsTo<User, User>
+     */
+    public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    public function updatedUsers()
+    /**
+     * @return HasMany<User, User>
+     */
+    public function updatedUsers(): HasMany
     {
         return $this->hasMany(User::class, 'updated_by');
     }
 
-    public function managedRooms()
+    /**
+     * @return BelongsToMany<Room, User>
+     */
+    public function managedRooms(): BelongsToMany
     {
         return $this->belongsToMany(Room::class, 'room_managers', 'user_id', 'room_id');
     }

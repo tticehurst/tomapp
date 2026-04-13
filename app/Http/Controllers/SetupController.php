@@ -5,21 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\DomainController;
 use App\Models\Meta;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 use LdapRecord\Auth\BindException;
 use LdapRecord\Connection;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class SetupController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         return view('setup');
     }
 
-    public function testLdap(Request $request)
+    public function testLdap(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'ip_address' => ['required', 'string'],
@@ -56,7 +59,7 @@ class SetupController extends Controller
         }
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],

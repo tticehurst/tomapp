@@ -9,16 +9,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['log_content', 'action', 'actor_id', 'target_room_id', 'target_user_id', 'target_ticket_id'])]
 class Log extends Model
 {
+    /**
+     * @return BelongsTo<User, Log>
+     */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');
     }
 
+    /**
+     * @return BelongsTo<Room, Log>
+     */
     public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class, 'target_room_id');
     }
 
+    /**
+     * @return BelongsTo<User, Log>
+     */
     public function targetUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'target_user_id');

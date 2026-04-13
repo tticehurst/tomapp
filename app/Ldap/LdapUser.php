@@ -9,6 +9,8 @@ class LdapUser extends User
 {
     /**
      * The object classes of the LDAP model.
+     *
+     * @var list<string>
      */
     public static array $objectClasses = [
         'top',
