@@ -13,7 +13,7 @@ class Logger
             'log_content' => 'User logged in',
             'action' => 'login',
             'actor_id' => $user->id,
-            'ldap' => $user->ldap,
+            'ldap' => $user->ldap ?? false,
         ]);
     }
 
@@ -23,7 +23,7 @@ class Logger
             'log_content' => 'User logged out',
             'action' => 'logout',
             'actor_id' => $user->id,
-            'ldap' => $user->ldap,
+            'ldap' => $user->ldap ?? false,
         ]);
     }
 
