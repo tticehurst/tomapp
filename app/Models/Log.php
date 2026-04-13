@@ -4,27 +4,28 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['log_content', 'actor_id', 'room_id', 'target_user_id', 'ticket_id'])]
+#[Fillable(['log_content', 'action', 'actor_id', 'target_room_id', 'target_user_id', 'target_ticket_id'])]
 class Log extends Model
 {
-    public function actor()
+    public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');
     }
 
-    public function room()
+    public function room(): BelongsTo
     {
-        return $this->belongsTo(Room::class);
+        return $this->belongsTo(Room::class, 'target_room_id');
     }
 
-    public function targetUser()
+    public function targetUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'target_user_id');
     }
 
     // public function ticket()
     // {
-    //     return $this->belongsTo(Ticket::class);
+    //     return $this->belongsTo(Ticket::class, 'target_ticket_id');
     // }
 }
