@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\DomainController;
+
 return [
 
     /*
@@ -25,19 +27,22 @@ return [
     | not receive any results when performing LDAP search operations.
     |
     */
-
+    $firstDc = DomainController::first(),
     'connections' => [
 
         'default' => [
-            'hosts' => [env('LDAP_HOST', '127.0.0.1')],
-            'username' => env('LDAP_USERNAME', 'cn=user,dc=local,dc=com'),
-            'password' => env('LDAP_PASSWORD', 'secret'),
-            'port' => env('LDAP_PORT', 389),
-            'base_dn' => env('LDAP_BASE_DN', 'dc=local,dc=com'),
-            'timeout' => env('LDAP_TIMEOUT', 5),
-            'use_ssl' => env('LDAP_SSL', false),
-            'use_tls' => env('LDAP_TLS', false),
-            'use_sasl' => env('LDAP_SASL', false),
+            'hosts' => $firstDc->ip_address,
+            'username' => $firstDc->username,
+            'password' => $firstDc->password,
+            'port' => $firstDc->port,
+            'base_dn' => $firstDc->domain_name,
+            'timeout' => 10,
+            'use_ssl' => $firstDc->use_ssl,
+            'use_tls' => $firstDc->use_tls,
+            'use_sasl' => false,
+            'options' => [
+                LDAP_OPT_X_TLS_REQUIRE_CERT => $firstDc->skip_certificate_verification ? LDAP_OPT_X_TLS_NEVER : LDAP_OPT_X_TLS_HARD,
+            ],
             'sasl_options' => [
                 // 'mech' => 'GSSAPI',
             ],
@@ -74,7 +79,7 @@ return [
     */
 
     'cache' => [
-        'enabled' => env('LDAP_CACHE', false),
+        'enabled' => env('LDAP_CACHE', true),
         'driver' => env('CACHE_DRIVER', 'file'),
     ],
 
