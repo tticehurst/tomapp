@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use LdapRecord\Auth\BindException;
-use LdapRecord\Container;
 
 class LoginController extends Controller
 {
@@ -43,30 +42,24 @@ class LoginController extends Controller
     private function ldapLogin(Request $request, array $data): RedirectResponse
     {
         $credentials = [
-            'username' => $data['username'],
+            'samaccountname' => $data['username'],
             'password' => $data['password'],
         ];
 
         try {
-            $ldapUser = LdapUser::where('samaccountname', $credentials['username'])->first();
+            // Let LdapRecord's provider do the search + bind
+            $ldapProvider = Auth::createUserProvider('ldap');
+            $ldapUser = $ldapProvider->retrieveByCredentials($credentials);
 
-            if (! $ldapUser) {
-                return back()
-                    ->withInput($request->only('username', 'auth_type'))
-                    ->withErrors(['username' => 'These credentials do not match our records.']);
-            }
-
-            $authenticated = Container::getDefaultConnection()
-                ->auth()
-                ->attempt($ldapUser->getDn(), $credentials['password']);
-
-            if (! $authenticated) {
-                Logger::failedLogin($credentials['username']);
+            if (! $ldapUser || ! $ldapProvider->validateCredentials($ldapUser, $credentials)) {
+                Logger::failedLogin($data['username'], ldap: true);
 
                 return back()
                     ->withInput($request->only('username', 'auth_type'))
                     ->withErrors(['username' => 'These credentials do not match our records.']);
             }
+
+            assert($ldapUser instanceof LdapUser);
 
             $email = $ldapUser->getFirstAttribute('mail');
 
@@ -84,13 +77,11 @@ class LoginController extends Controller
                     ->withErrors(['username' => 'An account with this email already exists. Please use local authentication.']);
             }
 
-            $name = $ldapUser->getName() ?? $credentials['username'];
-            $user = User::updateOrCreate([
-                'email' => $email,
-            ], [
-                'name' => $name,
-                'ldap' => true,
-            ]);
+            $name = $ldapUser->getName() ?? $data['username'];
+            $user = User::updateOrCreate(
+                ['email' => $email],
+                ['name' => $name, 'ldap' => true]
+            );
 
             Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
