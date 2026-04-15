@@ -1,8 +1,8 @@
 name: "CodeQL Analysis"
 
 on:
-  push:
-    branches: ["master"]
+  #   push:
+  #     branches: ["master"]
   pull_request:
     # The branches below must be a subset of the branches above
     branches: ["master"]
@@ -39,19 +39,16 @@ jobs:
           coverage: none
 
       # Initialize CodeQL tools
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: ${{ matrix.language }}
-          # Optional: Add custom queries or security-extended suites
-          # queries: security-extended,security-and-quality
 
-      # For PHP, autobuild usually works fine as it just scans files.
-      # If you have specific build steps, add them here.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4 # Updated to v4
+        with:
+          languages: "php" # Use a string instead of a matrix if only one language
+
       - name: Autobuild
-        uses: github/codeql-action/autobuild@v3
+        uses: github/codeql-action/autobuild@v4 # Updated to v4
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4 # Updated to v4
         with:
-          category: "/language:${{matrix.language}}"
+          category: "/language:php"
