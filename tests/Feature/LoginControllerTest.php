@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class LoginUserTest extends TestCase
+class LoginControllerTest extends TestCase
 {
     /**
      * A basic feature test example.
@@ -23,12 +23,11 @@ class LoginUserTest extends TestCase
     public function test_post_login_page_correct_credentials(): void
     {
         $user = User::factory()->create([
-            'email' => 'first.last@example.com',
             'password' => bcrypt('password'),
         ]);
 
         $response = $this->post('/login', [
-            'email' => 'first.last@example.com',
+            'email' => $user->email,
             'password' => 'password',
             'auth_type' => 'local',
         ]);
@@ -38,15 +37,12 @@ class LoginUserTest extends TestCase
         $response->assertRedirect('/');
     }
 
-    public function test_post_login_page_incorrect_credentials(): void
+    public function test_post_login_page_incorrect_password(): void
     {
-        User::factory()->create([
-            'email' => 'first.last@example.com',
-            'password' => bcrypt('password'),
-        ]);
+        $user = User::factory()->create();
 
         $response = $this->post('/login', [
-            'email' => 'first@example.com',
+            'email' => $user->email,
             'password' => 'wrong-password',
             'auth_type' => 'local',
         ]);
@@ -56,13 +52,10 @@ class LoginUserTest extends TestCase
 
     public function test_post_login_no_password_provided(): void
     {
-        User::factory()->create([
-            'email' => 'first.last@example.com',
-            'password' => bcrypt('password'),
-        ]);
+        $user = User::factory()->create();
 
         $response = $this->post('/login', [
-            'email' => 'first.last@example.com',
+            'email' => $user->email,
             'password' => '',
             'auth_type' => 'local',
 
@@ -73,16 +66,12 @@ class LoginUserTest extends TestCase
 
     public function test_post_login_no_email_provided(): void
     {
-        User::factory()->create([
-            'email' => 'first.last@example.com',
-            'password' => bcrypt('password'),
-        ]);
+        $user = User::factory()->create();
 
         $response = $this->post('/login', [
             'email' => '',
-            'password' => 'password',
+            'password' => $user->password,
             'auth_type' => 'local',
-
         ]);
 
         $response->assertSessionHasErrors(['email']);
@@ -90,10 +79,7 @@ class LoginUserTest extends TestCase
 
     public function test_logout(): void
     {
-        $user = User::factory()->create([
-            'email' => 'first.last@example.com',
-            'password' => bcrypt('password'),
-        ]);
+        $user = User::factory()->create();
 
         if ($user instanceof User) {
             $this->actingAs($user);
@@ -105,4 +91,33 @@ class LoginUserTest extends TestCase
         $response->assertRedirectToRoute('welcome');
         $response->assertSessionHas('success', 'You have been logged out!');
     }
+
+    public function test_login_with_no_auth_type(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => $user->password,
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors(['auth_type' => 'The auth type field is required.']);
+    }
+
+    public function test_login_with_invalid_auth_type(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => $user->password,
+            'auth_type' => 'invalid',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors(['auth_type' => 'The selected auth type is invalid.']);
+    }
+
+    // LDAP
 }
