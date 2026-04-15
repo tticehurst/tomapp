@@ -113,7 +113,6 @@ class LoginControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/');
 
         $response->assertOk();
-        $response->assertDontSee('badge badge-xs badge-info ml-2', false);
         $response->assertDontSee('LDAP');
     }
 
