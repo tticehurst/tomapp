@@ -85,9 +85,10 @@ class LoginController extends Controller
             }
 
             $name = $ldapUser->getName() ?? $credentials['username'];
-            $user = User::firstOrCreate([
-                'name' => $name,
+            $user = User::updateOrCreate([
                 'email' => $email,
+            ], [
+                'name' => $name,
                 'ldap' => true,
             ]);
 
