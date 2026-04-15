@@ -34,7 +34,9 @@ Route::post('/logout', [LoginController::class, 'logout'])
 Route::middleware(['auth', 'access:admin'])->group(function () {
     Route::get('/admin', [AdminUserController::class, 'index'])->name('admin');
     Route::get('/admin/logs', function () {
-        return view('admin.logs.logs');
+        $logs = Log::with('actor')->latest()->paginate(12);
+
+        return view('admin.logs.logs', compact('logs'));
     })->name('logs');
 
     Route::resource('admin/user', AdminUserController::class)
