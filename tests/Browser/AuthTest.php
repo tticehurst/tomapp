@@ -74,7 +74,7 @@ class AuthTest extends DuskTestCase
         });
     }
 
-    public function test_logout(): void
+    public function test_logout_button(): void
     {
         $user = $this->createUser();
 
