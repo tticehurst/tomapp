@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use App\Ldap\LdapUser;
+use App\Models\User;
 
 return [
 

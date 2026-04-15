@@ -1,18 +1,21 @@
 <?php
 
 return [
-    'default' => 'default',
+    'default' => env('LDAP_CONNECTION', 'default'),
 
     'connections' => [
-        'default' => [
-            'hosts' => ['localhost'],
-            'base_dn' => 'dc=local,dc=com',
-            'username' => 'cn=admin,dc=local,dc=com',
-            'password' => 'secret',
-            'options' => [
-                // Optional: Skip certificate verification (for testing purposes)
-                LDAP_OPT_X_TLS_REQUIRE_CERT => LDAP_OPT_X_TLS_NEVER,
-            ],
-        ],
+        // Connections are registered dynamically in AppServiceProvider
+        // from DomainController records. No static config needed here.
+    ],
+
+    'logging' => [
+        'enabled' => env('LDAP_LOGGING', true),
+        'channel' => env('LOG_CHANNEL', 'stack'),
+        'level' => env('LOG_LEVEL', 'info'),
+    ],
+
+    'cache' => [
+        'enabled' => env('LDAP_CACHE', true),
+        'driver' => env('CACHE_DRIVER', 'file'),
     ],
 ];
