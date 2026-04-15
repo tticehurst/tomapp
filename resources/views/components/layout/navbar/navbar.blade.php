@@ -28,6 +28,9 @@
                         Logged in <span x-text="diff"></span>
                     </span>
                 </p>
+                @if (Auth::user()?->ldap)
+                    <span dusk="ldap-badge" class="badge badge-xs badge-secondary ml-2">LDAP</span>
+                @endif
                 </p>
             </div>
 

@@ -120,4 +120,30 @@ class LoginControllerTest extends TestCase
     }
 
     // LDAP
+
+    public function test_navbar_shows_ldap_badge_for_ldap_user(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create([
+            'ldap' => true,
+        ]);
+
+        $response = $this->actingAs($user)->get('/');
+
+        $response->assertOk();
+        $response->assertSee('LDAP');
+    }
+
+    public function test_navbar_does_not_show_ldap_badge_for_local_user(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create([
+            'ldap' => false,
+        ]);
+
+        $response = $this->actingAs($user)->get('/');
+
+        $response->assertOk();
+        $response->assertDontSee('LDAP');
+    }
 }
