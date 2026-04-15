@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "app/**"
+      - "routes/**"
   pull_request:
   workflow_dispatch:
 
