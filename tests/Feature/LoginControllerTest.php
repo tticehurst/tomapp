@@ -114,6 +114,7 @@ class LoginControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertDontSee('badge badge-xs badge-info ml-2', false);
+        $response->assertDontSee('LDAP');
     }
 
     public function test_login_with_no_auth_type(): void

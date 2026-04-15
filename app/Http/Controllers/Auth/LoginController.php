@@ -36,9 +36,6 @@ class LoginController extends Controller
 
     }
 
-    /**
-     * @param  array{username: string, password: string, auth_type: string, email: null}  $data
-     */
     private function ldapLogin(Request $request, array $data): RedirectResponse
     {
         $usernameAttribute = (string) config('auth.ldap.username_attribute', 'samaccountname');
@@ -131,9 +128,6 @@ class LoginController extends Controller
         }
     }
 
-    /**
-     * @param  array{username: null, password: string, auth_type: string, email: string}  $data
-     */
     private function localLogin(Request $request, array $data): RedirectResponse
     {
         $credentials = [
