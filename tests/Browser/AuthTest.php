@@ -2,6 +2,7 @@
 
 namespace Tests\Browser;
 
+use App\Models\Meta;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Str;
@@ -14,6 +15,12 @@ class AuthTest extends DuskTestCase
      * A Dusk test example.
      */
     use DatabaseTruncation;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Meta::set('setup_complete', true);
+    }
 
     private function createUser(): User
     {
