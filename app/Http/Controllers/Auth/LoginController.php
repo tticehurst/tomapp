@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Ldap\LdapUser;
 use App\Models\User;
 use App\Services\Logger;
 use Illuminate\Http\RedirectResponse;
@@ -11,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use LdapRecord\Auth\BindException;
-use LdapRecord\Container;
+use LdapRecord\Models\Model;
 
 class LoginController extends Controller
 {
@@ -38,37 +37,45 @@ class LoginController extends Controller
     }
 
     /**
-     * @param  array{username: string, password: string, auth_type: string, email: null, username: string}  $data
+     * @param  array{username: string, password: string, auth_type: string, email: null}  $data
      */
     private function ldapLogin(Request $request, array $data): RedirectResponse
     {
+        $usernameAttribute = (string) config('auth.ldap.username_attribute', 'samaccountname');
+        $emailAttribute = (string) config('auth.ldap.email_attribute', 'mail');
+        $nameAttribute = (string) config('auth.ldap.name_attribute', 'cn');
+
         $credentials = [
             'username' => $data['username'],
             'password' => $data['password'],
         ];
 
         try {
-            $ldapUser = LdapUser::where('samaccountname', $credentials['username'])->first();
-
-            if (! $ldapUser) {
-                return back()
-                    ->withInput($request->only('username', 'auth_type'))
-                    ->withErrors(['username' => 'These credentials do not match our records.']);
-            }
-
-            $authenticated = Container::getDefaultConnection()
-                ->auth()
-                ->attempt($ldapUser->getDn(), $credentials['password']);
+            $authenticated = Auth::guard('ldap')->once([
+                $usernameAttribute => $credentials['username'],
+                'password' => $credentials['password'],
+            ]);
 
             if (! $authenticated) {
-                Logger::failedLogin($credentials['username']);
+                Logger::failedLogin($credentials['username'], true);
 
                 return back()
                     ->withInput($request->only('username', 'auth_type'))
                     ->withErrors(['username' => 'These credentials do not match our records.']);
             }
 
-            $email = $ldapUser->getFirstAttribute('mail');
+            /** @var Model|null $ldapUser */
+            $ldapUser = Auth::guard('ldap')->user();
+
+            if (! $ldapUser) {
+                Logger::failedLogin($credentials['username'], true);
+
+                return back()
+                    ->withInput($request->only('username', 'auth_type'))
+                    ->withErrors(['username' => 'These credentials do not match our records.']);
+            }
+
+            $email = $ldapUser->getFirstAttribute($emailAttribute);
 
             if (! $email) {
                 return back()
@@ -84,7 +91,9 @@ class LoginController extends Controller
                     ->withErrors(['username' => 'An account with this email already exists. Please use local authentication.']);
             }
 
-            $name = $ldapUser->getName() ?? $credentials['username'];
+            $name = $ldapUser->getFirstAttribute($nameAttribute)
+                ?? $ldapUser->getName()
+                ?? $credentials['username'];
             $user = User::updateOrCreate([
                 'email' => $email,
             ], [
@@ -102,6 +111,8 @@ class LoginController extends Controller
             return redirect()->intended('/')->with('success', 'Welcome back '.$user->name.'!');
 
         } catch (BindException) {
+            Logger::failedLogin($credentials['username'], true);
+
             return back()
                 ->withInput($request->only('username', 'auth_type'))
                 ->withErrors(['username' => 'LDAP authentication failed. Please check your credentials.']);
@@ -109,7 +120,7 @@ class LoginController extends Controller
     }
 
     /**
-     * @param  array{username: string, password: string, auth_type: string, email: string, username: string}  $data
+     * @param  array{username: null, password: string, auth_type: string, email: string}  $data
      */
     private function localLogin(Request $request, array $data): RedirectResponse
     {

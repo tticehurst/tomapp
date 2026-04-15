@@ -92,6 +92,30 @@ class LoginControllerTest extends TestCase
         $response->assertSessionHas('success', 'You have been logged out!');
     }
 
+    public function test_navbar_shows_ldap_badge_for_ldap_user(): void
+    {
+        $user = User::factory()->create([
+            'ldap' => true,
+        ]);
+
+        $response = $this->actingAs($user)->get('/');
+
+        $response->assertOk();
+        $response->assertSee('LDAP');
+    }
+
+    public function test_navbar_does_not_show_ldap_badge_for_local_user(): void
+    {
+        $user = User::factory()->create([
+            'ldap' => false,
+        ]);
+
+        $response = $this->actingAs($user)->get('/');
+
+        $response->assertOk();
+        $response->assertDontSee('badge badge-xs badge-info ml-2">LDAP', false);
+    }
+
     public function test_login_with_no_auth_type(): void
     {
         $user = User::factory()->create();

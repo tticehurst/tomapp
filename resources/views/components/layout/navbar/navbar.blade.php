@@ -28,7 +28,9 @@
                         Logged in <span x-text="diff"></span>
                     </span>
                 </p>
-                </p>
+                @if (Auth::user()->ldap)
+                    <span class="badge badge-xs badge-info ml-2">LDAP</span>
+                @endif
             </div>
 
             <form action="{{ route('logout') }}" method="POST">

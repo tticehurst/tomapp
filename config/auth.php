@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Ldap\LdapUser;
 
 return [
 
@@ -42,6 +43,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'ldap' => [
+            'driver' => 'session',
+            'provider' => 'ldap',
+        ],
     ],
 
     /*
@@ -65,6 +70,10 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+        'ldap' => [
+            'driver' => 'ldap',
+            'model' => env('AUTH_LDAP_MODEL', LdapUser::class),
         ],
 
         // 'users' => [
@@ -113,5 +122,11 @@ return [
     */
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
+
+    'ldap' => [
+        'username_attribute' => env('AUTH_LDAP_USERNAME_ATTRIBUTE', 'samaccountname'),
+        'email_attribute' => env('AUTH_LDAP_EMAIL_ATTRIBUTE', 'mail'),
+        'name_attribute' => env('AUTH_LDAP_NAME_ATTRIBUTE', 'cn'),
+    ],
 
 ];
