@@ -1,5 +1,6 @@
 <?php
 
+use App\Ldap\LdapUser;
 use App\Models\User;
 
 return [
@@ -64,7 +65,11 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            'model' => User::class,
+        ],
+        'ldap' => [
+            'driver' => 'ldap',
+            'model' => LdapUser::class,
         ],
 
         // 'users' => [
