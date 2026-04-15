@@ -75,9 +75,9 @@ class LoginController extends Controller
                     ->withErrors(['username' => 'These credentials do not match our records.']);
             }
 
-            $email = $ldapUser->getFirstAttribute($emailAttribute);
+            $email = trim((string) ($ldapUser->getFirstAttribute($emailAttribute) ?? ''));
 
-            if (! $email) {
+            if ($email === '') {
                 return back()
                     ->withInput($request->only('username', 'auth_type'))
                     ->withErrors(['username' => 'Your LDAP account does not have an email address configured.']);
@@ -91,9 +91,15 @@ class LoginController extends Controller
                     ->withErrors(['username' => 'An account with this email already exists. Please use local authentication.']);
             }
 
-            $name = $ldapUser->getFirstAttribute($nameAttribute)
-                ?? $ldapUser->getName()
-                ?? $credentials['username'];
+            $name = trim((string) ($ldapUser->getFirstAttribute($nameAttribute) ?? ''));
+
+            if ($name === '') {
+                $name = trim((string) ($ldapUser->getName() ?? ''));
+            }
+
+            if ($name === '') {
+                $name = $credentials['username'];
+            }
             $user = User::updateOrCreate([
                 'email' => $email,
             ], [

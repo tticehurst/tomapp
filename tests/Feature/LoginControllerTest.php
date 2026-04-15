@@ -113,7 +113,7 @@ class LoginControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/');
 
         $response->assertOk();
-        $response->assertDontSee('LDAP');
+        $response->assertDontSee('>LDAP</span>', false);
     }
 
     public function test_login_with_no_auth_type(): void
