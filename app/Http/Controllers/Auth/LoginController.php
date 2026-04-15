@@ -49,14 +49,16 @@ class LoginController extends Controller
             'username' => $data['username'],
             'password' => $data['password'],
         ];
+        $ldapGuard = Auth::guard('ldap');
+        $ldapAuthenticated = false;
 
         try {
-            $authenticated = Auth::guard('ldap')->once([
+            $ldapAuthenticated = $ldapGuard->attempt([
                 $usernameAttribute => $credentials['username'],
                 'password' => $credentials['password'],
             ]);
 
-            if (! $authenticated) {
+            if (! $ldapAuthenticated) {
                 Logger::failedLogin($credentials['username'], true);
 
                 return back()
@@ -65,7 +67,7 @@ class LoginController extends Controller
             }
 
             /** @var Model|null $ldapUser */
-            $ldapUser = Auth::guard('ldap')->user();
+            $ldapUser = $ldapGuard->user();
 
             if (! $ldapUser) {
                 Logger::failedLogin($credentials['username'], true);
@@ -122,6 +124,10 @@ class LoginController extends Controller
             return back()
                 ->withInput($request->only('username', 'auth_type'))
                 ->withErrors(['username' => 'LDAP authentication failed. Please check your credentials.']);
+        } finally {
+            if ($ldapAuthenticated) {
+                $ldapGuard->logout();
+            }
         }
     }
 
