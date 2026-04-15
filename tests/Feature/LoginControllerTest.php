@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Ldap\LdapUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -146,4 +147,30 @@ class LoginControllerTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('LDAP');
     }
+
+    // LDAP Login Tests
+
+    // public function test_ldap_login_success(): void
+    // {
+    //     $ldapUser = LdapUser::create([
+    //         'samaccountname' => ['john.doe'],
+    //         'mail' => ['john@example.com'],
+    //         'cn' => ['John Doe'],
+    //     ]);
+
+    //     $this->actingAs($ldapUser);
+    //     // $response = $this->post('/login', [
+    //     //     'username' => 'john.doe',
+    //     //     'password' => 'secret',
+    //     //     'auth_type' => 'ldap',
+    //     // ]);
+    //     $this->get('/');
+    //     // $response->assertSessionHas('success');
+    //     $this->assertAuthenticatedAs($ldapUser);
+    //     $this->assertDatabaseHas('users', [
+    //         'email' => 'john@example.com',
+    //         'name' => 'John Doe',
+    //         'ldap' => true,
+    //     ]);
+    // }
 }
