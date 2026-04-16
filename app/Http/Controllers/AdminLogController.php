@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Log;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class AdminLogController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $actions = Log::distinct()->orderBy('action')->pluck('action');
         $query = Log::with('actor')->latest();
