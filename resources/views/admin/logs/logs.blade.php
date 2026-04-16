@@ -1,9 +1,60 @@
 <x-layout>
     <x-card class="max-w-full">
         <x-slot name="header">
-            <div class="flex items-center justify-between">
-                <span>System Logs</span>
-                <span class="badge badge-ghost">{{ $logs->total() }} Total</span>
+            <div class="flex items-center justify-between w-full p-4">
+                <div class="flex-1">
+                    <span class="font-semibold">System Logs</span>
+                </div>
+
+                <form method="GET" action="{{ route('logs') }}" class="flex-1 flex justify-center">
+                    @if (request('action'))
+                        <input type="hidden" name="action" value="{{ request('action') }}" />
+                    @endif
+                    <label class="input input-bordered flex items-center gap-2">
+                        <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"
+                                stroke="currentColor">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </g>
+                        </svg>
+                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search" />
+                    </label>
+                </form>
+
+                <div class="flex-1 flex justify-end">
+                    <span class="badge badge-ghost">{{ $logs->total() }} Total</span>
+                </div>
+            </div>
+
+            {{-- Action filters --}}
+            <div class="px-4 pb-4">
+                <div class="dropdown">
+                    <div tabindex="0" role="button" class="btn btn-sm btn-outline m-1">
+                        {{ request('action') ? str(request('action'))->replace('_', ' ')->title() : 'All Actions' }}
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <ul tabindex="-1"
+                        class="dropdown-content menu bg-base-100 rounded-box z-10 w-52 p-2 shadow-lg border border-base-200">
+                        <li>
+                            <a href="{{ route('logs', array_filter(['q' => request('q')])) }}"
+                                class="{{ !request('action') ? 'active' : '' }}">
+                                All Actions
+                            </a>
+                        </li>
+                        @foreach ($actions as $action)
+                            <li>
+                                <a href="{{ route('logs', array_filter(['q' => request('q'), 'action' => $action])) }}">
+                                    {{ str($action)->replace('_', ' ')->title() }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
             </div>
         </x-slot>
 

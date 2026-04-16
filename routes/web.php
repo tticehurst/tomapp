@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\AdminLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
@@ -33,11 +34,7 @@ Route::post('/logout', [LoginController::class, 'logout'])
 
 Route::middleware(['auth', 'access:admin'])->group(function () {
     Route::get('/admin', [AdminUserController::class, 'index'])->name('admin');
-    Route::get('/admin/logs', function () {
-        $logs = Log::with('actor')->latest()->paginate(10);
-
-        return view('admin.logs.logs', compact('logs'));
-    })->name('logs');
+    Route::get('/admin/logs', [AdminLogController::class, 'index'])->name('logs');
 
     Route::resource('admin/user', AdminUserController::class)
         ->only(['edit', 'update', 'destroy'])

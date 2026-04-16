@@ -18,9 +18,9 @@ class LogRoute
     public function handle(Request $request, Closure $next): Response
     {
         // Log the route visit
-        if (Auth::check()) {
-            Logger::goToRoute(Auth::user(), $request->route()->getName().' -- '.json_encode($request->all()));
-        }
+        // if (Auth::check() && $request->route() && $request->route()->getName()) {
+        //     Logger::goToRoute(Auth::user(), $request->route()->getName().' -- '.json_encode($request->all()));
+        // }
 
         return $next($request);
     }
