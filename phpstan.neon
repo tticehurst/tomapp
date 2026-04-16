@@ -7,6 +7,7 @@ parameters:
     paths:
         - app/
         - routes/
+        - tests/
 
     # Level 10 is the highest level
     level: 6
