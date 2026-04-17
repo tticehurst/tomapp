@@ -11,7 +11,7 @@ class AdminLogController extends Controller
     public function index(Request $request): View
     {
         $actions = Log::distinct()->orderBy('action')->pluck('action');
-        $query = Log::with('actor')->latest();
+        $query = Log::with('actor', 'targetUser', 'room')->latest();
 
         if ($q = $request->query('q')) {
             $query->where(function ($builder) use ($q) {
