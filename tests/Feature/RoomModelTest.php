@@ -6,6 +6,7 @@ use App\Models\Room;
 use App\Models\RoomManager;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class RoomModelTest extends TestCase
@@ -13,6 +14,8 @@ class RoomModelTest extends TestCase
     /**
      * A basic feature test example.
      */
+    use RefreshDatabase;
+
     public function test_created_by_relation_belongs_to_user(): void
     {
         $user = User::factory()->create();

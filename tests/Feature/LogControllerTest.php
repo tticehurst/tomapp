@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Log;
 use App\Models\Room;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LogControllerTest extends TestCase
@@ -12,6 +13,8 @@ class LogControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
+    use RefreshDatabase;
+
     private function make_user(): User
     {
         $user = User::factory()->create();
@@ -114,7 +117,6 @@ class LogControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewHas('logs', function ($logs) use ($log, $user) {
             $foundLog = $logs->firstWhere('id', $log->id);
-            $foundLog->load('targetUser');
 
             return $foundLog && $foundLog->targetUser && $foundLog->targetUser->id === $user->id;
         });
@@ -133,7 +135,6 @@ class LogControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewHas('logs', function ($logs) use ($log, $room) {
             $foundLog = $logs->firstWhere('id', $log->id);
-            $foundLog->load('room');
 
             return $foundLog && $foundLog->room && $foundLog->room->id === $room->id;
         });

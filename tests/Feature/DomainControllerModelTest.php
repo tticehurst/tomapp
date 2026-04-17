@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\DomainController;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DomainControllerModelTest extends TestCase
@@ -11,6 +12,8 @@ class DomainControllerModelTest extends TestCase
     /**
      * A basic feature test example.
      */
+    use RefreshDatabase;
+
     public function test_casts_return_expected_data_types(): void
     {
         $dc = DomainController::factory()->create(['password' => 'abcd']);

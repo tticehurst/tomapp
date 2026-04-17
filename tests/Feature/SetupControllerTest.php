@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Meta;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -11,6 +12,8 @@ class SetupControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();

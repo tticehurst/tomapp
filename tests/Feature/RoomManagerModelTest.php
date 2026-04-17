@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Room;
 use App\Models\RoomManager;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class RoomManagerModelTest extends TestCase
@@ -12,6 +13,8 @@ class RoomManagerModelTest extends TestCase
     /**
      * A basic feature test example.
      */
+    use RefreshDatabase;
+
     public function test_room_manager_belongs_to_room(): void
     {
         $user = User::factory()->create();
