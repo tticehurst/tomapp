@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Log;
+use App\Models\Room;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -99,6 +100,40 @@ class LogControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewHas('logs', function ($logs) use ($match) {
             return $logs->total() === 1 && $logs->first()->id === $match->id;
+        });
+    }
+
+    public function test_target_user_id_belongs_to_user(): void
+    {
+        $this->actingAs($this->make_user());
+        $user = User::factory()->create();
+        $log = Log::factory()->create(['target_user_id' => $user->id]);
+
+        $response = $this->get('/admin/logs');
+
+        $response->assertStatus(200);
+        $response->assertViewHas('logs', function ($logs) use ($log, $user) {
+            $foundLog = $logs->firstWhere('id', $log->id);
+
+            return $foundLog && $foundLog->targetUser && $foundLog->targetUser->id === $user->id;
+        });
+    }
+
+    public function test_target_room_id_belongs_to_room(): void
+    {
+        $user = $this->make_user();
+        $this->actingAs($user);
+
+        $room = Room::factory()->create(['created_by' => $user->id]);
+        $log = Log::factory()->create(['target_room_id' => $room->id]);
+
+        $response = $this->get('/admin/logs');
+
+        $response->assertStatus(200);
+        $response->assertViewHas('logs', function ($logs) use ($log, $room) {
+            $foundLog = $logs->firstWhere('id', $log->id);
+
+            return $foundLog && $foundLog->room && $foundLog->room->id === $room->id;
         });
     }
 }
