@@ -1,0 +1,9 @@
+dn: ou=users,dc=test,dc=local
+objectClass: organizationalUnit
+ou: users
+
+dn: cn=testuser,ou=users,dc=test,dc=local
+objectClass: inetOrgPerson
+cn: testuser
+sn: user
+userPassword: Passw0rd

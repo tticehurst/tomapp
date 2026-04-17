@@ -1,0 +1,134 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Meta;
+use Illuminate\Support\Facades\Cache;
+use Tests\TestCase;
+
+class SetupControllerTest extends TestCase
+{
+    /**
+     * A basic feature test example.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Clear cache before each test to ensure a clean state
+        Cache::flush();
+        Meta::set('setup_complete', 0); // Ensure setup is not marked as complete for tests
+    }
+
+    public function test_can_get_to_setup_page(): void
+    {
+        $response = $this->get('/setup');
+
+        $response->assertStatus(200);
+        $response->assertViewIs('setup');
+    }
+
+    public function test_redirect_to_setup_page_from_index(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(302);
+        $response->assertRedirectToRoute('setup');
+    }
+
+    public function test_redirect_to_setup_page_from_other_route(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertStatus(302);
+        $response->assertRedirectToRoute('setup');
+    }
+
+    public function test_successful_ldap_connection(): void
+    {
+        $formData = [
+            'ip_address' => '127.0.0.1',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_ssl' => 0, // Using integer 0 for 'false' in form data
+            'use_tls' => 0,
+            'skip_certificate_verification' => 1,
+        ];
+
+        $response = $this->post('/setup/test-ldap', $formData);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Connection successful.',
+            ]);
+    }
+
+    public function test_failed_ldap_connection_invalid_ip(): void
+    {
+        $formData = [
+            'ip_address' => '1.1.1.1',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_ssl' => 0, // Using integer 0 for 'false' in form data
+            'use_tls' => 0,
+            'skip_certificate_verification' => 1,
+        ];
+
+        $response = $this->post('/setup/test-ldap', $formData);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Bind failed: invalid credentials.',
+            ]);
+    }
+
+    public function test_failed_ldap_connection_invalid_username(): void
+    {
+        $formData = [
+            'ip_address' => '127.0.0.1',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=bob,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_ssl' => 0, // Using integer 0 for 'false' in form data
+            'use_tls' => 0,
+            'skip_certificate_verification' => 1,
+        ];
+
+        $response = $this->post('/setup/test-ldap', $formData);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Bind failed: invalid credentials.',
+            ]);
+    }
+
+    public function test_failed_ldap_connection_invalid_password(): void
+    {
+        $formData = [
+            'ip_address' => '127.0.0.1',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'WrongPassword',
+            'use_ssl' => 0, // Using integer 0 for 'false' in form data
+            'use_tls' => 0,
+            'skip_certificate_verification' => 1,
+        ];
+
+        $response = $this->post('/setup/test-ldap', $formData);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Bind failed: invalid credentials.',
+            ]);
+    }
+}

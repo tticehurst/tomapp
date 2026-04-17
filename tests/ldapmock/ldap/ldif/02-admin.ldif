@@ -1,0 +1,6 @@
+dn: cn=administrator,dc=test,dc=local
+objectClass: simpleSecurityObject
+objectClass: organizationalRole
+cn: administrator
+userPassword: Passw0rd
+description: LDAP Administrator

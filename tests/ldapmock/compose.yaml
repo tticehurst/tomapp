@@ -1,0 +1,12 @@
+services:
+    ldap:
+        image: bitnamilegacy/openldap:latest
+        ports:
+            - "3389:1389"
+        environment:
+            LDAP_ROOT: dc=test,dc=local
+            LDAP_ADMIN_USERNAME: administrator
+            LDAP_ADMIN_PASSWORD: Passw0rd
+            LDAP_CUSTOM_LDIF_DIR: /ldifs
+        volumes:
+            - ./ldap/ldif:/ldifs

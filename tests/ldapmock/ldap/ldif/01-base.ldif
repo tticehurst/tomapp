@@ -1,0 +1,6 @@
+dn: dc=test,dc=local
+objectClass: top
+objectClass: dcObject
+objectClass: organization
+o: Test Org
+dc: test
