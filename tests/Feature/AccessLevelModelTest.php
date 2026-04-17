@@ -29,7 +29,7 @@ class AccessLevelModelTest extends TestCase
         $user = User::factory()->create();
 
         $this->assertEquals(0, $user->accessLevel->access_inventory);
-        $this->assertEquals(0, $user->accessLevel->access_users);
+        $this->assertEquals(0, $user->accessLevel->access_admin);
         $this->assertEquals(0, $user->accessLevel->access_tickets);
     }
 

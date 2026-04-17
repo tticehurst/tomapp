@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\DomainControllerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Hidden(['password'])]
 class DomainController extends Model
 {
+    /** @use HasFactory<DomainControllerFactory> */
     use HasFactory;
 
     protected function casts(): array
