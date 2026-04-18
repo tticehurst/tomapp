@@ -37,13 +37,13 @@ class Logger
         ]);
     }
 
-    public static function goToRoute(User $user, string $page): Log
-    {
-        return Log::create([
-            'log_content' => "User visited route: $page",
-            'action' => 'visit_route',
-            'actor_id' => $user->id,
-            'ldap' => $user->ldap ?? false,
-        ]);
-    }
+    // public static function goToRoute(User $user, string $page): Log
+    // {
+    //     return Log::create([
+    //         'log_content' => "User visited route: $page",
+    //         'action' => 'visit_route',
+    //         'actor_id' => $user->id,
+    //         'ldap' => $user->ldap ?? false,
+    //     ]);
+    // }
 }
