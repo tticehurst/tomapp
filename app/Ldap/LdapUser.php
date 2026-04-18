@@ -15,6 +15,7 @@ class LdapUser extends Model implements Authenticatable
      */
     use CanAuthenticate;
 
+    /** @var string[] */
     public static array $objectClasses = [];
 
     protected static function boot(): void
