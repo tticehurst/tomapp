@@ -6,7 +6,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  PHP_VERSION: "8.4"
+  PHP_VERSION: "8.5"
 
 jobs:
   unit-feature-tests:
