@@ -12,7 +12,7 @@ jobs:
   unit-feature-tests:
     name: Unit & Feature Tests
     # runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
@@ -39,7 +39,7 @@ jobs:
             ${{ runner.os }}-composer-
 
       - name: Install dependencies
-        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative --ignore-platform-reqs
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
       - name: Bootstrap application
         run: |
@@ -57,7 +57,7 @@ jobs:
   dusk-tests:
     name: Dusk Browser Tests
     # runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v6
@@ -85,7 +85,7 @@ jobs:
             ${{ runner.os }}-composer-
 
       - name: Install dependencies (composer)
-        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative --ignore-platform-reqs
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
       - name: Install pnpm
         run: npm install -g pnpm
