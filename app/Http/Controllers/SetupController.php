@@ -53,7 +53,7 @@ class SetupController extends Controller
 
             return response()->json(['success' => true, 'message' => 'Connection successful.']);
         } catch (BindException $e) {
-            return response()->json(['success' => false, 'message' => 'Bind failed: invalid credentials.'], 422);
+            return response()->json(['success' => false, 'message' => 'Bind failed: invalid credentials. '.$e->getMessage()], 422);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Could not reach domain controller: '.$e->getMessage()], 422);
         }

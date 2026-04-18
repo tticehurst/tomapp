@@ -1,12 +1,25 @@
 services:
     ldap:
+        user: root
         image: bitnamilegacy/openldap:latest
         ports:
             - "3389:1389"
+            - "3636:1636"
         environment:
             LDAP_ROOT: dc=test,dc=local
             LDAP_ADMIN_USERNAME: administrator
             LDAP_ADMIN_PASSWORD: Passw0rd
             LDAP_CUSTOM_LDIF_DIR: /ldifs
+            BITNAMI_DEBUG: true
+            LDAP_EXTRA_SCHEMAS: cosine,inetorgperson,nis,custom/custom
+            LDAP_ALLOW_ANON_BINDING: "no"
+            LDAP_ENABLE_TLS: "yes"
+            LDAP_TLS_ALLOW_INS_CONN: "yes"
+            LDAP_TLS_CERT_FILE: /opt/bitnami/openldap/certs/ldap.crt
+            LDAP_TLS_KEY_FILE: /opt/bitnami/openldap/certs/ldap.key
+            LDAP_TLS_CA_FILE: /opt/bitnami/openldap/certs/ldap.crt
         volumes:
             - ./ldap/ldif:/ldifs
+            - ./ldap/schema:/opt/bitnami/openldap/etc/schema/custom
+            - ./ldap/ldap.crt:/opt/bitnami/openldap/certs/ldap.crt:ro
+            - ./ldap/ldap.key:/opt/bitnami/openldap/certs/ldap.key:ro
