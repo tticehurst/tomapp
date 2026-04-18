@@ -42,12 +42,11 @@ class LoginController extends Controller
     private function ldapLogin(Request $request, array $data): RedirectResponse
     {
         $credentials = [
-            'samaccountname' => $data['username'],
+            'name' => $data['username'],
             'password' => $data['password'],
         ];
 
         try {
-            // Let LdapRecord's provider do the search + bind
             $ldapProvider = Auth::createUserProvider('ldap');
             $ldapUser = $ldapProvider->retrieveByCredentials($credentials);
 
