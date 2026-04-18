@@ -1,8 +1,8 @@
 dn: cn=administrator,ou=Users,dc=test,dc=local
-objectClass: simpleSecurityObject
-objectClass: organizationalRole
+objectClass: inetOrgPerson
 objectClass: customAttributes
 cn: administrator
+sn: administrator
 userPassword: Passw0rd
 description: LDAP Administrator
 sAMAccountName: administrator

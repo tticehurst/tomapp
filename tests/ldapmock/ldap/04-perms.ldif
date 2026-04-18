@@ -1,0 +1,9 @@
+dn: CN=Domain Admins,CN=Users,DC=test,DC=local
+changetype: modify
+add: member
+member: cn=administrator,ou=Users,dc=test,dc=local
+
+dn: cn=administrator,ou=Users,dc=test,dc=local
+changetype: modify
+replace: primaryGroupID
+primaryGroupID: 512
