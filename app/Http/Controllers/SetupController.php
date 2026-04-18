@@ -69,7 +69,7 @@ class SetupController extends Controller
                 'directory_type' => $directoryType,
             ]);
         } catch (BindException $e) {
-            return response()->json(['success' => false, 'message' => 'Bind failed: '.$e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => 'Bind failed: '.$e->getMessage().'.'], 422);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Could not reach domain controller: '.$e->getMessage()], 422);
         }
