@@ -22,7 +22,7 @@ env:
 jobs:
   check-models:
     name: Check Models Changed
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       changed: ${{ steps.models-check.outputs.changed }}
     steps:
@@ -42,7 +42,7 @@ jobs:
 
   generate-erd:
     name: Generate ERD
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: check-models
     if: needs.check-models.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
     steps:
