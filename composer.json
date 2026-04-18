@@ -66,8 +66,7 @@
             "@composer ldap:up",
             "bash -c 'until nc -z 127.0.0.1 3389; do sleep 1; done'",
             "@php artisan config:clear --ansi",
-            "@php artisan test --coverage --ansi --min=70",
-            "@composer ldap:down"
+            "bash -c 'php artisan test --coverage --ansi --min=70; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "test-dusk": [
             "@composer ldap:down",
@@ -76,8 +75,7 @@
             "bash -c 'until nc -z 127.0.0.1 3389; do sleep 1; done'",
             "@php artisan config:clear --ansi",
             "@php artisan key:generate --ansi --env=dusk",
-            "npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first",
-            "@composer ldap:down"
+            "bash -c 'npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
