@@ -1,8 +1,6 @@
 dn: cn=testuser,ou=users,dc=test,dc=local
 objectClass: inetOrgPerson
-objectClass: customAttributes
 cn: testuser
 sn: testuser
-sAMAccountName: testuser
 mail: testuser@test.local
 userPassword: Passw0rd

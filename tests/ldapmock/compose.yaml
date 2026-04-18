@@ -11,7 +11,7 @@ services:
             LDAP_ADMIN_PASSWORD: Passw0rd
             LDAP_CUSTOM_LDIF_DIR: /ldifs
             BITNAMI_DEBUG: true
-            LDAP_EXTRA_SCHEMAS: cosine,inetorgperson,nis,custom/custom
+            LDAP_EXTRA_SCHEMAS: cosine,inetorgperson,nis
             LDAP_ALLOW_ANON_BINDING: "no"
             LDAP_ENABLE_TLS: "yes"
             LDAP_TLS_ALLOW_INS_CONN: "yes"
@@ -20,6 +20,6 @@ services:
             LDAP_TLS_CA_FILE: /opt/bitnami/openldap/certs/ldap.crt
         volumes:
             - ./ldap/ldif:/ldifs
-            - ./ldap/schema:/opt/bitnami/openldap/etc/schema/custom
+            # - ./ldap/schema:/opt/bitnami/openldap/etc/schema/custom
             - ./ldap/ldap.crt:/opt/bitnami/openldap/certs/ldap.crt:ro
             - ./ldap/ldap.key:/opt/bitnami/openldap/certs/ldap.key:ro

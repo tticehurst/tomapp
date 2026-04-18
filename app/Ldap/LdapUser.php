@@ -23,12 +23,10 @@ class LdapUser extends Model implements Authenticatable
 
         $type = Meta::get('directory_type');
 
-        // Assign object classes based on directory type
         static::$objectClasses = ($type === 'openldap')
             ? ['inetOrgPerson']
             : ['top', 'person', 'organizationalPerson', 'user'];
 
-        // Corrected comparison logic
         if ($type !== 'openldap') {
             static::addGlobalScope('is_person', function (Builder $query) {
                 $query->where('objectCategory', '=', 'person');
