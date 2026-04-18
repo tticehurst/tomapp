@@ -11,8 +11,8 @@ env:
 jobs:
   unit-feature-tests:
     name: Unit & Feature Tests
-    runs-on: ubuntu-latest
-
+    # runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v6
 
@@ -56,7 +56,8 @@ jobs:
 
   dusk-tests:
     name: Dusk Browser Tests
-    runs-on: ubuntu-latest
+    # runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - uses: actions/checkout@v6
