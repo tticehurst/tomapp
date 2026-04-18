@@ -32,31 +32,31 @@ FROM alpine:3.23
 
 RUN apk add --no-cache \
     apache2 \
-    php85 \
-    php85-common \
-    php85-ldap \
-    php85-apache2 \
-    php85-curl \
-    php85-xml \
-    php85-mbstring \
-    php85-zip \
-    php85-ctype \
-    php85-tokenizer \
-    php85-pdo_sqlite \
-    php85-sqlite3 \
-    php85-openssl \
-    php85-bcmath \
-    php85-phar \
-    php85-json \
-    php85-iconv \
-    php85-fileinfo \
-    php85-simplexml \
-    php85-session \
-    php85-dom \
-    php85-xmlwriter \
-    php85-xmlreader \
-    php85-sodium \
-    php85-opcache \
+    php84 \
+    php84-common \
+    php84-ldap \
+    php84-apache2 \
+    php84-curl \
+    php84-xml \
+    php84-mbstring \
+    php84-zip \
+    php84-ctype \
+    php84-tokenizer \
+    php84-pdo_sqlite \
+    php84-sqlite3 \
+    php84-openssl \
+    php84-bcmath \
+    php84-phar \
+    php84-json \
+    php84-iconv \
+    php84-fileinfo \
+    php84-simplexml \
+    php84-session \
+    php84-dom \
+    php84-xmlwriter \
+    php84-xmlreader \
+    php84-sodium \
+    php84-opcache \
     curl \
     tini
 
@@ -71,15 +71,15 @@ RUN mkdir -p /run/apache2 && chown apache:apache /run/apache2 \
     AllowOverride All\n\
     Require all granted\n\
 </Directory>\n' >> /etc/apache2/httpd.conf \
-    && sed -i 's/variables_order = .*/variables_order = "EGPCS"/' /etc/php85/php.ini \
-    && echo "error_log = /proc/self/fd/2" >> /etc/php85/php.ini \
-    && echo "log_errors = On" >> /etc/php85/php.ini \
+    && sed -i 's/variables_order = .*/variables_order = "EGPCS"/' /etc/php84/php.ini \
+    && echo "error_log = /proc/self/fd/2" >> /etc/php84/php.ini \
+    && echo "log_errors = On" >> /etc/php84/php.ini \
     && printf 'opcache.enable=1\n\
 opcache.memory_consumption=128\n\
 opcache.interned_strings_buffer=8\n\
 opcache.max_accelerated_files=10000\n\
 opcache.validate_timestamps=0\n\
-opcache.fast_shutdown=1\n' > /etc/php85/conf.d/opcache-optimized.ini
+opcache.fast_shutdown=1\n' > /etc/php84/conf.d/opcache-optimized.ini
 
 WORKDIR /var/www/html
 
