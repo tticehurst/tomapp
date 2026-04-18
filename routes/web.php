@@ -81,11 +81,10 @@ if (! app()->isProduction()) {
 
         return $users->map(fn ($user) => [
             'name' => $user->getName(),
-            'username' => $user->getFirstAttribute('samaccountname'),
-            'email' => $user->getFirstAttribute('mail'),
+            'samaccountname' => $user->getFirstAttribute('samaccountname'),
+            'mail' => $user->getFirstAttribute('mail'),
             'department' => $user->getFirstAttribute('department'),
             'title' => $user->getFirstAttribute('title'),
-            'enabled' => ! $user->isDisabled(),
         ]);
     });
     Route::get('/debug/ldap', function () {
