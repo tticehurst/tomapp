@@ -1,4 +1,4 @@
-dn: cn=administrator,dc=test,dc=local
+dn: cn=administrator,ou=Users,dc=test,dc=local
 objectClass: simpleSecurityObject
 objectClass: organizationalRole
 objectClass: customAttributes
