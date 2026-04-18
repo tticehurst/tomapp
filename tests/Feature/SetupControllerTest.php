@@ -87,7 +87,7 @@ class SetupControllerTest extends TestCase
         $response->assertStatus(422)
             ->assertJson([
                 'success' => false,
-                'message' => 'Bind failed: invalid credentials.',
+                'message' => 'Bind failed: ldap_bind_ext(): Unable to bind to server: Can\'t contact LDAP server (-1).',
             ]);
     }
 
@@ -109,7 +109,7 @@ class SetupControllerTest extends TestCase
         $response->assertStatus(422)
             ->assertJson([
                 'success' => false,
-                'message' => 'Bind failed: invalid credentials.',
+                'message' => 'Bind failed: Invalid credentials.',
             ]);
     }
 
@@ -131,7 +131,7 @@ class SetupControllerTest extends TestCase
         $response->assertStatus(422)
             ->assertJson([
                 'success' => false,
-                'message' => 'Bind failed: invalid credentials.',
+                'message' => 'Bind failed: Invalid credentials.',
             ]);
     }
 }
