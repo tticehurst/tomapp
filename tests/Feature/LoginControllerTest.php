@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use LdapRecord\Container;
 use Tests\TestCase;
 
 class LoginControllerTest extends TestCase
@@ -147,10 +148,13 @@ class LoginControllerTest extends TestCase
         $response->assertDontSee('LDAP');
     }
 
-    // LDAP Login Tests
+    // LDAP login tests
 
     public function test_successful_ldap_login(): void
     {
+
+        $this->assertTrue(Container::getDefaultConnection()->isConnected(), 'LDAP connection should be established');
+
         $response = $this->post('/login', [
             'username' => 'testuser',
             'password' => 'Passw0rd',
