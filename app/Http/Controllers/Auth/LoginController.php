@@ -50,6 +50,8 @@ class LoginController extends Controller
             $ldapProvider = Auth::createUserProvider('ldap');
             $ldapUser = $ldapProvider->retrieveByCredentials($credentials);
 
+            // dd($credentials, $ldapUser, LdapUser::all()->toArray());
+
             if (! $ldapUser || ! $ldapProvider->validateCredentials($ldapUser, $credentials)) {
                 Logger::failedLogin($data['username'], ldap: true);
 
