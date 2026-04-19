@@ -53,13 +53,21 @@ jobs:
           echo "Waiting for LDAP port..."
           until nc -z 127.0.0.1 3389; do sleep 1; done
           echo "Port open, waiting for slapd to be ready..."
+          ATTEMPTS=0
           until docker compose -f tests/ldapmock/compose.yaml exec -T ldap ldapsearch \
-            -H ldap://127.0.0.1:3389 \
+            -H ldap://127.0.0.1:1389 \
             -D "cn=administrator,dc=test,dc=local" \
             -w Passw0rd \
             -b "dc=test,dc=local" \
             "(objectClass=*)" > /dev/null 2>&1; do
-            echo "LDAP not ready yet, retrying..."
+            echo "LDAP not ready yet (attempt $ATTEMPTS), retrying..."
+            docker compose -f tests/ldapmock/compose.yaml logs ldap
+            ATTEMPTS=$((ATTEMPTS + 1))
+            if [ $ATTEMPTS -ge 15 ]; then
+              echo "LDAP failed to become ready after $ATTEMPTS attempts"
+              docker compose -f tests/ldapmock/compose.yaml logs ldap
+              exit 1
+            fi
             sleep 2
           done
           echo "LDAP is ready"
