@@ -55,6 +55,9 @@
         "stan": [
             "vendor/bin/phpstan analyse --memory-limit=2G"
         ],
+        "pint": [
+            "vendor/bin/pint --test"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev -- --host 100.104.109.124\" --names=server,queue,logs,vite --kill-others"
