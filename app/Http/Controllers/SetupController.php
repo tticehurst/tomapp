@@ -36,7 +36,8 @@ class SetupController extends Controller
         ]);
 
         try {
-            $connection = new Connection([
+            $connection = app(Connection::class);
+            $connection->setConfiguration([
                 'hosts' => [$validated['ip_address']],
                 'port' => (int) $validated['port'],
                 'base_dn' => $validated['domain_name'],

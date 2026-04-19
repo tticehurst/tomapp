@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Meta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use LdapRecord\Connection;
+use LdapRecord\Query\Builder;
 use Tests\TestCase;
 
 class SetupControllerTest extends TestCase
@@ -133,5 +135,59 @@ class SetupControllerTest extends TestCase
                 'success' => false,
                 'message' => 'Bind failed: Invalid credentials.',
             ]);
+    }
+
+    public function test_ldap_test_detects_openldap(): void
+    {
+        $response = $this->postJson('/setup/test-ldap', [
+            'ip_address' => '127.0.0.1',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_ssl' => false,
+            'use_tls' => false,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'directory_type' => 'openldap',
+        ]);
+    }
+
+    public function test_ldap_test_detects_activedirectory(): void
+    {
+        $mockQuery = $this->createMock(Builder::class);
+        $mockQuery->method('setDn')->willReturnSelf();
+        $mockQuery->method('read')->willReturnSelf();
+        $mockQuery->method('whereHas')->willReturnSelf();
+        $mockQuery->method('first')->willReturn([
+            'objectclass' => ['top'],
+            'forestfunctionality' => ['7'],
+        ]);
+
+        $mockConnection = $this->createMock(Connection::class);
+        $mockConnection->method('query')->willReturn($mockQuery);
+
+        $this->app->bind(Connection::class, fn () => $mockConnection);
+
+        $response = $this->postJson('/setup/test-ldap', [
+            'ip_address' => '127.0.0.1',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_ssl' => false,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'directory_type' => 'activedirectory',
+        ]);
     }
 }
