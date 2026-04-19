@@ -18,7 +18,7 @@ class RoomFactory extends Factory
     public function definition(): array
     {
         return [
-            'room_name' => fake()->word(),
+            'room_name' => fake()->unique()->word(),
             'room_description' => fake()->sentence(),
             'created_by' => null,
         ];
