@@ -19,6 +19,7 @@
 
         <exclude>
             <file>./app/Providers/TelescopeServiceProvider.php</file>
+            <file>./app/Providers/AppServiceProvider.php</file>
         </exclude>
     </source>
     <php>
