@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use LdapRecord\Auth\BindException;
+use LdapRecord\LdapRecordException;
 
 class LoginController extends Controller
 {
@@ -91,10 +92,10 @@ class LoginController extends Controller
 
             return redirect()->intended('/')->with('success', 'Welcome back '.$user->name.'!');
 
-        } catch (BindException) {
+        } catch (BindException|LdapRecordException) {
             return back()
                 ->withInput($request->only('username', 'auth_type'))
-                ->withErrors(['username' => 'LDAP authentication failed. Please check your credentials.']);
+                ->withErrors(['username' => 'LDAP authentication failed. Please check your bind.']);
         }
     }
 
