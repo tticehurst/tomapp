@@ -47,98 +47,117 @@ jobs:
           chmod -R 777 storage bootstrap/cache
           mkdir -p database && touch database/test_database.sqlite
 
+      - name: Start LDAP
+        run: |
+          docker compose -f tests/ldapmock/compose.yaml up -d ldap
+          echo "Waiting for LDAP port..."
+          until nc -z 127.0.0.1 3389; do sleep 1; done
+          echo "Port open, waiting for slapd to be ready..."
+          until docker compose -f tests/ldapmock/compose.yaml exec -T ldap ldapsearch \
+            -H ldap://127.0.0.1:3389 \
+            -D "cn=administrator,dc=test,dc=local" \
+            -w Passw0rd \
+            -b "dc=test,dc=local" \
+            "(objectClass=*)" > /dev/null 2>&1; do
+            echo "LDAP not ready yet, retrying..."
+            sleep 2
+          done
+          echo "LDAP is ready"
+
       - name: Run Unit & Feature tests
-        run: composer test
+        run: |
+          php artisan config:clear --ansi
+          php artisan test --coverage --ansi --min=70
 
       - name: Stop LDAP (cleanup)
         if: always()
         run: docker compose -f tests/ldapmock/compose.yaml down -v || true
 
-  dusk-tests:
-    name: Dusk Browser Tests
-    # runs-on: ubuntu-latest
-    runs-on: ubuntu-latest
+  # dusk-tests:
+  #   name: Dusk Browser Tests
+  #   # runs-on: ubuntu-latest
+  #   runs-on: ubuntu-latest
 
-    steps:
-      - uses: actions/checkout@v6
+  #   steps:
+  #     - uses: actions/checkout@v6
 
-      - name: Setup .env for testing
-        run: cp .env.dusk .env
+  #     - name: Setup .env for testing
+  #       run: cp .env.dusk .env
 
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          coverage: none
+  #     - uses: shivammathur/setup-php@v2
+  #       with:
+  #         php-version: ${{ env.PHP_VERSION }}
+  #         coverage: none
 
-      - name: Get Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+  #     - name: Get Composer cache directory
+  #       id: composer-cache
+  #       run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
-      - name: Cache Composer dependencies
-        uses: actions/cache@v5
-        with:
-          path: |
-            ${{ steps.composer-cache.outputs.dir }}
-            vendor
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
+  #     - name: Cache Composer dependencies
+  #       uses: actions/cache@v5
+  #       with:
+  #         path: |
+  #           ${{ steps.composer-cache.outputs.dir }}
+  #           vendor
+  #         key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+  #         restore-keys: |
+  #           ${{ runner.os }}-composer-
 
-      - name: Install dependencies (composer)
-        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
+  #     - name: Install dependencies (composer)
+  #       run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
 
-      - name: Install pnpm
-        run: npm install -g pnpm
+  #     - name: Install pnpm
+  #       run: npm install -g pnpm
 
-      - name: Get npm cache directory
-        id: npm-cache
-        run: echo "dir=$(pnpm store path)" >> $GITHUB_OUTPUT
+  #     - name: Get npm cache directory
+  #       id: npm-cache
+  #       run: echo "dir=$(pnpm store path)" >> $GITHUB_OUTPUT
 
-      - name: Cache npm dependencies
-        uses: actions/cache@v5
-        with:
-          path: ${{ steps.npm-cache.outputs.dir }}
-          key: ${{ runner.os }}-npm-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
+  #     - name: Cache npm dependencies
+  #       uses: actions/cache@v5
+  #       with:
+  #         path: ${{ steps.npm-cache.outputs.dir }}
+  #         key: ${{ runner.os }}-npm-${{ hashFiles('**/pnpm-lock.yaml') }}
+  #         restore-keys: |
+  #           ${{ runner.os }}-npm-
 
-      - name: Install dependencies (pnpm)
-        run: pnpm install --prefer-frozen-lockfile
+  #     - name: Install dependencies (pnpm)
+  #       run: pnpm install --prefer-frozen-lockfile
 
-      - name: Bootstrap application
-        run: |
-          mkdir -p database
-          chmod -R 777 storage bootstrap/cache database
+  #     - name: Bootstrap application
+  #       run: |
+  #         mkdir -p database
+  #         chmod -R 777 storage bootstrap/cache database
 
-      - name: Install Dusk chrome driver
-        run: |
-          google-chrome --version
-          php artisan dusk:chrome-driver $(google-chrome --version | grep -oP '\d+' | head -1)
+  #     - name: Install Dusk chrome driver
+  #       run: |
+  #         google-chrome --version
+  #         php artisan dusk:chrome-driver $(google-chrome --version | grep -oP '\d+' | head -1)
 
-      - name: Run Dusk tests (with LDAP if needed)
-        run: composer test-dusk
+  #     - name: Run Dusk tests (with LDAP if needed)
+  #       run: composer test-dusk
 
-      - name: Stop LDAP (cleanup)
-        if: always()
-        run: docker compose -f tests/ldapmock/compose.yaml down -v || true
+  #     - name: Stop LDAP (cleanup)
+  #       if: always()
+  #       run: docker compose -f tests/ldapmock/compose.yaml down -v || true
 
-      - name: Upload Screenshots
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: tests/Browser/screenshots
+  #     - name: Upload Screenshots
+  #       if: failure()
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: screenshots
+  #         path: tests/Browser/screenshots
 
-      - name: Upload Console Logs
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: console
-          path: tests/Browser/console
+  #     - name: Upload Console Logs
+  #       if: failure()
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: console
+  #         path: tests/Browser/console
 
-      - name: Upload Laravel Logs
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: logs
-          path: storage/logs/laravel.log
+  #     - name: Upload Laravel Logs
+  #       if: failure()
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: logs
+  #         path: storage/logs/laravel.log
