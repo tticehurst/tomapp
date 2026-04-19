@@ -2,17 +2,16 @@
 
 namespace Tests;
 
+use App\Ldap\LdapUser;
 use App\Models\DomainController;
 use App\Models\Meta;
+use App\Support\LdapConnectionManager;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Cache;
-use LdapRecord\Connection;
 use LdapRecord\Container;
 
 abstract class TestCase extends BaseTestCase
 {
-    protected Connection $ldapConnection;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -20,8 +19,9 @@ abstract class TestCase extends BaseTestCase
 
         Cache::put('setup_complete', true);
         Meta::set('setup_complete', true);
+        Meta::set('directory_type', 'openldap');
 
-        $this->setupLdapConnection();
+        LdapUser::clearBootedModels();
 
         DomainController::create([
             'domain_name' => 'dc=test,dc=local',
@@ -34,34 +34,14 @@ abstract class TestCase extends BaseTestCase
             'use_ssl' => false,
         ]);
 
-    }
-
-    protected function setupLdapConnection(): void
-    {
-        $this->ldapConnection = new Connection([
-            'hosts' => ['127.0.0.1'],
-            'port' => 3389,
-            'base_dn' => 'dc=test,dc=local',
-            'username' => 'cn=administrator,dc=test,dc=local',
-            'password' => 'Passw0rd',
-            'use_tls' => false,
-            'use_ssl' => false,
-            'options' => [
-                LDAP_OPT_X_TLS_REQUIRE_CERT => LDAP_OPT_X_TLS_NEVER,
-            ],
-        ]);
-
-        $this->ldapConnection->connect();
-
-        Container::flush();
-        Container::addConnection($this->ldapConnection, 'default');
-        Container::setDefaultConnection('default');
+        // Re-register connections from DB now that the DC record exists
+        LdapConnectionManager::registerAndConnectFromDatabase();
     }
 
     protected function tearDown(): void
     {
         Container::flush();
-
+        LdapUser::clearBootedModels();
         parent::tearDown();
     }
 }
