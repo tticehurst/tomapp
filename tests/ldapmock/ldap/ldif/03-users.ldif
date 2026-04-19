@@ -4,3 +4,10 @@ cn: testuser
 sn: testuser
 mail: testuser@test.local
 userPassword: Passw0rd
+
+dn: cn=testuser_no_email,ou=users,dc=test,dc=local
+objectClass: inetOrgPerson
+cn: testuser_no_email
+sn: testuser_no_email
+userPassword: Passw0rd
+
