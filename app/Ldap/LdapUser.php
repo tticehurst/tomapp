@@ -22,7 +22,7 @@ class LdapUser extends Model implements Authenticatable
     {
         parent::boot();
 
-        $type = Meta::get('directory_type', app()->environment('testing') ? 'openldap' : 'activedirectory');
+        $type = Meta::get('directory_type');
 
         static::$objectClasses = ($type === 'openldap')
             ? ['inetOrgPerson']
