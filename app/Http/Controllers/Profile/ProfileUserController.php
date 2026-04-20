@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -54,10 +55,33 @@ class ProfileUserController extends Controller
     // /**
     //  * Update the specified resource in storage.
     //  */
-    // public function update(Request $request, string $id)
-    // {
-    //     //
-    // }
+    public function update(Request $request, User $user)
+    {
+
+        if ($request->ldap) {
+            $validated = $request->validate([
+                'profile_icon' => 'required|url',
+            ]);
+        } else {
+            $validated = $request->validate([
+                'email' => 'required|email|unique:users,email,'.$user->id,
+                'profile_icon' => 'required|url',
+                'password' => 'nullable|min:8',
+                'name' => 'required|string|max:255',
+            ]);
+
+            if ($validated['password'] === null) {
+                unset($validated['password']);
+            } else {
+                $validated['password'] = bcrypt($validated['password']);
+            }
+
+        }
+
+        $user->update($validated);
+
+        return redirect()->back()->with('success', 'Profile updated successfully!');
+    }
 
     // /**
     //  * Remove the specified resource from storage.

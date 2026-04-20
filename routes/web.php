@@ -37,8 +37,9 @@ Route::middleware(['auth', 'access:admin'])->group(function () {
     Route::get('/admin/logs', [AdminLogController::class, 'index'])->name('logs');
 
     Route::resource('admin/user', AdminUserController::class)
-        ->only(['edit', 'update', 'destroy'])
+        ->only(['edit', 'destroy'])
         ->names('admin.user');
+
 });
 
 Route::middleware(['auth', 'access:inventory'])->group(function () {
@@ -55,7 +56,7 @@ Route::middleware(['auth', 'access:tickets'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileUserController::class, 'show'])->name('profile');
-    Route::put('/profile', [ProfileUserController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/{user}', [ProfileUserController::class, 'update'])->name('profile.update');
 });
 
 if (! app()->isProduction()) {
