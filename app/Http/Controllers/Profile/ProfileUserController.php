@@ -75,7 +75,6 @@ class ProfileUserController extends Controller
                 unset($validated['password']);
             } else {
                 $validated['password'] = bcrypt($validated['password']);
-                dd('Password is set, updating password.');
             }
 
         }
