@@ -1,0 +1,125 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class ProfileUserControllerTest extends TestCase
+{
+    /**
+     * A basic feature test example.
+     */
+    use RefreshDatabase;
+
+    public function test_updating_non_ldap_user_all_fields(): void
+    {
+        $user = User::factory()->create([
+            'ldap' => false,
+        ]);
+        $email = fake()->unique()->safeEmail();
+        $name = fake()->unique()->name();
+
+        if ($user instanceof User) {
+            $this->actingAs($user);
+        }
+
+        $response = $this->patch(route('profile.update', $user), [
+            'name' => $name,
+            'email' => $email,
+            'profile_icon' => 'https://avatars.laravel.cloud/testing',
+            'password' => 'newpassword',
+        ]);
+
+        $response->assertRedirectBackWithoutErrors();
+        $response->assertSessionHas('success', 'Profile updated successfully!');
+
+        $user->refresh();
+        $this->assertEquals($name, $user->name);
+        $this->assertEquals($email, $user->email);
+        $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
+        $this->assertTrue(password_verify('newpassword', $user->password));
+
+    }
+
+    public function test_updating_non_ldap_user_keep_password_same(): void
+    {
+        $password = fake()->unique()->password(8);
+        $user = User::factory()->create([
+            'ldap' => false,
+            'password' => bcrypt($password),
+        ]);
+        $email = fake()->unique()->safeEmail();
+        $name = fake()->unique()->name();
+
+        if ($user instanceof User) {
+            $this->actingAs($user);
+        }
+
+        $response = $this->patch(route('profile.update', $user), [
+            'name' => $name,
+            'email' => $email,
+            'profile_icon' => 'https://avatars.laravel.cloud/testing',
+            'password' => null,
+        ]);
+
+        $response->assertRedirectBackWithoutErrors();
+        $response->assertSessionHas('success', 'Profile updated successfully!');
+
+        $user->refresh();
+        $this->assertEquals($name, $user->name);
+        $this->assertEquals($email, $user->email);
+        $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
+
+        $this->assertEquals(Hash::check($password, $user->password), true);
+    }
+
+    public function test_updating_profile_icon_of_ldap_user(): void
+    {
+        $user = User::factory()->create([
+            'ldap' => true,
+        ]);
+
+        if ($user instanceof User) {
+            $this->actingAs($user);
+        }
+
+        $response = $this->patch(route('profile.update', $user), [
+            'profile_icon' => 'https://avatars.laravel.cloud/testing',
+            'ldap' => true,
+        ]);
+
+        $response->assertRedirectBackWithoutErrors();
+        $response->assertSessionHas('success', 'Profile updated successfully!');
+
+        $user->refresh();
+        $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
+    }
+
+    public function test_updating_incorrect_fields_of_ldap_user(): void
+    {
+        $user = User::factory()->create([
+            'ldap' => true,
+        ]);
+
+        if ($user instanceof User) {
+            $this->actingAs($user);
+        }
+
+        $response = $this->patch(route('profile.update', $user), [
+            'name' => 'New Name',
+            'email' => fake()->unique()->safeEmail(),
+            'profile_icon' => 'https://avatars.laravel.cloud/testing',
+            'ldap' => true,
+        ]);
+
+        $response->assertRedirectBackWithoutErrors();
+        $response->assertSessionHas('success', 'Profile updated successfully!');
+        $user->refresh();
+        $this->assertNotEquals('New Name', $user->name);
+        $this->assertNotEquals(fake()->unique()->safeEmail(), $user->email);
+        $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
+    }
+}
