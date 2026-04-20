@@ -190,4 +190,89 @@ class SetupControllerTest extends TestCase
             'directory_type' => 'activedirectory',
         ]);
     }
+
+    public function test_ldap_test_fallback_to_openldap_on_rootdse_failure(): void
+    {
+        $mockQuery = $this->createMock(Builder::class);
+        $mockQuery->method('setDn')->willReturnSelf();
+        $mockQuery->method('read')->willReturnSelf();
+        $mockQuery->method('whereHas')->willReturnSelf();
+        $mockQuery->method('first')->willThrowException(new \Exception('RootDSE query failed'));
+
+        $mockConnection = $this->createMock(Connection::class);
+        $mockConnection->method('query')->willReturn($mockQuery);
+
+        $this->app->bind(Connection::class, fn () => $mockConnection);
+
+        $response = $this->postJson('/setup/test-ldap', [
+            'ip_address' => '127.0.0.1',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_ssl' => false,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'directory_type' => 'openldap',
+        ]);
+    }
+
+    public function test_ldap_response_when_can_not_meet_domain_controller(): void
+    {
+        $response = $this->postJson('/setup/test-ldap', [
+            'ip_address' => '100.70.100.70',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_ssl' => false,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson([
+            'success' => false,
+            'message' => 'Could not reach domain controller: ldap_start_tls(): Unable to start TLS: Can\'t contact LDAP server',
+        ]);
+    }
+
+    public function test_store_correctly_validates_and_creates_database_entries(): void
+    {
+        $password = fake()->unique()->password(8);
+        $email = fake()->unique()->safeEmail();
+
+        $response = $this->post('/setup', [
+            'name' => fake()->unique()->name(),
+            'email' => $email,
+            'password' => $password,
+            'password_confirmation' => $password,
+            'ip_address' => '127.0.0.1',
+            'port' => 3389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_ssl' => false,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+            'directory_type' => 'openldap',
+        ]);
+
+        $response->assertRedirectToRoute('welcome');
+        $response->assertSessionHas('success', 'Setup complete! Welcome to '.config('app.name').'.');
+        $this->assertDatabaseHas('users', [
+            'email' => $email,
+        ]);
+        $this->assertDatabaseHas('domain_controllers', [
+            'domain_name' => 'dc=test,dc=local',
+        ]);
+        $this->assertEquals(1, Meta::get('setup_complete'));
+        $this->assertEquals('openldap', Meta::get('directory_type'));
+        $this->assertFalse(Cache::has('setup_complete'));
+    }
 }
