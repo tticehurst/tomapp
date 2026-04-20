@@ -37,6 +37,18 @@ class Logger
         ]);
     }
 
+    public static function updatedProfile(User $updatedByUser, User $targetUser): Log
+    {
+        $isTargetLdap = $targetUser->ldap ? 'LDAP' : 'Local';
+
+        return Log::create([
+            'log_content' => "User updated profile: {$targetUser->name} ({$targetUser->email}) [{$isTargetLdap}]",
+            'action' => 'update_profile',
+            'actor_id' => $updatedByUser->id,
+            'ldap' => $updatedByUser->ldap ?? false,
+        ]);
+    }
+
     // public static function goToRoute(User $user, string $page): Log
     // {
     //     return Log::create([

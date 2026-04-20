@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Logger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -70,15 +71,18 @@ class ProfileUserController extends Controller
                 'name' => 'required|string|max:255',
             ]);
 
-            if ($validated['password'] === null) {
+            if ($validated['password'] === null || trim($validated['password']) === '') {
                 unset($validated['password']);
             } else {
                 $validated['password'] = bcrypt($validated['password']);
+                dd('Password is set, updating password.');
             }
 
         }
 
         $user->update($validated);
+
+        Logger::updatedProfile(Auth::user(), $user);
 
         return redirect()->back()->with('success', 'Profile updated successfully!');
     }
