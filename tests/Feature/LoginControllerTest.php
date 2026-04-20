@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Ldap\LdapUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use LdapRecord\Auth\BindException;
+use LdapRecord\Container;
+use LdapRecord\Laravel\Auth\NoDatabaseUserProvider;
 use Tests\TestCase;
 
 class LoginControllerTest extends TestCase
@@ -148,29 +150,87 @@ class LoginControllerTest extends TestCase
         $response->assertDontSee('LDAP');
     }
 
-    // LDAP Login Tests
+    // LDAP login tests
 
-    // public function test_ldap_login_success(): void
-    // {
-    //     $ldapUser = LdapUser::create([
-    //         'samaccountname' => ['john.doe'],
-    //         'mail' => ['john@example.com'],
-    //         'cn' => ['John Doe'],
-    //     ]);
+    public function test_successful_ldap_login(): void
+    {
 
-    //     $this->actingAs($ldapUser);
-    //     // $response = $this->post('/login', [
-    //     //     'username' => 'john.doe',
-    //     //     'password' => 'secret',
-    //     //     'auth_type' => 'ldap',
-    //     // ]);
-    //     $this->get('/');
-    //     // $response->assertSessionHas('success');
-    //     $this->assertAuthenticatedAs($ldapUser);
-    //     $this->assertDatabaseHas('users', [
-    //         'email' => 'john@example.com',
-    //         'name' => 'John Doe',
-    //         'ldap' => true,
-    //     ]);
-    // }
+        $this->assertTrue(Container::getDefaultConnection()->isConnected(), 'LDAP connection should be established');
+
+        $response = $this->post('/login', [
+            'username' => 'testuser',
+            'password' => 'Passw0rd',
+            'auth_type' => 'ldap',
+        ]);
+
+        $response->assertRedirectToRoute('welcome');
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('users', [
+            'name' => 'testuser',
+            'email' => 'testuser@test.local',
+            'ldap' => true,
+        ]);
+    }
+
+    public function test_failed_ldap_login_incorrect_credentials(): void
+    {
+        $this->assertTrue(Container::getDefaultConnection()->isConnected(), 'LDAP connection should be established');
+
+        $response = $this->post('/login', [
+            'username' => 'testuser',
+            'password' => 'WrongPassword',
+            'auth_type' => 'ldap',
+        ]);
+
+        $response->assertSessionHasErrors(['username' => 'These credentials do not match our records.']);
+    }
+
+    public function test_failed_ldap_login_correct_credentials_no_email(): void
+    {
+        $this->assertTrue(Container::getDefaultConnection()->isConnected(), 'LDAP connection should be established');
+
+        $response = $this->post('/login', [
+            'username' => 'testuser_no_email',
+            'password' => 'Passw0rd',
+            'auth_type' => 'ldap',
+        ]);
+
+        $response->assertSessionHasErrors(['username' => 'Your LDAP account does not have an email address configured.']);
+    }
+
+    public function test_ldap_login_when_local_user_with_email_exists(): void
+    {
+        $this->assertTrue(Container::getDefaultConnection()->isConnected(), 'LDAP connection should be established');
+
+        User::factory()->create([
+            'email' => 'testuser@test.local',
+        ]);
+
+        $response = $this->post('/login', [
+            'username' => 'testuser',
+            'password' => 'Passw0rd',
+            'auth_type' => 'ldap',
+        ]);
+
+        $response->assertSessionHasErrors(['username' => 'An account with this email already exists. Please use local authentication.']);
+    }
+
+    public function test_ldap_login_with_bind_exception(): void
+    {
+        $mockProvider = $this->createMock(NoDatabaseUserProvider::class);
+        $mockProvider->method('retrieveByCredentials')
+            ->willThrowException(new BindException);
+
+        $this->app['auth']->provider('ldap', fn () => $mockProvider);
+
+        $response = $this->post('/login', [
+            'username' => 'testuser',
+            'password' => 'Passw0rd',
+            'auth_type' => 'ldap',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'username' => 'LDAP authentication failed. Please check your bind.',
+        ]);
+    }
 }

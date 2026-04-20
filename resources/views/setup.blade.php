@@ -5,6 +5,7 @@
         errors: {},
         ldapTesting: false,
         ldapSuccess: false,
+        directoryType: 'openldap',
         toast: { show: false, message: '', success: false },
         skipCert: false,
     
@@ -73,7 +74,13 @@
                 });
                 const data = await res.json();
                 this.ldapSuccess = data.success;
-                this.showToast(data.message, data.success);
+                if (data.success && data.directory_type) {
+                    this.directoryType = data.directory_type;
+                    const label = data.directory_type === 'activedirectory' ? 'Active Directory' : 'OpenLDAP';
+                    this.showToast(data.message + ' Detected: ' + label + '.', true);
+                } else {
+                    this.showToast(data.message, data.success);
+                }
             } catch (e) {
                 this.ldapSuccess = false;
                 this.showToast('Unexpected error. Please try again.', false);
@@ -101,6 +108,7 @@
             document.getElementById('review-ssl').textContent = document.querySelector('[name=use_ssl]:checked') ? 'Yes' : 'No';
             document.getElementById('review-tls').textContent = document.querySelector('[name=use_tls]:checked') ? 'Yes' : 'No';
             document.getElementById('review-skip-cert').textContent = document.querySelector('[name=skip_certificate_verification]:checked') ? 'Yes' : 'No';
+            document.getElementById('review-directory-type').textContent = this.directoryType === 'activedirectory' ? 'Active Directory' : 'OpenLDAP';
         }
     }">
 
@@ -302,6 +310,23 @@
                                 <span x-show="!ldapTesting && ldapSuccess">✓ Connected</span>
                             </button>
 
+                            {{-- Directory type --}}
+                            <div class="form-control gap-1" x-show="ldapSuccess" x-transition>
+                                <label class="label py-0">
+                                    <span class="label-text text-xs font-medium">Directory Type</span>
+                                    <span class="label-text-alt text-xs text-base-content/50">Auto-detected from
+                                        server</span>
+                                </label>
+                                <select name="directory_type" class="select select-bordered select-sm w-full"
+                                    x-model="directoryType" @change="ldapSuccess = false">
+                                    <option value="openldap">OpenLDAP</option>
+                                    <option value="activedirectory">Active Directory</option>
+                                </select>
+                                <span class="text-xs text-base-content/50">
+                                    If the detected type looks wrong, change it and re-test.
+                                </span>
+                            </div>
+
                             <span class="text-error text-xs" x-show="errors.ldap_test"
                                 x-text="errors.ldap_test"></span>
 
@@ -340,6 +365,8 @@
                                     id="review-tls"></span></p>
                             <p><span class="font-medium">Skip Certificate Verification:</span> <span
                                     class="text-base-content/70" id="review-skip-cert"></span></p>
+                            <p><span class="font-medium">Directory Type:</span> <span class="text-base-content/70"
+                                    id="review-directory-type"></span></p>
                         </div>
                     </div>
 

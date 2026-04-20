@@ -1,0 +1,10 @@
+dn: dc=test,dc=local
+objectClass: top
+objectClass: dcObject
+objectClass: organization
+o: Test Org
+dc: test
+
+dn: ou=users,dc=test,dc=local
+objectClass: organizationalUnit
+ou: users

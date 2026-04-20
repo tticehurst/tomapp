@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AccessLevel;
+use App\Http\Middleware\LogRoute;
 use App\Http\Middleware\Setup;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,10 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'access' => AccessLevel::class,
             'setup' => Setup::class,
+            'logRoute' => LogRoute::class,
         ]);
 
         $middleware->web(append: [
             'setup',
+            'logRoute',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

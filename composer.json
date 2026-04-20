@@ -9,7 +9,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "directorytree/ldaprecord-laravel": "^3.4",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0"
@@ -54,19 +54,30 @@
         "stan": [
             "vendor/bin/phpstan analyse --memory-limit=2G"
         ],
+        "pint": [
+            "vendor/bin/pint --test"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev -- --host 100.104.109.124\" --names=server,queue,logs,vite --kill-others"
         ],
+        "ldap:up": "docker compose -f tests/ldapmock/compose.yaml up -d ldap",
+        "ldap:down": "docker compose -f tests/ldapmock/compose.yaml down -v",
         "test": [
+            "@composer ldap:down",
+            "@composer ldap:up",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:3389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
-            "@php artisan test --coverage --ansi"
+            "bash -c 'php artisan test --coverage --ansi --min=70; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "test-dusk": [
+            "@composer ldap:down",
+            "@composer ldap:up",
             "pnpm build",
+            "bash -c 'until nc -z 127.0.0.1 3389; do sleep 1; done'",
             "@php artisan config:clear --ansi",
             "@php artisan key:generate --ansi --env=dusk",
-            "npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first"
+            "bash -c 'npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

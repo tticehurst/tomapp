@@ -1,0 +1,6 @@
+dn: cn=administrator,ou=Users,dc=test,dc=local
+objectClass: inetOrgPerson
+cn: administrator
+sn: administrator
+userPassword: Passw0rd
+description: LDAP Administrator

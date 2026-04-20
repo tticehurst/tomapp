@@ -2,13 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\LogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['log_content', 'action', 'actor_id', 'target_room_id', 'target_user_id', 'target_ticket_id', 'ldap'])]
 class Log extends Model
 {
+    /** @use HasFactory<LogFactory> */
+    use HasFactory;
+
     protected $casts = [
         'ldap' => 'boolean',
     ];

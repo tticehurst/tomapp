@@ -36,7 +36,8 @@ class SetupController extends Controller
         ]);
 
         try {
-            $connection = new Connection([
+            $connection = app(Connection::class);
+            $connection->setConfiguration([
                 'hosts' => [$validated['ip_address']],
                 'port' => (int) $validated['port'],
                 'base_dn' => $validated['domain_name'],
@@ -51,9 +52,25 @@ class SetupController extends Controller
 
             $connection->connect();
 
-            return response()->json(['success' => true, 'message' => 'Connection successful.']);
+            // Detect directory type by querying the rootDSE.
+            // 'forestFunctionality' is an attribute exclusive to Active Directory.
+            $directoryType = 'openldap';
+            try {
+                $rootDse = $connection->query()->setDn('')->read()->whereHas('objectclass')->first();
+                if ($rootDse && ! empty($rootDse['forestfunctionality'])) {
+                    $directoryType = 'activedirectory';
+                }
+            } catch (\Throwable) {
+                // If rootDSE query fails for any reason, default to openldap
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Connection successful.',
+                'directory_type' => $directoryType,
+            ]);
         } catch (BindException $e) {
-            return response()->json(['success' => false, 'message' => 'Bind failed: invalid credentials.'], 422);
+            return response()->json(['success' => false, 'message' => 'Bind failed: '.$e->getMessage().'.'], 422);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Could not reach domain controller: '.$e->getMessage()], 422);
         }
@@ -73,6 +90,7 @@ class SetupController extends Controller
             'use_ssl' => ['boolean'],
             'use_tls' => ['boolean'],
             'skip_certificate_verification' => ['boolean'],
+            'directory_type' => ['required', 'string', 'in:openldap,activedirectory'],
         ]);
 
         $user = User::create([
@@ -90,9 +108,11 @@ class SetupController extends Controller
             'use_ssl' => (bool) ($validated['use_ssl'] ?? false),
             'use_tls' => (bool) ($validated['use_tls'] ?? false),
             'skip_certificate_verification' => (bool) ($validated['skip_certificate_verification'] ?? false),
+            'type' => $validated['directory_type'],
         ]);
 
         Meta::set('setup_complete', 1);
+        Meta::set('directory_type', $validated['directory_type']);
         Cache::forget('setup_complete');
 
         Auth::login($user);

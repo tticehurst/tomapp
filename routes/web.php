@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\AdminLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
@@ -33,13 +34,12 @@ Route::post('/logout', [LoginController::class, 'logout'])
 
 Route::middleware(['auth', 'access:admin'])->group(function () {
     Route::get('/admin', [AdminUserController::class, 'index'])->name('admin');
-    Route::get('/admin/logs', function () {
-        return view('admin.logs.logs');
-    })->name('logs');
+    Route::get('/admin/logs', [AdminLogController::class, 'index'])->name('logs');
 
     Route::resource('admin/user', AdminUserController::class)
-        ->only(['edit', 'update', 'destroy'])
+        ->only(['edit', 'destroy'])
         ->names('admin.user');
+
 });
 
 Route::middleware(['auth', 'access:inventory'])->group(function () {
@@ -56,7 +56,7 @@ Route::middleware(['auth', 'access:tickets'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileUserController::class, 'show'])->name('profile');
-    Route::put('/profile', [ProfileUserController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/{user}', [ProfileUserController::class, 'update'])->name('profile.update');
 });
 
 if (! app()->isProduction()) {
@@ -82,11 +82,10 @@ if (! app()->isProduction()) {
 
         return $users->map(fn ($user) => [
             'name' => $user->getName(),
-            'username' => $user->getFirstAttribute('samaccountname'),
-            'email' => $user->getFirstAttribute('mail'),
+            'samaccountname' => $user->getFirstAttribute('samaccountname'),
+            'mail' => $user->getFirstAttribute('mail'),
             'department' => $user->getFirstAttribute('department'),
             'title' => $user->getFirstAttribute('title'),
-            'enabled' => ! $user->isDisabled(),
         ]);
     });
     Route::get('/debug/ldap', function () {

@@ -2,11 +2,13 @@
 
 namespace Tests;
 
+use App\Ldap\LdapUser;
+use App\Models\DomainController;
+use App\Models\Meta;
+use App\Support\LdapConnectionManager;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Cache;
-use LdapRecord\Connection;
 use LdapRecord\Container;
-use LdapRecord\Laravel\Testing\DirectoryEmulator;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -16,18 +18,30 @@ abstract class TestCase extends BaseTestCase
         $this->withoutVite();
 
         Cache::put('setup_complete', true);
+        Meta::set('setup_complete', true);
+        Meta::set('directory_type', 'openldap');
 
-        Container::addConnection(new Connection([
-            'hosts' => ['127.0.0.1'],
-        ]), 'default');
+        LdapUser::clearBootedModels();
 
-        Container::setDefaultConnection('default');
+        DomainController::create([
+            'domain_name' => 'dc=test,dc=local',
+            'ip_address' => '127.0.0.1',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'password' => 'Passw0rd',
+            'port' => 3389,
+            'skip_certificate_verification' => true,
+            'use_tls' => false,
+            'use_ssl' => false,
+        ]);
 
-        DirectoryEmulator::setup('default');
+        // Re-register connections from DB now that the DC record exists
+        LdapConnectionManager::registerAndConnectFromDatabase();
     }
 
     protected function tearDown(): void
     {
+        Container::flush();
+        LdapUser::clearBootedModels();
         parent::tearDown();
     }
 }
