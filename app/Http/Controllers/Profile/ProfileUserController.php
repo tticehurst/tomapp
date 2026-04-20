@@ -8,6 +8,7 @@ use App\Services\Logger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class ProfileUserController extends Controller
 {
@@ -56,7 +57,7 @@ class ProfileUserController extends Controller
     // /**
     //  * Update the specified resource in storage.
     //  */
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): RedirectResponse
     {
 
         if ($request->ldap) {
