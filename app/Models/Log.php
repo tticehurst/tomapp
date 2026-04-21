@@ -46,4 +46,17 @@ class Log extends Model
     // {
     //     return $this->belongsTo(Ticket::class, 'target_ticket_id');
     // }
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::creating(function (Log $log) {
+            if (request()->hasHeader('X-Forwarded-For')) {
+                $log->ip_address = request()->header('X-Forwarded-For');
+            } else {
+                $log->ip_address = request()->ip();
+            }
+        });
+    }
 }

@@ -172,7 +172,7 @@
                             </div>
 
                             {{-- Password Field (Only for self-edit) --}}
-                            @if ($user->id === Auth::id())
+                            @if ($user->id === Auth::id() && !$user->ldap)
                                 <div class="form-control w-full">
                                     <label class="label pt-0">
                                         <span class="label-text font-semibold">Update Password</span>
