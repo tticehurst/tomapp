@@ -108,11 +108,10 @@ class SetupController extends Controller
             'use_ssl' => (bool) ($validated['use_ssl'] ?? false),
             'use_tls' => (bool) ($validated['use_tls'] ?? false),
             'skip_certificate_verification' => (bool) ($validated['skip_certificate_verification'] ?? false),
-            'type' => $validated['directory_type'],
+            'directory_type' => $validated['directory_type'],
         ]);
 
         Meta::set('setup_complete', 1);
-        Meta::set('directory_type', $validated['directory_type']);
         Cache::forget('setup_complete');
 
         Auth::login($user);

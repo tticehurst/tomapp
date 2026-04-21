@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use LdapRecord\Container;
 
-#[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_ssl', 'skip_certificate_verification', 'updated_by'])]
+#[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_ssl', 'skip_certificate_verification', 'updated_by', 'directory_type'])]
 #[Hidden(['password'])]
 class DomainController extends Model
 {
@@ -33,7 +33,7 @@ class DomainController extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    /** @return Collection */
+    /** @return Collection< */
     public function getRooms()
     {
         $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;
@@ -46,7 +46,7 @@ class DomainController extends Model
             ->get());
 
         $data = $computers->map(function ($computer) {
-            return preg_replace('/^[^,]+,/', '', $computer['dn']);
+            return $computer['dn'];
         })
             ->unique()
             ->values()
@@ -56,6 +56,7 @@ class DomainController extends Model
 
                 return [
                     'dn' => $ouDn,
+                    'objectClass' => $ou['objectclass'],
                     'name' => $ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown',
                 ];
             })

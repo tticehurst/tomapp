@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\DomainController;
 use App\Models\Meta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -272,7 +273,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
         ]);
         $this->assertEquals(1, Meta::get('setup_complete'));
-        $this->assertEquals('openldap', Meta::get('directory_type'));
+        $this->assertEquals('openldap', DomainController::first()->directory_type);
         $this->assertFalse(Cache::has('setup_complete'));
     }
 }
