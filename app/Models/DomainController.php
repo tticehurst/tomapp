@@ -33,8 +33,8 @@ class DomainController extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    /** @return Collection< */
-    public function getRooms()
+    /** @return Collection<int, array{dn: string, name: string}> */
+    public function getRooms(): Collection
     {
         $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;
         $connection = Container::getConnection($this->domain_name);
@@ -45,6 +45,7 @@ class DomainController extends Model
             ->recursive()
             ->get());
 
+        /** @var Collection<int, array{dn: string, name: string}> $data */
         $data = $computers->map(function ($computer) {
             return $computer['dn'];
         })
