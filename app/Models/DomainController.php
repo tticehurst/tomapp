@@ -38,31 +38,28 @@ class DomainController extends Model
     {
         $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;
         $connection = Container::getConnection($this->domain_name);
-
         $computers = collect($connection->query()
             ->in($baseOu)
             ->where('objectClass', $this->directory_type === 'activedirectory' ? 'computer' : 'device')
             ->recursive()
             ->get());
 
-        /** @var Collection<int, array{dn: string, name: string}> $data */
-        $data = $computers->map(function ($computer) {
-            return $computer['dn'];
-        })
-            ->unique()
-            ->values()
-            ->reject(fn ($ouDn) => strtolower($ouDn) === strtolower($baseOu))
-            ->map(function ($ouDn) use ($connection) {
-                $ou = $connection->query()->find($ouDn);
+        $computerCountByOu = $computers
+            ->groupBy(fn ($computer) => strtolower(implode(',', array_slice(explode(',', $computer['dn']), 1))));
 
-                return [
-                    'dn' => $ouDn,
-                    'objectClass' => $ou['objectclass'],
-                    'name' => $ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown',
-                ];
-            })
+        return collect($connection->query()
+            ->in($baseOu)
+            ->where('objectClass', 'organizationalUnit')
+            ->recursive()
+            ->get())
+            ->reject(fn ($ou) => strtolower($ou['dn']) === strtolower($baseOu))
+            ->reject(fn ($ou) => ! $computerCountByOu->has(strtolower($ou['dn'])))
+            ->map(fn ($ou) => [
+                'dn' => $ou['dn'],
+                'objectClass' => $ou['objectclass'],
+                'name' => $ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown',
+                'computer_count' => $computerCountByOu->get(strtolower($ou['dn']), collect())->count(),
+            ])
             ->values();
-
-        return $data;
     }
 }
