@@ -41,7 +41,7 @@ class DomainController extends Model
 
         $computers = collect($connection->query()
             ->in($baseOu)
-            ->where('objectClass', 'computer')
+            ->where('objectClass', $this->directory_type === 'activedirectory' ? 'computer' : 'device')
             ->recursive()
             ->get());
 
