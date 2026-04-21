@@ -36,7 +36,7 @@ class DomainController extends Model
     /** @return Collection */
     public function getRooms()
     {
-        $baseOu = 'OU=Rooms,'.$this->domain_name;
+        $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;
         $connection = Container::getConnection($this->domain_name);
 
         $computers = collect($connection->query()
