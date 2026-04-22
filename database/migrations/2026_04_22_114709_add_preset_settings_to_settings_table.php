@@ -17,6 +17,11 @@ return new class extends Migration
                 'valid_entries' => null,
             ],
             [
+                'key' => 'local_auth_enabled',
+                'value' => 'true',
+                'valid_entries' => json_encode(['true', 'false']),
+            ],
+            [
                 'key' => 'default_theme',
                 'value' => 'light',
                 'valid_entries' => json_encode(['light', 'dark']),
@@ -31,6 +36,7 @@ return new class extends Migration
     {
         Setting::whereIn('key', [
             'rooms_ou',
+            'local_auth_enabled',
             'default_theme',
         ])->delete();
     }
