@@ -56,7 +56,7 @@ class DomainControllerModelTest extends TestCase
             $this->assertArrayHasKey('objectClass', $room);
             $this->assertArrayHasKey('name', $room);
             $this->assertArrayHasKey('computer_count', $room);
-            $this->assertIsArray($room['objectClass']);
+            $this->assertNotEmpty($room['objectClass']);
             $this->assertNotEmpty($room['name']);
             $this->assertGreaterThanOrEqual(1, $room['computer_count']);
         });

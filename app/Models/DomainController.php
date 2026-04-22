@@ -33,7 +33,7 @@ class DomainController extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    /** @return Collection<int, array{dn: string, name: string}> */
+    /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, computer_count: int}> */
     public function getRooms(): Collection
     {
         $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;
@@ -47,6 +47,7 @@ class DomainController extends Model
         $computerCountByOu = $computers
             ->groupBy(fn ($computer) => strtolower(implode(',', array_slice(explode(',', $computer['dn']), 1))));
 
+        /** @return Illuminate\Support\Collection<int, array{dn: string, name: string}> */
         return collect($connection->query()
             ->in($baseOu)
             ->where('objectClass', 'organizationalUnit')
@@ -55,10 +56,10 @@ class DomainController extends Model
             ->reject(fn ($ou) => strtolower($ou['dn']) === strtolower($baseOu))
             ->reject(fn ($ou) => ! $computerCountByOu->has(strtolower($ou['dn'])))
             ->map(fn ($ou) => [
-                'dn' => $ou['dn'],
-                'objectClass' => $ou['objectclass'],
-                'name' => $ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown',
-                'computer_count' => $computerCountByOu->get(strtolower($ou['dn']), collect())->count(),
+                'dn' => (string) ($ou['dn'] ?? ''),
+                'objectClass' => array_values(array_map('strval', (array) ($ou['objectclass'] ?? []))),
+                'name' => (string) ($ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown'),
+                'computer_count' => $computerCountByOu->get(strtolower((string) ($ou['dn'] ?? '')), collect())->count(),
             ])
             ->values();
     }
