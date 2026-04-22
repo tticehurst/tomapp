@@ -68,8 +68,8 @@
                                 <span class="badge badge-outline text-[10px] h-4 min-h-0 px-1.5 uppercase opacity-70">
                                     {{ $log->action }}
                                 </span>
-                                <a href="{{ route('profile', $log->actor->id ?? null) }}"
-                                    class="text-sm font-bold text-primary">
+                                <a href="{{ route('admin.user.edit', $log->actor->id ?? null) }}"
+                                    class="text-sm font-bold text-primary underline">
                                     {{ $log->actor->name ?? 'SYSTEM' }}
                                 </a>
 
@@ -112,8 +112,9 @@
                             @endif
 
                             @if ($log->target_user_id)
-                                <span>TARGET_USER: <span
-                                        class="text-base-content/60">{{ $log->target_user_id }}</span></span>
+                                <a href="{{ route('admin.user.edit', $log->target_user_id) }}"
+                                    class="text-base-content/60 underline">
+                                    USER_ID: {{ $log->target_user_id }}
                             @endif
                         </div>
                     </div>
