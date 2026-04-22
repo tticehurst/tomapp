@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,8 +18,9 @@ class AdminUserController extends Controller
     public function index(): View
     {
         $users = User::all();
+        $settings = Setting::all();
 
-        return view('admin.admin', compact('users'));
+        return view('admin.admin', compact('users'), compact('settings'));
     }
 
     /**
