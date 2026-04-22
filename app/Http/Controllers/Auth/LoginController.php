@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Ldap\LdapUser;
+use App\Models\DomainController;
 use App\Models\User;
 use App\Services\Logger;
 use Illuminate\Http\RedirectResponse;
@@ -42,8 +43,11 @@ class LoginController extends Controller
      */
     private function ldapLogin(Request $request, array $data): RedirectResponse
     {
+        $directoryType = DomainController::first()->directory_type;
+        $usernameAttr = ($directoryType === 'activedirectory') ? 'samaccountname' : 'uid';
+
         $credentials = [
-            'name' => $data['username'],
+            $usernameAttr => $data['username'],
             'password' => $data['password'],
         ];
 

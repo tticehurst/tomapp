@@ -84,10 +84,15 @@ if (! app()->isProduction()) {
 
         return $users->map(fn ($user) => [
             'name' => $user->getName(),
-            'samaccountname' => $user->getFirstAttribute('samaccountname'),
             'mail' => $user->getFirstAttribute('mail'),
             'department' => $user->getFirstAttribute('department'),
             'title' => $user->getFirstAttribute('title'),
+            'names' => [
+                'cn' => $user->getFirstAttribute('cn'),
+                'uid' => $user->getFirstAttribute('uid'),
+                'samaccountname' => $user->getFirstAttribute('samaccountname'),
+                'name' => $user->getFirstAttribute('name'),
+            ],
         ]);
     });
     Route::get('/debug/ldap/rooms', function () {
