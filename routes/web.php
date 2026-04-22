@@ -39,7 +39,7 @@ Route::middleware(['auth', 'access:admin'])->group(function () {
         ->name('admin.settings.update');
 
     Route::resource('admin/user', AdminUserController::class)
-        ->only(['edit', 'destroy'])
+        ->only(['edit', 'destroy', 'update'])
         ->names('admin.user');
 
 });

@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -55,10 +56,31 @@ class AdminUserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    // public function update(Request $request, string $id)
-    // {
-    //     //
-    // }
+    public function update(Request $request, User $user)
+    {
+        $accessFields = array_filter(
+            array_keys($user->accessLevel->toArray()),
+            fn ($key) => str_starts_with($key, 'access_')
+        );
+
+        $accessData = collect($accessFields)
+            ->mapWithKeys(fn ($key) => [$key => $request->boolean($key)])
+            ->toArray();
+
+        if ($user->id === 1) {
+            unset($accessData['access_admin']);
+        }
+
+        $rules = collect($accessData)
+            ->mapWithKeys(fn ($value, $key) => [$key => ['required', 'boolean']])
+            ->toArray();
+
+        $validated = Validator::make($accessData, $rules)->validated();
+
+        $user->accessLevel->update($validated);
+
+        return redirect()->back()->with('success', 'User permissions updated successfully.');
+    }
 
     /**
      * Remove the specified resource from storage.
