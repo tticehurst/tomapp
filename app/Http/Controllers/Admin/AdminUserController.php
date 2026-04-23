@@ -18,10 +18,10 @@ class AdminUserController extends Controller
      */
     public function index(): View
     {
-        $users = User::all();
+        $users = User::paginate(5);
         $settings = Setting::all();
 
-        return view('admin.admin', compact('users'), compact('settings'));
+        return view('admin.admin', compact('users', 'settings'));
     }
 
     /**

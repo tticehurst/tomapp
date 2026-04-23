@@ -1,3 +1,16 @@
+@props(['paginator'])
+
+@php
+    $elements = new \Illuminate\Pagination\UrlWindow($paginator)->get();
+    $elements = array_filter([
+        $elements['first'],
+        is_array($elements['slider']) ? '...' : null,
+        $elements['slider'],
+        is_array($elements['last']) ? '...' : null,
+        $elements['last'],
+    ]);
+@endphp
+
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="{{ __('pagination.navigation') }}" class="w-full">
 

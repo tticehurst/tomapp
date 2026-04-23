@@ -63,6 +63,8 @@
                     <div class="divider m-0"></div>
                 @endforeach
             </ul>
+            <x-pagination :paginator="$users" />
+
         </x-card.card>
 
         <x-card.card>
