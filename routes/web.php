@@ -23,9 +23,6 @@ Route::post('/setup/test-ldap', [SetupController::class, 'testLdap'])->name('set
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'store']);
-
-    // Route::get('/register', [RegisterController::class, 'index'])->name('register');
-    // Route::post('/register', [RegisterController::class, 'store']);
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])
@@ -42,6 +39,8 @@ Route::middleware(['auth', 'access:admin'])->group(function () {
         ->only(['edit', 'destroy', 'update'])
         ->names('admin.user');
 
+    Route::get('/register', [RegisterController::class, 'index'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store']);
 });
 
 Route::middleware(['auth', 'access:inventory'])->group(function () {

@@ -55,11 +55,6 @@
                         Create account
                     </button>
                 </form>
-
-                <p class="text-xs text-center text-base-content/50">
-                    Already have an account?
-                    <a href="{{ route('login') }}" class="text-primary hover:underline font-medium">Sign in</a>
-                </p>
             </div>
         </div>
     </div>
