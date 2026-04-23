@@ -56,7 +56,7 @@ class AdminUserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): RedirectResponse
     {
         $accessFields = array_filter(
             array_keys($user->accessLevel->toArray()),

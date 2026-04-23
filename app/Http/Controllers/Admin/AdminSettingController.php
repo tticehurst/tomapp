@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class AdminSettingController extends Controller
 {
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'settings' => 'required|array',
@@ -19,8 +20,11 @@ class AdminSettingController extends Controller
             Setting::where('key', $key)->update(['value' => $value]);
         }
 
-        return response()->redirectToRoute('admin')->with('success', collect($validated['settings'])->map(
-            fn ($value, $key) => ucfirst(str_replace('_', ' ', $key)).' → '.$value
+        /** @var array<string, string> $settings */
+        $settings = $validated['settings'];
+
+        return response()->redirectToRoute('admin')->with('success', collect($settings)->map(
+            fn (string $value, string $key) => ucfirst(str_replace('_', ' ', $key)).' → '.$value
         )->values()->toArray());
     }
 }
