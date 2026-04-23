@@ -42,7 +42,7 @@ class Logger
         $isTargetLdap = $targetUser->ldap ? 'LDAP' : 'Local';
 
         return Log::create([
-            'log_content' => "User updated profile: {$targetUser->name} ({$targetUser->email}) [{$isTargetLdap}]",
+            'log_content' => 'User updated profile',
             'action' => 'update_profile',
             'actor_id' => $updatedByUser->id,
             'ldap' => $updatedByUser->ldap ?? false,

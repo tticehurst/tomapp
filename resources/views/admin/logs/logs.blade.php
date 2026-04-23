@@ -74,6 +74,16 @@
                                 </a>
 
                                 <p class="text-sm ml-1">{{ $log->log_content }}</p>
+                                @if ($log->target_room_id)
+                                    <span class="text-base-content/60">{{ $log->target_room_id }}</span>
+                                @endif
+
+                                @if ($log->target_user_id)
+                                    <a href="{{ route('admin.user.edit', $log->target_user_id) }}"
+                                        class="text-base-content/60 underline">
+                                        {{ $log->targetUser->name }}
+                                    </a>
+                                @endif
                             </div>
 
                             <div class="text-right shrink-0 flex flex-row gap-5 items-center">
@@ -105,18 +115,7 @@
                             </div>
                         </div>
 
-                        <div class="flex gap-4 text-[11px] font-medium text-base-content/40 pl-8">
-                            @if ($log->target_room_id)
-                                <span>ROOM_ID: <span
-                                        class="text-base-content/60">{{ $log->target_room_id }}</span></span>
-                            @endif
 
-                            @if ($log->target_user_id)
-                                <a href="{{ route('admin.user.edit', $log->target_user_id) }}"
-                                    class="text-base-content/60 underline">
-                                    USER_ID: {{ $log->target_user_id }}
-                            @endif
-                        </div>
                     </div>
                 </li>
             @empty
