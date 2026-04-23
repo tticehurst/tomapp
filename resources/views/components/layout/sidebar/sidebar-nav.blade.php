@@ -75,7 +75,6 @@
         </x-layout.sidebar.sidebar-link>
 
 
-        <div class="border-t border-base-content/15 my-2 m-2"></div>
 
         <x-layout.sidebar.sidebar-link href="/register" access="admin">
             <x-slot name="icon">
