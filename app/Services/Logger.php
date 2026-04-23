@@ -46,6 +46,7 @@ class Logger
             'action' => 'update_profile',
             'actor_id' => $updatedByUser->id,
             'ldap' => $updatedByUser->ldap ?? false,
+            'target_user_id' => $targetUser->id,
         ]);
     }
 
