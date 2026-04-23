@@ -68,10 +68,13 @@
                                 <span class="badge badge-outline text-[10px] h-4 min-h-0 px-1.5 uppercase opacity-70">
                                     {{ $log->action }}
                                 </span>
-                                <a href="{{ route('admin.user.edit', $log->actor->id ?? null) }}"
-                                    class="text-sm font-bold text-primary underline">
-                                    {{ $log->actor->name ?? 'SYSTEM' }}
-                                </a>
+                                @if (isset($log->actor->id))
+                                    <a href="{{ route('admin.user.edit', $log->actor->id) }}">
+                                        {{ $log->actor->name }}
+                                    </a>
+                                @else
+                                    <span>Deleted User</span>
+                                @endif
 
                                 <p class="text-sm ml-1">{{ $log->log_content }}</p>
                                 @if ($log->target_room_id)

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="tomapp">
+<html lang="en" data-theme="{{ $theme }}">
 
 <head>
     <meta charset="UTF-8">

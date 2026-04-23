@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Models\Meta;
+use App\Models\Setting;
 use App\Support\LdapConnectionManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -37,7 +39,9 @@ class AppServiceProvider extends ServiceProvider
                 throw $e; // re-throw if it's not a missing DB error
             }
         }
-
+        View::composer('*', function ($view) {
+            $view->with('theme', Setting::get('default_theme') === 'dark' ? 'tomapp-dark' : 'tomapp');
+        });
     }
 
     protected function registerLdapConnections(): void
