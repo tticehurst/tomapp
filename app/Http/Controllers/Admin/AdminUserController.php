@@ -16,9 +16,16 @@ class AdminUserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::paginate(5);
+        if ($request->query('q')) {
+            $users = User::where('name', 'LIKE', "%{$request->query('q')}%")
+                ->orWhere('email', 'LIKE', "%{$request->query('q')}%")
+                ->paginate(5)
+                ->withQueryString();
+        } else {
+            $users = User::paginate(5);
+        }
         $settings = Setting::all();
 
         return view('admin.admin', compact('users', 'settings'));

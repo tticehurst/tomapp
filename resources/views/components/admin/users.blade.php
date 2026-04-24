@@ -1,5 +1,10 @@
 <x-card.card>
-    <x-slot name="header">List of users</x-slot>
+    <x-slot name="header">
+        <div class="flex flex-row justify-between">
+            <span>List of users</span>
+            <x-searchbox route="admin" />
+        </div>
+    </x-slot>
     {{-- make a divider --}}
     <div class="divider m-0"></div>
     <ul>
