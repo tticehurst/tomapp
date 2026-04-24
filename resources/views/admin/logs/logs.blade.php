@@ -69,7 +69,8 @@
                                     {{ $log->action }}
                                 </span>
                                 @if (isset($log->actor->id))
-                                    <a href="{{ route('admin.user.edit', $log->actor->id) }}">
+                                    <a class="text-primary underline"
+                                        href="{{ route('admin.user.edit', $log->actor->id) }}">
                                         {{ $log->actor->name }}
                                     </a>
                                 @else
