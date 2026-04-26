@@ -87,4 +87,25 @@ class AdminUserControllerTest extends TestCase
             ]);
         }
     }
+
+    public function test_pagination_works_when_searching_for_users(): void
+    {
+        $userAdmin = User::factory()->create(['name' => 'user']);
+        $userAdmin->accessLevel->access_admin = 1;
+        $userAdmin->accessLevel->save();
+
+        User::factory()->count(10)->create(['name' => 'Another user'.fake()->unique()->numberBetween(1, 100)]);
+
+        if ($userAdmin instanceof User) {
+            $this->actingAs($userAdmin);
+        }
+
+        $response = $this->get(route('admin', ['q' => 'User']));
+
+        $response->assertStatus(200);
+
+        $response->assertViewHas('users', function ($users) {
+            return $users->count() === 5 && $users->total() === 11;
+        });
+    }
 }
