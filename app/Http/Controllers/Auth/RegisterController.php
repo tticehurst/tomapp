@@ -24,12 +24,12 @@ class RegisterController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = User::create([
+        User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
 
-        return redirect()->route('welcome')->with('success', 'Account created! (You are now logged in)');
+        return redirect()->route('welcome')->with('success', 'Account created!');
     }
 }
