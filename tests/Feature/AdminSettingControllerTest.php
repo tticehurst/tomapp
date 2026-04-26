@@ -32,8 +32,8 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.settings.update'), [
             'settings' => [
-                'rooms_ou' => fake()->unique()->company(),
-                'default_theme' => fake()->unique()->catchPhrase(),
+                'rooms_ou' => 'abcd',
+                'default_theme' => 'light',
             ],
         ]);
 
