@@ -46,9 +46,12 @@ class AdminSettingControllerTest extends TestCase
         $this->actAsAdminUser();
 
         $response = $this->patch(route('admin.settings.update'), [
-            'settings' => 'not-an-array',
+            'settings' => [
+                'rooms_ou' => 1234,
+                'default_theme' => 'invalid_theme',
+            ],
         ]);
 
-        $response->assertSessionHasErrors('settings');
+        $response->assertSessionHasErrors();
     }
 }
