@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use LdapRecord\Container;
 
-#[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_ssl', 'skip_certificate_verification', 'updated_by', 'directory_type'])]
+#[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_starttls', 'skip_certificate_verification', 'updated_by', 'directory_type'])]
 #[Hidden(['password'])]
 class DomainController extends Model
 {
@@ -22,7 +22,7 @@ class DomainController extends Model
     {
         return [
             'password' => 'encrypted',
-            'use_ssl' => 'boolean',
+            'use_starttls' => 'boolean',
             'use_tls' => 'boolean',
         ];
     }

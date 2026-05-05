@@ -19,7 +19,7 @@ class DomainControllerModelTest extends TestCase
     {
         $dc = DomainController::factory()->create(['password' => 'abcd']);
 
-        $this->assertIsBool($dc->use_ssl);
+        $this->assertIsBool($dc->use_starttls);
         $this->assertIsBool($dc->use_tls);
 
         $this->assertSame('abcd', $dc->password);

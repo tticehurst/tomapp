@@ -161,7 +161,7 @@ class DatabaseSchemaTest extends TestCase
             'updated_by',
             'port',
             'skip_certificate_verification',
-            'use_ssl',
+            'use_starttls',
             'use_tls',
             'directory_type',
         ];

@@ -17,8 +17,8 @@ class LdapConnectionManager
             'base_dn' => $dc->domain_name,
             'username' => $dc->username,
             'password' => $dc->password,
-            'use_ssl' => $dc->use_ssl,
-            'use_tls' => $dc->use_tls,
+            'use_starttls' => $dc->use_starttls, // starttls
+            'use_tls' => $dc->use_tls, // ldaps
             'options' => $dc->skip_certificate_verification ? [
                 LDAP_OPT_X_TLS_REQUIRE_CERT => LDAP_OPT_X_TLS_NEVER,
             ] : [],

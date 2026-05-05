@@ -58,7 +58,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_ssl' => 0, // Using integer 0 for 'false' in form data
+            'use_starttls' => 0, // Using integer 0 for 'false' in form data
             'use_tls' => 0,
             'skip_certificate_verification' => 1,
         ];
@@ -80,7 +80,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_ssl' => 0, // Using integer 0 for 'false' in form data
+            'use_starttls' => 0, // Using integer 0 for 'false' in form data
             'use_tls' => 0,
             'skip_certificate_verification' => 1,
         ];
@@ -102,7 +102,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=bob,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_ssl' => 0, // Using integer 0 for 'false' in form data
+            'use_starttls' => 0, // Using integer 0 for 'false' in form data
             'use_tls' => 0,
             'skip_certificate_verification' => 1,
         ];
@@ -124,7 +124,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'WrongPassword',
-            'use_ssl' => 0, // Using integer 0 for 'false' in form data
+            'use_starttls' => 0, // Using integer 0 for 'false' in form data
             'use_tls' => 0,
             'skip_certificate_verification' => 1,
         ];
@@ -146,7 +146,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_ssl' => false,
+            'use_starttls' => false,
             'use_tls' => false,
             'skip_certificate_verification' => true,
         ]);
@@ -180,7 +180,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_ssl' => false,
+            'use_starttls' => false,
             'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
@@ -211,7 +211,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_ssl' => false,
+            'use_starttls' => false,
             'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
@@ -231,7 +231,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_ssl' => false,
+            'use_starttls' => false,
             'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
@@ -239,7 +239,7 @@ class SetupControllerTest extends TestCase
         $response->assertStatus(422);
         $response->assertJson([
             'success' => false,
-            'message' => 'Could not reach domain controller: ldap_start_tls(): Unable to start TLS: Can\'t contact LDAP server',
+            'message' => 'Bind failed: ldap_bind_ext(): Unable to bind to server: Can\'t contact LDAP server (-1).',
         ]);
     }
 
@@ -258,7 +258,7 @@ class SetupControllerTest extends TestCase
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_ssl' => false,
+            'use_starttls' => false,
             'use_tls' => true,
             'skip_certificate_verification' => true,
             'directory_type' => 'openldap',

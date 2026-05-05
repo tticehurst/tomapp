@@ -30,7 +30,7 @@ abstract class TestCase extends BaseTestCase
             'port' => 3389,
             'skip_certificate_verification' => true,
             'use_tls' => false,
-            'use_ssl' => false,
+            'use_starttls' => false,
             'directory_type' => 'openldap',
         ]);
 
