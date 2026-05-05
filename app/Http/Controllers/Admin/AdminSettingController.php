@@ -11,20 +11,18 @@ class AdminSettingController extends Controller
 {
     public function update(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'settings' => 'required|array',
-            'settings.*' => 'required|string',
-        ]);
+        $rules = Setting::all()->keyBy('key')->map(function (Setting $setting) {
+            $validEntries = json_decode($setting->valid_entries, true);
 
-        foreach ($validated['settings'] as $key => $value) {
-            Setting::where('key', $key)->update(['value' => $value]);
+            return $validEntries
+                ? ['sometimes', 'in:'.implode(',', $validEntries)]
+                : ['sometimes', 'string'];
+        })->mapWithKeys(fn ($rule, $key) => ["settings.$key" => $rule])->all();
+
+        foreach ($request->validate($rules)['settings'] as $key => $value) {
+            Setting::set($key, $value);
         }
 
-        /** @var array<string, string> $settings */
-        $settings = $validated['settings'];
-
-        return response()->redirectToRoute('admin')->with('success', collect($settings)->map(
-            fn (string $value, string $key) => ucfirst(str_replace('_', ' ', $key)).' → '.$value
-        )->values()->toArray());
+        return response()->redirectToRoute('admin')->with('success', 'Settings updated.');
     }
 }
