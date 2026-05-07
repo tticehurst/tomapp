@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Ldap\LdapUser;
-use App\Models\Meta;
+use App\Models\DomainController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LdapRecord\Models\Concerns\CanAuthenticate;
 use LdapRecord\Query\Model\Builder;
@@ -18,7 +18,6 @@ class LdapUserModelTest extends TestCase
 
     public function test_object_classes_are_openldap_when_meta_key_set(): void
     {
-        Meta::set('directory_type', 'openldap');
         LdapUser::clearBootedModels();
         new LdapUser;
         $this->assertEquals(['inetOrgPerson'], LdapUser::$objectClasses);
@@ -26,7 +25,7 @@ class LdapUserModelTest extends TestCase
 
     public function test_object_classes_are_activedirectory_when_meta_key_set(): void
     {
-        Meta::set('directory_type', 'activedirectory');
+        DomainController::query()->update(['directory_type' => 'activedirectory']);
         LdapUser::clearBootedModels();
         new LdapUser;
         $this->assertEquals(['top', 'person', 'organizationalPerson', 'user'], LdapUser::$objectClasses);
@@ -34,7 +33,7 @@ class LdapUserModelTest extends TestCase
 
     public function test_global_scope_is_applied_for_non_openldap(): void
     {
-        Meta::set('directory_type', 'activedirectory');
+        DomainController::query()->update(['directory_type' => 'activedirectory']);
         LdapUser::clearBootedModels();
         new LdapUser;
         $scopes = (new LdapUser)->newQueryWithoutScopes()->getModel()->getGlobalScopes();
@@ -43,7 +42,6 @@ class LdapUserModelTest extends TestCase
 
     public function test_global_scope_is_not_applied_for_openldap(): void
     {
-        Meta::set('directory_type', 'openldap');
         LdapUser::clearBootedModels();
         new LdapUser;
         $scopes = (new LdapUser)->newQueryWithoutScopes()->getModel()->getGlobalScopes();
@@ -60,7 +58,8 @@ class LdapUserModelTest extends TestCase
 
     public function test_global_scope_where_clause_is_applied(): void
     {
-        Meta::set('directory_type', 'activedirectory');
+        DomainController::query()->update(['directory_type' => 'activedirectory']);
+
         LdapUser::clearBootedModels();
 
         $ldapUser = new LdapUser;

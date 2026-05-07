@@ -1,0 +1,17 @@
+dn: cn=test-pc-under-base-rooms,ou=rooms,dc=test,dc=local
+objectClass: top
+objectClass: device
+cn: test-pc-under-base-rooms
+description: test-pc-under-base-rooms
+
+dn: cn=test-pc-as-child,ou=has_computers,ou=rooms,dc=test,dc=local
+objectClass: top
+objectClass: device
+cn: test-pc-as-child
+description: test-pc-as-child
+
+dn: cn=test-pc-as-child-2-deep,ou=has_computers_child_with_computers,ou=has_computers,ou=rooms,dc=test,dc=local
+objectClass: top
+objectClass: device
+cn: test-pc-as-child-2-deep
+description: test-pc-as-child-2-deep

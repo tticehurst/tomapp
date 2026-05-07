@@ -72,7 +72,7 @@ class ProfileUserController extends Controller
                 'name' => 'required|string|max:255',
             ]);
 
-            if ($validated['password'] === null || trim($validated['password']) === '') {
+            if (empty($validated['password'] ?? null) && ! is_numeric($validated['password'] ?? null)) {
                 unset($validated['password']);
             } else {
                 $validated['password'] = bcrypt($validated['password']);

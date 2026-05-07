@@ -8,3 +8,19 @@ dc: test
 dn: ou=users,dc=test,dc=local
 objectClass: organizationalUnit
 ou: users
+
+dn: ou=rooms,dc=test,dc=local
+objectClass: organizationalUnit
+ou: rooms
+
+dn: ou=empty_no_computers,ou=rooms,dc=test,dc=local
+objectClass: organizationalUnit
+ou: empty_no_computers
+
+dn: ou=has_computers,ou=rooms,dc=test,dc=local
+objectClass: organizationalUnit
+ou: has_computers
+
+dn: ou=has_computers_child_with_computers,ou=has_computers,ou=rooms,dc=test,dc=local
+objectClass: organizationalUnit
+ou: has_computers_child_with_computers

@@ -2,7 +2,7 @@
 
 namespace App\Ldap;
 
-use App\Models\Meta;
+use App\Models\DomainController;
 use Illuminate\Contracts\Auth\Authenticatable;
 use LdapRecord\Models\Concerns\CanAuthenticate;
 use LdapRecord\Models\Model;
@@ -22,7 +22,7 @@ class LdapUser extends Model implements Authenticatable
     {
         parent::boot();
 
-        $type = Meta::get('directory_type');
+        $type = DomainController::value('directory_type');
 
         static::$objectClasses = ($type === 'openldap')
             ? ['inetOrgPerson']

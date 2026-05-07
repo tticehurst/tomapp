@@ -19,7 +19,6 @@ abstract class TestCase extends BaseTestCase
 
         Cache::put('setup_complete', true);
         Meta::set('setup_complete', true);
-        Meta::set('directory_type', 'openldap');
 
         LdapUser::clearBootedModels();
 
@@ -31,7 +30,8 @@ abstract class TestCase extends BaseTestCase
             'port' => 3389,
             'skip_certificate_verification' => true,
             'use_tls' => false,
-            'use_ssl' => false,
+            'use_starttls' => false,
+            'directory_type' => 'openldap',
         ]);
 
         // Re-register connections from DB now that the DC record exists

@@ -161,8 +161,9 @@ class DatabaseSchemaTest extends TestCase
             'updated_by',
             'port',
             'skip_certificate_verification',
-            'use_ssl',
+            'use_starttls',
             'use_tls',
+            'directory_type',
         ];
 
         $actualColumns = Schema::getColumnListing('domain_controllers');
@@ -188,6 +189,7 @@ class DatabaseSchemaTest extends TestCase
             'target_user_id',
             'action',
             'ldap',
+            'ip_address',
         ];
 
         $actualColumns = Schema::getColumnListing('logs');

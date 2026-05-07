@@ -68,38 +68,58 @@
                                 <span class="badge badge-outline text-[10px] h-4 min-h-0 px-1.5 uppercase opacity-70">
                                     {{ $log->action }}
                                 </span>
-                                <span class="text-sm font-bold text-primary">
-                                    {{ $log->actor->name ?? 'SYSTEM' }}
-                                </span>
+                                @if (isset($log->actor->id))
+                                    <a class="text-primary underline"
+                                        href="{{ route('admin.user.edit', $log->actor->id) }}">
+                                        {{ $log->actor->name }}
+                                    </a>
+                                @else
+                                    <span>Deleted User</span>
+                                @endif
 
                                 <p class="text-sm ml-1">{{ $log->log_content }}</p>
+                                @if ($log->target_room_id)
+                                    <span class="text-base-content/60">{{ $log->target_room_id }}</span>
+                                @endif
+
+                                @if ($log->target_user_id)
+                                    <a href="{{ route('admin.user.edit', $log->target_user_id) }}"
+                                        class="text-base-content/60 underline">
+                                        {{ $log->targetUser->name }}
+                                    </a>
+                                @endif
                             </div>
 
-                            <div class="text-right shrink-0 flex flex-row gap-5">
+                            <div class="text-right shrink-0 flex flex-row gap-5 items-center">
                                 @if ($log->ldap)
                                     <div class="badge badge-secondary h-4 min-h-0 text-[10px] px-1.5">LDAP</div>
                                 @endif
-                                <span class="text-xs text-base-content/50 whitespace-nowrap"
-                                    title="Updated: {{ $log->updated_at }}">
-                                    {{ $log->created_at->format('Y-m-d H:i:s') }}
-                                    <span
-                                        class="block text-[10px] opacity-70 uppercase">{{ $log->created_at->diffForHumans() }}</span>
-                                </span>
+
+
+                                <div class="flex flex-col">
+                                    @if ($log->ip_address)
+                                        <span class="text-[10px] text-base-content/50 whitespace-nowrap font-bold"
+                                            title="IP Address: {{ $log->ip_address }}">
+                                            {{ $log->ip_address }}
+                                        </span>
+                                    @endif
+
+                                    <span class="text-xs text-base-content/50 whitespace-nowrap"
+                                        title="Updated: {{ $log->updated_at }}">
+                                        {{ $log->created_at->format('Y-m-d H:i:s') }}
+
+                                    </span>
+                                    <span class="block text-[10px] opacity-70 uppercase">
+                                        {{ $log->created_at->diffForHumans() }}
+                                    </span>
+
+
+                                </div>
 
                             </div>
                         </div>
 
-                        <div class="flex gap-4 text-[11px] font-medium text-base-content/40 pl-8">
-                            @if ($log->target_room_id)
-                                <span>ROOM_ID: <span
-                                        class="text-base-content/60">{{ $log->target_room_id }}</span></span>
-                            @endif
 
-                            @if ($log->target_user_id)
-                                <span>TARGET_USER: <span
-                                        class="text-base-content/60">{{ $log->target_user_id }}</span></span>
-                            @endif
-                        </div>
                     </div>
                 </li>
             @empty

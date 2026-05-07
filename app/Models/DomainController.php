@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
+use LdapRecord\Container;
 
-#[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_ssl', 'skip_certificate_verification', 'updated_by'])]
+#[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_starttls', 'skip_certificate_verification', 'updated_by', 'directory_type'])]
 #[Hidden(['password'])]
 class DomainController extends Model
 {
@@ -20,7 +22,7 @@ class DomainController extends Model
     {
         return [
             'password' => 'encrypted',
-            'use_ssl' => 'boolean',
+            'use_starttls' => 'boolean',
             'use_tls' => 'boolean',
         ];
     }
@@ -29,5 +31,36 @@ class DomainController extends Model
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, computer_count: int}> */
+    public function getRooms(): Collection
+    {
+        $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;
+        $connection = Container::getConnection($this->domain_name);
+        $computers = collect($connection->query()
+            ->in($baseOu)
+            ->where('objectClass', $this->directory_type === 'activedirectory' ? 'computer' : 'device')
+            ->recursive()
+            ->get());
+
+        $computerCountByOu = $computers
+            ->groupBy(fn ($computer) => strtolower(implode(',', array_slice(explode(',', $computer['dn']), 1))));
+
+        /** @return Illuminate\Support\Collection<int, array{dn: string, name: string}> */
+        return collect($connection->query()
+            ->in($baseOu)
+            ->where('objectClass', 'organizationalUnit')
+            ->recursive()
+            ->get())
+            ->reject(fn ($ou) => strtolower($ou['dn']) === strtolower($baseOu))
+            ->reject(fn ($ou) => ! $computerCountByOu->has(strtolower($ou['dn'])))
+            ->map(fn ($ou) => [
+                'dn' => (string) ($ou['dn'] ?? ''),
+                'objectClass' => array_values(array_map('strval', (array) ($ou['objectclass'] ?? []))),
+                'name' => (string) ($ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown'),
+                'computer_count' => $computerCountByOu->get(strtolower((string) ($ou['dn'] ?? '')), collect())->count(),
+            ])
+            ->values();
     }
 }

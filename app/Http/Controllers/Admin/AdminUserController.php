@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -14,11 +16,19 @@ class AdminUserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::all();
+        if ($request->query('q')) {
+            $users = User::where('name', 'LIKE', "%{$request->query('q')}%")
+                ->orWhere('email', 'LIKE', "%{$request->query('q')}%")
+                ->paginate(5)
+                ->withQueryString();
+        } else {
+            $users = User::paginate(5);
+        }
+        $settings = Setting::all();
 
-        return view('admin.admin', compact('users'));
+        return view('admin.admin', compact('users', 'settings'));
     }
 
     /**
@@ -53,10 +63,31 @@ class AdminUserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    // public function update(Request $request, string $id)
-    // {
-    //     //
-    // }
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        $accessFields = array_filter(
+            array_keys($user->accessLevel->toArray()),
+            fn ($key) => str_starts_with($key, 'access_')
+        );
+
+        $accessData = collect($accessFields)
+            ->mapWithKeys(fn ($key) => [$key => $request->boolean($key)])
+            ->toArray();
+
+        if ($user->id === 1) {
+            unset($accessData['access_admin']);
+        }
+
+        $rules = collect($accessData)
+            ->mapWithKeys(fn ($value, $key) => [$key => ['required', 'boolean']])
+            ->toArray();
+
+        $validated = Validator::make($accessData, $rules)->validated();
+
+        $user->accessLevel->update($validated);
+
+        return redirect()->back()->with('success', 'User permissions updated successfully.');
+    }
 
     /**
      * Remove the specified resource from storage.

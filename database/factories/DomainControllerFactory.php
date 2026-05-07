@@ -24,7 +24,7 @@ class DomainControllerFactory extends Factory
             'password' => fake()->password(),
             'port' => fake()->numberBetween(1, 65535),
             'use_tls' => fake()->boolean(),
-            'use_ssl' => fake()->boolean(),
+            'use_starttls' => fake()->boolean(),
             'skip_certificate_verification' => fake()->boolean(),
         ];
     }

@@ -62,7 +62,7 @@
             body.append('domain_name', document.querySelector('[name=domain_name]').value);
             body.append('username', document.querySelector('[name=username]').value);
             body.append('ldap_password', document.querySelector('[name=ldap_password]').value);
-            body.append('use_ssl', document.querySelector('[name=use_ssl]:checked') ? '1' : '0');
+            body.append('use_starttls', document.querySelector('[name=use_starttls]:checked') ? '1' : '0');
             body.append('use_tls', document.querySelector('[name=use_tls]:checked') ? '1' : '0');
             body.append('skip_certificate_verification', document.querySelector('[name=skip_certificate_verification]:checked') ? '1' : '0');
     
@@ -105,7 +105,7 @@
             document.getElementById('review-ip').textContent = document.querySelector('[name=ip_address]').value;
             document.getElementById('review-port').textContent = document.querySelector('[name=port]').value;
             document.getElementById('review-username').textContent = document.querySelector('[name=username]').value;
-            document.getElementById('review-ssl').textContent = document.querySelector('[name=use_ssl]:checked') ? 'Yes' : 'No';
+            document.getElementById('review-starttls').textContent = document.querySelector('[name=use_starttls]:checked') ? 'Yes' : 'No';
             document.getElementById('review-tls').textContent = document.querySelector('[name=use_tls]:checked') ? 'Yes' : 'No';
             document.getElementById('review-skip-cert').textContent = document.querySelector('[name=skip_certificate_verification]:checked') ? 'Yes' : 'No';
             document.getElementById('review-directory-type').textContent = this.directoryType === 'activedirectory' ? 'Active Directory' : 'OpenLDAP';
@@ -260,24 +260,24 @@
 
                                 <div class="flex flex-wrap gap-4">
                                     <label class="flex items-center gap-2 cursor-pointer">
-                                        <input type="checkbox" name="use_ssl" value="1"
+                                        <input type="checkbox" name="use_tls" value="1"
                                             class="checkbox checkbox-sm" checked
                                             @change="ldapSuccess = false;
                                                 if ($event.target.checked) {
-                                                    document.querySelector('[name=use_tls]').checked = false;
+                                                    document.querySelector('[name=use_starttls').checked = false;
                                                     document.querySelector('[name=port]').value = 636;
                                                 } else {
                                                     document.querySelector('[name=port]').value = 389;
                                                 }" />
-                                        <span class="label-text text-xs">Use SSL (LDAPS)</span>
+                                        <span class="label-text text-xs">Use LDAPS)</span>
                                     </label>
 
                                     <label class="flex items-center gap-2 cursor-pointer">
-                                        <input type="checkbox" name="use_tls" value="1"
+                                        <input type="checkbox" name="use_starttls" value="1"
                                             class="checkbox checkbox-sm"
                                             @change="ldapSuccess = false;
                                                 if ($event.target.checked) {
-                                                    document.querySelector('[name=use_ssl]').checked = false;
+                                                    document.querySelector('[name=use_tls]').checked = false;
                                                     document.querySelector('[name=port]').value = 389;
                                                 }" />
                                         <span class="label-text text-xs">Use TLS (StartTLS)</span>
