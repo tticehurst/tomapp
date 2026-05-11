@@ -43,7 +43,7 @@ class SetupController extends Controller
                 'base_dn' => $validated['domain_name'],
                 'username' => $validated['username'],
                 'password' => $validated['ldap_password'],
-                'use_starttls' => (bool) ($validated['use_starttls'] ?? true),
+
                 'use_tls' => (bool) ($validated['use_tls'] ?? false),
                 'use_starttls' => (bool) ($validated['use_starttls'] ?? false),
                 'options' => ($validated['skip_certificate_verification'] ?? false) ? [
