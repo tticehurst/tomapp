@@ -33,7 +33,7 @@ class LdapConnectionManager
 
             Session::forget('ldap_connection_error');
         } catch (\Exception $e) {
-            Session::put('ldap_connection_error', $e->getMessage());
+            Session::put('ldap_connection_error', 'Could not connect to LDAP Server '.$dc->ip_address.'!');
         }
     }
 
