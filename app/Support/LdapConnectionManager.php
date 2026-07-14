@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\DomainController;
+use Illuminate\Support\Facades\Session;
 use LdapRecord\Connection;
 use LdapRecord\Container;
 
@@ -26,6 +27,14 @@ class LdapConnectionManager
 
         Container::addConnection($connection, $dc->domain_name);
         Container::setDefaultConnection($dc->domain_name);
+
+        try {
+            $connection->connect();
+
+            Session::forget('ldap_connection_error');
+        } catch (\Exception $e) {
+            Session::put('ldap_connection_error', $e->getMessage());
+        }
     }
 
     public static function registerAndConnectFromDatabase(): void
