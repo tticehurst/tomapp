@@ -83,7 +83,7 @@
             Add local user
         </x-layout.sidebar.sidebar-link>
 
-        {{ $slot ?? '' }}
+        {{-- {{ $slot ?? '' }} --}}
     @endauth
 
     <div x-data="{

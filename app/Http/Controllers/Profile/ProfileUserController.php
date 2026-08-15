@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
+use App\Models\DomainController;
 use App\Models\User;
 use App\Services\Logger;
 use Illuminate\Http\Request;
@@ -42,8 +43,9 @@ class ProfileUserController extends Controller
     public function show(): View
     {
         $user = Auth::user();
+        $domain = DomainController::first()?->domainNameLoginStructure();
 
-        return view('profile.profile', compact('user'));
+        return view('profile.profile', compact('user', 'domain'));
     }
 
     /**

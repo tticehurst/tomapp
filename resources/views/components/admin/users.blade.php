@@ -1,7 +1,7 @@
 <x-card.card>
     <x-slot name="header">
         <div class="flex flex-row justify-between">
-            <span>List of users</span>
+            <span>List of {{ config('app.name') }} users</span>
             <x-searchbox route="admin" />
         </div>
     </x-slot>
@@ -32,7 +32,9 @@
                     </div>
 
                     <div class="min-w-0">
-                        <div class="font-semibold truncate">{{ $user->name }}</div>
+                        <div class="font-semibold truncate">
+                            {{ $user->name }}{{ $user->ldap ? '@' . $domain : '' }}
+                        </div>
                         <div class="tooltip tooltip-bottom before:text-xs" data-tip="{{ $user->email }}">
                             <p class="text-xs opacity-60 truncate">{{ $user->email }}</p>
                         </div>

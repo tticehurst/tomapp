@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DomainController;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -27,8 +28,9 @@ class AdminUserController extends Controller
             $users = User::paginate(5);
         }
         $settings = Setting::all();
+        $domain = DomainController::first()?->domainNameLoginStructure();
 
-        return view('admin.admin', compact('users', 'settings'));
+        return view('admin.admin', compact('users', 'settings', 'domain'));
     }
 
     /**
@@ -57,7 +59,9 @@ class AdminUserController extends Controller
      */
     public function edit(User $user): View
     {
-        return view('profile.profile', compact('user'));
+        $domain = DomainController::first()?->domainNameLoginStructure();
+
+        return view('profile.profile', compact('user', 'domain'));
     }
 
     /**

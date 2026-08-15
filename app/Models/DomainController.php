@@ -33,6 +33,13 @@ class DomainController extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function domainNameLoginStructure(): string
+    {
+        $parts = \array_slice(str_replace(',', '', explode('DC=', $this->domain_name)), 1);
+
+        return implode('.', $parts);
+    }
+
     /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, computer_count: int}> */
     public function getRooms(): Collection
     {

@@ -1,6 +1,6 @@
 <x-layout.layout>
     <x-card>
-        <x-slot name="header">Profile - {{ $user->name }}</x-slot>
+        <x-slot name="header">Profile</x-slot>
 
         <div class="flex flex-col gap-6" x-data="{ editMode: false, copied: false, permEdit: false }">
 
@@ -12,7 +12,9 @@
                     </div>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-base-content">{{ $user->name }}</h2>
+                    <h2 class="text-xl font-bold text-base-content">
+                        {{ $user->name }}{{ $user->ldap ? '@' . $domain : '' }}
+                    </h2>
                     <div class="flex items-center gap-2 mt-1">
                         <span class="text-sm text-base-content/60">{{ $user->email }}</span>
                         <button class="btn btn-ghost btn-xs" title="Copy email"
