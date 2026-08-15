@@ -30,17 +30,21 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('http');
         }
 
+        $ldapConnectionError = null;
+
         try {
             if (Schema::hasTable('metas') && Meta::get('setup_complete')) {
                 $this->registerLdapConnections();
+                $ldapConnectionError = LdapConnectionManager::getCachedStatus()['error'] ?? null;
             }
         } catch (QueryException $e) {
             if (! str_contains($e->getMessage(), 'does not exist')) {
                 throw $e; // re-throw if it's not a missing DB error
             }
         }
-        View::composer('*', function ($view) {
+        View::composer('*', function ($view) use ($ldapConnectionError) {
             $view->with('theme', Setting::get('default_theme') === 'dark' ? 'tomapp-dark' : 'tomapp');
+            $view->with('ldapConnectionError', $ldapConnectionError);
         });
     }
 

@@ -30,7 +30,7 @@
         </div>
     @endif
 
-    @if (session('ldap_connection_error'))
+    @if ($ldapConnectionError ?? session('ldap_connection_error'))
         <div class="toast toast-top toast-center z-50">
             <div class="flex flex-col gap-2">
 
@@ -40,7 +40,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span>{{ session('ldap_connection_error') }}</span>
+                    <span>{{ $ldapConnectionError ?? session('ldap_connection_error') }}</span>
                 </div>
             </div>
         </div>
