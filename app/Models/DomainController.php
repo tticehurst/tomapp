@@ -5,11 +5,13 @@ namespace App\Models;
 use Database\Factories\DomainControllerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use LdapRecord\Container;
+use LdapRecord\Models\Attributes\DistinguishedName;
 
 #[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_starttls', 'skip_certificate_verification', 'updated_by', 'directory_type'])]
 #[Hidden(['password'])]
@@ -33,11 +35,19 @@ class DomainController extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    public function domainNameLoginStructure(): string
+    protected function dnsDomain(): Attribute
     {
-        $parts = \array_slice(str_replace(',', '', explode('DC=', $this->domain_name)), 1);
+        return Attribute::make(
+            get: function () {
+                if (! $this->domain_name) {
+                    return null;
+                }
 
-        return implode('.', $parts);
+                $components = DistinguishedName::make($this->domain_name)->components();
+
+                return str_replace('DC=', '', implode('.', $components));
+            },
+        );
     }
 
     /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, computer_count: int}> */
