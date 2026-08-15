@@ -64,17 +64,16 @@ class DomainController extends Model
         $computerCountByOu = $computers
             ->groupBy(fn ($computer) => strtolower(implode(',', array_slice(explode(',', $computer['dn']), 1))));
 
-        /** @return Illuminate\Support\Collection<int, array{dn: string, name: string}> */
+        /** @return Collection<int, array{dn: string, name: string, computer_count: int}> */
         return collect($connection->query()
             ->in($baseOu)
             ->where('objectClass', 'organizationalUnit')
             ->recursive()
             ->get())
-            ->reject(fn ($ou) => strtolower($ou['dn']) === strtolower($baseOu))
-            ->reject(fn ($ou) => ! $computerCountByOu->has(strtolower($ou['dn'])))
-            ->map(fn ($ou) => [
+            ->reject(fn (array $ou): bool => strtolower($ou['dn']) === strtolower($baseOu))
+            ->reject(fn (array $ou): bool => ! $computerCountByOu->has(strtolower($ou['dn'])))
+            ->map(fn (array $ou): array => [
                 'dn' => (string) ($ou['dn'] ?? ''),
-                'objectClass' => array_values(array_map('strval', (array) ($ou['objectclass'] ?? []))),
                 'name' => (string) ($ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown'),
                 'computer_count' => $computerCountByOu->get(strtolower((string) ($ou['dn'] ?? '')), collect())->count(),
             ])
