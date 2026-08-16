@@ -35,9 +35,7 @@
                         <div class="font-semibold truncate">
                             {{ $user->name }}{{ $user->ldap ? '@' . $domain : '' }}
                         </div>
-                        <div class="tooltip tooltip-bottom before:text-xs" data-tip="{{ $user->email }}">
-                            <p class="text-xs opacity-60 truncate">{{ $user->email }}</p>
-                        </div>
+                        <x-copy-text-tooltip text="{{ $user->email }}"></x-copy-text-tooltip>
                     </div>
                 </div>
 
