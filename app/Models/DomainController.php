@@ -76,6 +76,8 @@ class DomainController extends Model
                 'dn' => (string) ($ou['dn'] ?? ''),
                 'name' => (string) ($ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown'),
                 'computer_count' => $computerCountByOu->get(strtolower((string) ($ou['dn'] ?? '')), collect())->count(),
+                'objectClass' => $ou['objectclass'] ?? $ou['objectClass'] ?? [],
+
             ])
             ->values();
     }
