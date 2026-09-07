@@ -43,7 +43,7 @@ class ProfileUserController extends Controller
     public function show(): View
     {
         $user = Auth::user();
-        $domain = DomainController::first()?->dnsDomain;
+        $domain = DomainController::first()->dnsDomain();
 
         return view('profile.profile', compact('user', 'domain'));
     }

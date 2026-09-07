@@ -35,7 +35,8 @@ class DomainController extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    protected function dnsDomain(): Attribute
+    /** @return Attribute<string|null, never> */
+    public function dnsDomain(): Attribute
     {
         return Attribute::make(
             get: function () {
@@ -64,7 +65,6 @@ class DomainController extends Model
         $computerCountByOu = $computers
             ->groupBy(fn ($computer) => strtolower(implode(',', array_slice(explode(',', $computer['dn']), 1))));
 
-        /** @return Collection<int, array{dn: string, name: string, computer_count: int}> */
         return collect($connection->query()
             ->in($baseOu)
             ->where('objectClass', 'organizationalUnit')
@@ -74,10 +74,9 @@ class DomainController extends Model
             ->reject(fn (array $ou): bool => ! $computerCountByOu->has(strtolower($ou['dn'])))
             ->map(fn (array $ou): array => [
                 'dn' => (string) ($ou['dn'] ?? ''),
+                'objectClass' => array_values(array_map('strval', (array) ($ou['objectclass'] ?? $ou['objectClass'] ?? []))),
                 'name' => (string) ($ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown'),
                 'computer_count' => $computerCountByOu->get(strtolower((string) ($ou['dn'] ?? '')), collect())->count(),
-                'objectClass' => $ou['objectclass'] ?? $ou['objectClass'] ?? [],
-
             ])
             ->values();
     }
