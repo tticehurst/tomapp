@@ -43,6 +43,12 @@ Route::middleware(['auth', 'access:admin'])->group(function () {
     Route::post('/register', [RegisterController::class, 'store']);
 });
 
+Route::middleware(['auth', 'ldap'])->group(function () {
+    Route::get('/rooms', function () {
+        return view('rooms.rooms');
+    })->name('rooms');
+});
+
 Route::middleware(['auth', 'access:inventory'])->group(function () {
     Route::get('/inventory', function () {
         return view('inventory.inventory');
