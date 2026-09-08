@@ -2,10 +2,10 @@
 
 namespace App\Support;
 
+use App\Helpers\newLdapConnection;
 use App\Models\DomainController;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
-use LdapRecord\Connection;
 use LdapRecord\Container;
 
 class LdapConnectionManager
@@ -25,19 +25,7 @@ class LdapConnectionManager
         if (! $dc) {
             return;
         }
-
-        $connection = new Connection([
-            'hosts' => [$dc->ip_address],
-            'port' => $dc->port,
-            'base_dn' => $dc->domain_name,
-            'username' => $dc->username,
-            'password' => $dc->password,
-            'use_starttls' => $dc->use_starttls, // starttls
-            'use_tls' => $dc->use_tls, // ldaps
-            'options' => $dc->skip_certificate_verification ? [
-                LDAP_OPT_X_TLS_REQUIRE_CERT => LDAP_OPT_X_TLS_NEVER,
-            ] : [],
-        ]);
+        $connection = newLdapConnection::connect();
 
         Container::addConnection($connection, $dc->domain_name);
         Container::setDefaultConnection($dc->domain_name);

@@ -28,7 +28,7 @@ class AdminUserController extends Controller
             $users = User::paginate(5);
         }
         $settings = Setting::all();
-        $domain = DomainController::first()?->dnsDomain();
+        $domain = DomainController::first()->dnsDomain;
 
         return view('admin.admin', compact('users', 'settings', 'domain'));
     }
@@ -59,7 +59,7 @@ class AdminUserController extends Controller
      */
     public function edit(User $user): View
     {
-        $domain = DomainController::first()?->dnsDomain();
+        $domain = DomainController::first()->dnsDomain;
 
         return view('profile.profile', compact('user', 'domain'));
     }
