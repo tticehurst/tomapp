@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use App\Helpers\newLdapConnection;
 use App\Models\DomainController;
+use App\Services\NewLdapConnection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
 use LdapRecord\Container;
@@ -25,7 +25,7 @@ class LdapConnectionManager
         if (! $dc) {
             return;
         }
-        $connection = newLdapConnection::connect();
+        $connection = NewLdapConnection::connect();
 
         Container::addConnection($connection, $dc->domain_name);
         Container::setDefaultConnection($dc->domain_name);

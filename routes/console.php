@@ -21,7 +21,7 @@ Artisan::command('key:clear {envPath=.env}', function ($envPath) {
     }
 })->purpose('Clear the APP_KEY from a given env file');
 
-Schedule::command('ldap:check-connection')
+Schedule::command('tomapp:check-connection')
     ->everyFiveMinutes()
     ->withoutOverlapping()
     ->runInBackground();

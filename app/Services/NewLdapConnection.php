@@ -1,14 +1,12 @@
 <?php
 
-namespace App\Helpers;
+namespace App\Services;
 
 use App\Models\DomainController;
 use LdapRecord\Connection;
 
-class newLdapConnection
+class NewLdapConnection
 {
-    public function __construct() {}
-
     public static function connect(): Connection
     {
         $dc = DomainController::first();

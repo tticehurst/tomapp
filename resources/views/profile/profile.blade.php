@@ -307,11 +307,11 @@
                                     @foreach ($rooms as $room)
                                         <div class="form-control w-full">
                                             <label class="label pt-0">
-                                                <span class="label-text font-semibold">{{ $room->name }}</span>
+                                                <span class="label-text font-semibold">{{ $room->room_name }}</span>
                                             </label>
 
                                             <input type="checkbox" name="rooms[]" value="{{ $room->id }}"
-                                                {{ $user->rooms->contains($room) ? 'checked' : '' }} />
+                                                {{ $user->managedRooms->contains($room) ? 'checked' : '' }} />
 
                                             @error('rooms')
                                                 <label class="label">

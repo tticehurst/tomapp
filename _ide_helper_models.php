@@ -124,12 +124,10 @@ namespace App\Models{
  * @property int $id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property int $created_by
  * @property string $room_name
  * @property string|null $room_description
  * @property bool $room_active
  * @property string|null $room_dn
- * @property-read \App\Models\User $createdBy
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $managedBy
  * @property-read int|null $managed_by_count
  * @method static \Database\Factories\RoomFactory factory($count = null, $state = [])
@@ -137,7 +135,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereCreatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomDescription($value)

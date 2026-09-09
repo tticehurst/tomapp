@@ -12,7 +12,7 @@ class CheckLdapConnection extends Command
      *
      * @var string
      */
-    protected $signature = 'ldap:check-connection';
+    protected $signature = 'tomapp:check-connection';
 
     /**
      * The console command description.
