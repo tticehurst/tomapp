@@ -128,6 +128,7 @@ namespace App\Models{
  * @property string $room_name
  * @property string|null $room_description
  * @property bool $room_active
+ * @property string|null $room_dn
  * @property-read \App\Models\User $createdBy
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $managedBy
  * @property-read int|null $managed_by_count
@@ -140,6 +141,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomDn($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereUpdatedAt($value)
  */

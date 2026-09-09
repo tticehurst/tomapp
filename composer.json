@@ -55,6 +55,11 @@
         "stan": [
             "vendor/bin/phpstan analyse --memory-limit=2G"
         ],
+        "ide-helper": [
+            "php artisan ide-helper:generate",
+            "php artisan ide-helper:meta",
+            "php artisan ide-helper:models --nowrite"
+        ],
         "pint": [
             "vendor/bin/pint --test"
         ],
