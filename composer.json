@@ -18,7 +18,7 @@
         "barryvdh/laravel-ide-helper": "^3.7",
         "beyondcode/laravel-er-diagram-generator": "^6.0",
         "fakerphp/faker": "^1.23",
-        "larastan/larastan": "^3.9",
+        "larastan/larastan": "^3.11",
         "laravel/dusk": "^8.5",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",

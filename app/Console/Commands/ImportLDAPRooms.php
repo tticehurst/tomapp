@@ -11,7 +11,7 @@ use Illuminate\Console\Command;
 #[Description('Imports rooms from ldap into DB')]
 class ImportLDAPRooms extends Command
 {
-    public function handle(ImportLDAPRoomsService $importLDAPRooms)
+    public function handle(ImportLDAPRoomsService $importLDAPRooms): int
     {
         $result = $importLDAPRooms->import();
 

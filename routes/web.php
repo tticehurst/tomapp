@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
-use App\Http\Controllers\RoomsController;
 use App\Http\Controllers\SetupController;
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
@@ -42,16 +41,14 @@ Route::middleware(['auth', 'access:admin'])->group(function () {
 
     Route::patch('admin/user/{user}/permissions', [AdminUserController::class, 'updatePermissions'])
         ->name('admin.user.permissions');
-    Route::patch('admin/user/{user}/rooms', [AdminUserController::class, 'updateRooms'])
-        ->name('admin.user.rooms');
 
     Route::get('/register', [RegisterController::class, 'index'])->name('register');
     Route::post('/register', [RegisterController::class, 'store']);
 });
 
-Route::middleware(['auth', 'ldap'])->group(function () {
-    Route::get('/rooms', [RoomsController::class, 'index'])->name('rooms');
-    Route::resource('/rooms/room', RoomsController::class)->only(['edit', 'update'])->names('rooms.room');
+Route::middleware(['auth', 'ldap', 'access:admin'])->group(function () {
+    Route::patch('admin/user/{user}/rooms', [AdminUserController::class, 'updateRooms'])
+        ->name('admin.user.rooms');
 });
 
 Route::middleware(['auth', 'access:inventory'])->group(function () {

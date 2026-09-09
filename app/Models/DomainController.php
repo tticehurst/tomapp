@@ -15,6 +15,9 @@ use LdapRecord\Models\Attributes\DistinguishedName;
 
 #[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_starttls', 'skip_certificate_verification', 'updated_by', 'directory_type'])]
 #[Hidden(['password'])]
+/**
+ * @property-read string|null $dnsDomain
+ */
 class DomainController extends Model
 {
     /** @use HasFactory<DomainControllerFactory> */
@@ -35,11 +38,13 @@ class DomainController extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    /** @return Attribute<string|null, never> */
-    public function dnsDomain(): Attribute
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function dnsDomain(): Attribute
     {
         return Attribute::make(
-            get: function () {
+            get: function (): ?string {
                 if (! $this->domain_name) {
                     return null;
                 }

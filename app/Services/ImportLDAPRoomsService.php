@@ -8,6 +8,14 @@ use App\Models\Room;
 
 class ImportLDAPRoomsService
 {
+    /**
+     * @return array{
+     *     success: bool,
+     *     message: string,
+     *     imported?: int,
+     *     skipped?: int
+     * }
+     */
     public function import(): array
     {
         $setupComplete = Meta::get('setup_complete', false);
