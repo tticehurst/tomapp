@@ -127,7 +127,7 @@ class LogControllerTest extends TestCase
         $user = $this->make_user();
         $this->actingAs($user);
 
-        $room = Room::factory()->create(['created_by' => $user->id]);
+        $room = Room::factory()->create();
         $log = Log::factory()->create(['target_room_id' => $room->id]);
 
         $response = $this->get('/admin/logs');

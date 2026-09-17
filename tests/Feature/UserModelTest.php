@@ -72,8 +72,8 @@ class UserModelTest extends TestCase
     public function test_user_can_manage_many_rooms(): void
     {
         $user = User::factory()->create();
-        $room1 = Room::factory()->create(['created_by' => $user->id]);
-        $room2 = Room::factory()->create(['created_by' => $user->id]);
+        $room1 = Room::factory()->create();
+        $room2 = Room::factory()->create();
 
         $user->managedRooms()->attach([
             $room1->id => ['created_by' => $user->id],

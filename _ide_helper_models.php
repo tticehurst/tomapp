@@ -37,6 +37,7 @@ namespace App\Models{
 
 namespace App\Models{
 /**
+ * @property-read string|null $dnsDomain
  * @property int $id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -50,7 +51,7 @@ namespace App\Models{
  * @property bool $use_tls
  * @property bool $use_starttls
  * @property string $directory_type
- * @property-read mixed $dns_domain
+ * @property-read string|null $dns_domain
  * @property-read \App\Models\User|null $updatedBy
  * @method static \Database\Factories\DomainControllerFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController newModelQuery()

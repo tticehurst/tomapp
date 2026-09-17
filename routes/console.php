@@ -25,3 +25,8 @@ Schedule::command('tomapp:check-connection')
     ->everyFiveMinutes()
     ->withoutOverlapping()
     ->runInBackground();
+
+Schedule::command('tomapp:import-ldap-rooms')
+    ->hourly()
+    ->withoutOverlapping()
+    ->runInBackground();

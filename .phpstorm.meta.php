@@ -2454,9 +2454,9 @@ namespace PHPSTORM_META {
 'dusk.login','dusk.logout','dusk.user','welcome',
 'setup','setup.store','setup.test-ldap','login',
 'logout','admin','logs','admin.settings.update','admin.user.edit',
-'admin.user.destroy','admin.user.permissions','admin.user.rooms','register',
-'rooms','rooms.room.edit','rooms.room.update','inventory','tickets',
-'profile','profile.update','storage.local','storage.local.upload',);
+'admin.user.destroy','admin.user.permissions','register','admin.user.rooms',
+'inventory','tickets','profile','profile.update',
+'storage.local','storage.local.upload',);
         registerArgumentsSet('views', 
 'admin.admin','admin.logs.logs','auth.login','auth.register','components.admin.rooms',
 'components.admin.settings','components.admin.users','components.card.card','components.copy-text-tooltip','components.layout.boilerplate',

@@ -18,9 +18,7 @@ class RoomManagerModelTest extends TestCase
     public function test_room_manager_belongs_to_room(): void
     {
         $user = User::factory()->create();
-        $room = Room::factory()->create([
-            'created_by' => $user->id,
-        ]);
+        $room = Room::factory()->create();
         $roomManager = RoomManager::create([
             'room_id' => $room->id,
             'user_id' => $user->id,
@@ -34,9 +32,7 @@ class RoomManagerModelTest extends TestCase
     public function test_room_manager_belongs_to_user(): void
     {
         $user = User::factory()->create();
-        $room = Room::factory()->create([
-            'created_by' => $user->id,
-        ]);
+        $room = Room::factory()->create();
         $roomManager = RoomManager::create([
             'room_id' => $room->id,
             'user_id' => $user->id,
