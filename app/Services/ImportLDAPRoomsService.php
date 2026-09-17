@@ -48,6 +48,7 @@ class ImportLDAPRoomsService
 
         $imported = 0;
         $skipped = 0;
+        $importedString = '';
 
         foreach ($rooms as $room) {
             if (Room::where('room_name', $room['name'])->exists()) {
@@ -64,7 +65,7 @@ class ImportLDAPRoomsService
                     'room_active' => true,
                 ]
             );
-
+            $importedString .= $room['name']."\n";
             $imported++;
         }
 
@@ -72,6 +73,7 @@ class ImportLDAPRoomsService
             'success' => true,
             'message' => 'LDAP rooms imported successfully.',
             'imported' => $imported,
+            'imported_string' => $importedString,
             'skipped' => $skipped,
         ];
     }

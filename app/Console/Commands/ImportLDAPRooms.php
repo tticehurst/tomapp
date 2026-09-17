@@ -24,7 +24,7 @@ class ImportLDAPRooms extends Command
         $this->info($result['message']);
 
         if (isset($result['imported'])) {
-            $this->info("Imported: {$result['imported']}");
+            $this->info("Imported:\n\n{$result['imported_string']}\nTotal: {$result['imported']}");
             $this->info("Skipped: {$result['skipped']}");
         }
 

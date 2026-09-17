@@ -3,24 +3,14 @@
 namespace App\Console\Commands;
 
 use App\Support\LdapConnectionManager;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Signature('tomapp:check-connection')]
+#[Description('Test connectivity to the configured LDAP domain controller and cache the result.')]
 class CheckLdapConnection extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'tomapp:check-connection';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Test connectivity to the configured LDAP domain controller and cache the result.';
-
     /**
      * Execute the console command.
      */

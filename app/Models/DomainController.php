@@ -45,10 +45,6 @@ class DomainController extends Model
     {
         return Attribute::make(
             get: function (): ?string {
-                if (! $this->domain_name) {
-                    return null;
-                }
-
                 $components = DistinguishedName::make($this->domain_name)->components();
 
                 return str_replace('DC=', '', implode('.', $components));
