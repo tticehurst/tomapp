@@ -12,7 +12,8 @@
         "php": "^8.4",
         "directorytree/ldaprecord-laravel": "^4.0",
         "laravel/framework": "^13.0",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "tecnickcom/tc-lib-pdf": "^8.76"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.7",
