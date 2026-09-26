@@ -9,8 +9,8 @@ RUN apk add --no-cache \
     libjpeg-turbo-dev \
     freetype-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd
-
+    && docker-php-ext-install -j$(nproc) gd 
+    
 RUN composer install \
     --no-dev \
     --no-interaction \
