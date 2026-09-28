@@ -108,11 +108,11 @@ class DatabaseSchemaTest extends TestCase
         $expectedColumns = [
             'id',
             'created_at',
-            'updated_at',
-            'created_by',
+            'room_dn',
             'room_name',
             'room_description',
             'room_active',
+            'updated_at',
         ];
 
         $actualColumns = Schema::getColumnListing('rooms');

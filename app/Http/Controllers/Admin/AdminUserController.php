@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DomainController;
+use App\Models\Room;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -27,8 +29,9 @@ class AdminUserController extends Controller
             $users = User::paginate(5);
         }
         $settings = Setting::all();
+        $domain = DomainController::first()->dnsDomain;
 
-        return view('admin.admin', compact('users', 'settings'));
+        return view('admin.admin', compact('users', 'settings', 'domain'));
     }
 
     /**
@@ -57,13 +60,19 @@ class AdminUserController extends Controller
      */
     public function edit(User $user): View
     {
-        return view('profile.profile', compact('user'));
+        $domain = DomainController::first()->dnsDomain;
+        $rooms = Room::all();
+
+        return view('profile.profile', compact('user', 'domain', 'rooms'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, User $user): RedirectResponse
+    /**
+     * Update the user's permissions.
+     */
+    public function updatePermissions(Request $request, User $user): RedirectResponse
     {
         $accessFields = array_filter(
             array_keys($user->accessLevel->toArray()),
@@ -87,6 +96,22 @@ class AdminUserController extends Controller
         $user->accessLevel->update($validated);
 
         return redirect()->back()->with('success', 'User permissions updated successfully.');
+    }
+
+    /**
+     * Update the user's room assignments.
+     */
+    public function updateRooms(Request $request, User $user): RedirectResponse
+    {
+        return redirect()->back()->withErrors(['error' => 'NYI']);
+        // $validated = $request->validate([
+        //     'rooms' => ['array'],
+        //     'rooms.*' => ['integer', 'exists:rooms,id'],
+        // ]);
+
+        // $user->rooms()->sync($validated['rooms'] ?? []);
+
+        // return redirect()->back()->with('success', 'User rooms updated successfully.');
     }
 
     /**

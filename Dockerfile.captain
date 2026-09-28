@@ -4,6 +4,13 @@ WORKDIR /app
 
 COPY composer.json composer.lock ./
 
+RUN apk add --no-cache \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) gd 
+    
 RUN composer install \
     --no-dev \
     --no-interaction \
@@ -28,7 +35,7 @@ COPY . .
 
 RUN pnpm run build
 
-FROM alpine:3.23
+FROM alpine:3
 
 RUN apk add --no-cache \
     apache2 \

@@ -70,7 +70,7 @@ class User extends Authenticatable
      */
     public function managedRooms(): BelongsToMany
     {
-        return $this->belongsToMany(Room::class, 'room_managers', 'user_id', 'room_id');
+        return $this->belongsToMany(Room::class, 'room_managers', 'user_id', 'room_id')->withPivot('created_by');
     }
 
     protected static function booted(): void

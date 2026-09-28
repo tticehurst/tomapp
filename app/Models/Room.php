@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['room_name', 'room_description', 'created_by'])]
+#[Fillable(['room_name', 'room_description', 'room_dn', 'room_active'])]
 class Room extends Model
 {
     /** @use HasFactory<RoomFactory> */
@@ -19,16 +19,17 @@ class Room extends Model
     {
         return [
             'room_active' => 'boolean',
+            'room_dn' => 'string',
         ];
     }
 
     /**
      * @return BelongsTo<User, Room>
      */
-    public function createdBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'created_by');
-    }
+    // public function createdBy(): BelongsTo
+    // {
+    //     return $this->belongsTo(User::class, 'created_by');
+    // }
 
     /**
      * @return BelongsToMany<User, Room>

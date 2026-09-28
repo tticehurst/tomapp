@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AccessLevel;
+use App\Http\Middleware\EnsureLDAP;
 use App\Http\Middleware\LogRoute;
 use App\Http\Middleware\Setup;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'access' => AccessLevel::class,
             'setup' => Setup::class,
             'logRoute' => LogRoute::class,
+            'ldap' => EnsureLDAP::class,
         ]);
 
         $middleware->web(append: [

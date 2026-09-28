@@ -1,13 +1,16 @@
 <x-layout.layout>
     <div class="flex items-center justify-center min-h-[calc(100vh-12rem)]">
-        <div class="card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-sm" x-data="{ isLdap: {{ old('auth_type', 'local') === 'ldap' ? 'true' : 'false' }} }">
+        <div class="card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-sm" x-data="{ isLdap: {{ (bool) $localAuthEnabled === true ? (old('auth_type', 'local') === 'ldap' ? 'true' : 'false') : 'true' }} }">
             <div class="card-body gap-4">
                 <div class="flex items-center justify-between">
                     <h1 class="text-lg font-semibold text-base-content">Sign in</h1>
-                    <label class="label cursor-pointer gap-2 p-0">
-                        <span class="label-text text-xs font-medium">Local</span>
-                        <input type="checkbox" class="toggle toggle-primary toggle-sm" :checked="isLdap"
-                            @change="isLdap = $event.target.checked" />
+                    <label class="label {{ (bool) $localAuthEnabled === true ? 'cursor-pointer' : '' }} gap-2 p-0">
+                        @if ((bool) $localAuthEnabled === true)
+                            <span class="label-text text-xs font-medium">Local</span>
+                            <input type="checkbox" class="toggle toggle-primary toggle-sm" :checked="isLdap"
+                                @change="isLdap = $event.target.checked" />
+                        @endif
+
                         <span class="label-text text-xs font-medium">LDAP</span>
                     </label>
                 </div>

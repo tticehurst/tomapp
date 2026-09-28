@@ -16,24 +16,22 @@ class RoomModelTest extends TestCase
      */
     use RefreshDatabase;
 
-    public function test_created_by_relation_belongs_to_user(): void
-    {
-        $user = User::factory()->create();
-        $room = Room::factory()->create([
-            'created_by' => $user->id,
-        ]);
+    // public function test_created_by_relation_belongs_to_user(): void
+    // {
+    //     $user = User::factory()->create();
+    //     $room = Room::factory()->create([
+    //         'created_by' => $user->id,
+    //     ]);
 
-        $this->assertInstanceOf(User::class, $room->createdBy);
-        $this->assertEquals($user->id, $room->createdBy->id);
+    //     // $this->assertInstanceOf(User::class, $room->createdBy);
+    //     $this->assertEquals($user->id, $room->createdBy->id);
 
-    }
+    // }
 
     public function test_room_managed_by_many_room_managers(): void
     {
         $user = User::factory()->create();
-        $room = Room::factory()->create([
-            'created_by' => $user->id,
-        ]);
+        $room = Room::factory()->create();
         RoomManager::create([
             'room_id' => $room->id,
             'user_id' => $user->id,

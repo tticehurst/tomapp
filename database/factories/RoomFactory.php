@@ -20,7 +20,7 @@ class RoomFactory extends Factory
         return [
             'room_name' => fake()->unique()->word(),
             'room_description' => fake()->sentence(),
-            'created_by' => null,
+            // 'created_by' => null,
         ];
     }
 }

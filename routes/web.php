@@ -36,11 +36,19 @@ Route::middleware(['auth', 'access:admin'])->group(function () {
         ->name('admin.settings.update');
 
     Route::resource('admin/user', AdminUserController::class)
-        ->only(['edit', 'destroy', 'update'])
+        ->only(['edit', 'destroy'])
         ->names('admin.user');
+
+    Route::patch('admin/user/{user}/permissions', [AdminUserController::class, 'updatePermissions'])
+        ->name('admin.user.permissions');
 
     Route::get('/register', [RegisterController::class, 'index'])->name('register');
     Route::post('/register', [RegisterController::class, 'store']);
+});
+
+Route::middleware(['auth', 'ldap', 'access:admin'])->group(function () {
+    Route::patch('admin/user/{user}/rooms', [AdminUserController::class, 'updateRooms'])
+        ->name('admin.user.rooms');
 });
 
 Route::middleware(['auth', 'access:inventory'])->group(function () {

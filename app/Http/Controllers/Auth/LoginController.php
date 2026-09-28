@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Logger;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,9 @@ class LoginController extends Controller
 {
     public function index(): View
     {
-        return view('auth.login');
+        $localAuthEnabled = Setting::get('local_auth_enabled');
+
+        return view('auth.login', compact('localAuthEnabled'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -32,6 +35,8 @@ class LoginController extends Controller
 
         if ($data['auth_type'] === 'ldap') {
             return $this->ldapLogin($request, $data);
+        } elseif (! Setting::get('local_auth_enabled')) {
+            return back()->withErrors(['auth_type' => 'Local authentication is currently disabled.'])->onlyInput('auth_type');
         }
 
         return $this->localLogin($request, $data);

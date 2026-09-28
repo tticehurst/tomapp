@@ -12,12 +12,14 @@
         "php": "^8.4",
         "directorytree/ldaprecord-laravel": "^4.0",
         "laravel/framework": "^13.0",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "tecnickcom/tc-lib-pdf": "^8.76"
     },
     "require-dev": {
+        "barryvdh/laravel-ide-helper": "^3.7",
         "beyondcode/laravel-er-diagram-generator": "^6.0",
         "fakerphp/faker": "^1.23",
-        "larastan/larastan": "^3.9",
+        "larastan/larastan": "^3.11",
         "laravel/dusk": "^8.5",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",
@@ -53,6 +55,11 @@
         ],
         "stan": [
             "vendor/bin/phpstan analyse --memory-limit=2G"
+        ],
+        "ide-helper": [
+            "php artisan ide-helper:generate",
+            "php artisan ide-helper:meta",
+            "php artisan ide-helper:models --nowrite"
         ],
         "pint": [
             "vendor/bin/pint --test"

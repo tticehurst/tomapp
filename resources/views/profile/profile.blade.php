@@ -1,8 +1,8 @@
 <x-layout.layout>
     <x-card>
-        <x-slot name="header">Profile - {{ $user->name }}</x-slot>
+        <x-slot name="header">Profile</x-slot>
 
-        <div class="flex flex-col gap-6" x-data="{ editMode: false, copied: false, permEdit: false }">
+        <div class="flex flex-col gap-6" x-data="{ editMode: false, copied: false, permEdit: false, roomEdit: false }">
 
             {{-- Avatar & Basic Info --}}
             <div class="flex items-center gap-4">
@@ -12,25 +12,10 @@
                     </div>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-base-content">{{ $user->name }}</h2>
-                    <div class="flex items-center gap-2 mt-1">
-                        <span class="text-sm text-base-content/60">{{ $user->email }}</span>
-                        <button class="btn btn-ghost btn-xs" title="Copy email"
-                            x-on:click="
-                                navigator.clipboard.writeText('{{ $user->email }}');
-                                copied = true;
-                                setTimeout(() => copied = false, 2000);
-                            ">
-                            <span x-show="!copied">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                </svg>
-                            </span>
-                            <span x-show="copied" class="text-success text-xs font-medium">Copied!</span>
-                        </button>
-                    </div>
+                    <h2 class="text-xl font-bold text-base-content">
+                        {{ $user->name }}{{ $user->ldap ? '@' . $domain : '' }}
+                    </h2>
+                    <x-copy-text-tooltip text="{{ $user->name }}"></x-copy-text-tooltip>
                     <div class="flex items-center gap-2 mt-1">
                         @if ($user->email_verified_at)
                             <span class="badge badge-success badge-sm gap-1">
@@ -110,6 +95,17 @@
                         </svg>
                         Edit Permissions
                     </button>
+                    @if ($user->ldap)
+                        <button class="btn btn-primary btn-sm" x-on:click="roomEdit = !roomEdit">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25">
+                                </path>
+                            </svg>
+                            Edit Rooms
+                        </button>
+                    @endif
                 @endif
 
             </div>
@@ -123,7 +119,6 @@
                     <div class="card-body p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-lg font-bold flex items-center gap-2">
-
                                 Edit Profile
                             </h3>
                             @if ($user->ldap)
@@ -240,13 +235,10 @@
                         <div class="card-body p-6">
                             <div class="flex items-center justify-between mb-4">
                                 <h3 class="text-lg font-bold flex items-center gap-2">
-
                                     Edit Permissions
                                 </h3>
-
                             </div>
-
-                            <form method="POST" action="{{ route('admin.user.update', $user) }}"
+                            <form method="POST" action="{{ route('admin.user.permissions', $user) }}"
                                 x-data="{ submittingP: false }" x-on:submit="submittingP = true">
                                 @csrf
                                 @method('PATCH')
@@ -292,10 +284,60 @@
                             </form>
                         </div>
                     </div>
-
-
-
                 </div>
+                @if ($user->ldap)
+
+                    <div x-show="roomEdit" x-transition:enter="transition ease-out duration-300"
+                        x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+                        class="card bg-base-200">
+
+                        <div class="card-body p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-bold flex items-center gap-2">
+                                    Edit Rooms
+                                </h3>
+                            </div>
+
+                            <form method="POST" x-data="{ submittingR: false }"
+                                action="{{ route('admin.user.rooms', $user) }}" x-on:submit="submittingR = true">
+                                @csrf
+                                @method('PATCH')
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    @foreach ($rooms as $room)
+                                        <div class="form-control w-full">
+                                            <label class="label pt-0">
+                                                <span class="label-text font-semibold">{{ $room->room_name }}</span>
+                                            </label>
+
+                                            <input type="checkbox" name="rooms[]" value="{{ $room->id }}"
+                                                {{ $user->managedRooms->contains($room) ? 'checked' : '' }} />
+
+                                            @error('rooms')
+                                                <label class="label">
+                                                    <span class="label-text-alt text-error font-medium">
+                                                        {{ $message }}
+                                                    </span>
+                                                </label>
+                                            @enderror
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <div class="divider my-6"></div>
+
+                                {{-- Action Buttons --}}
+                                <div class="card-actions justify-end gap-3">
+
+                                    <button type="submit" class="btn btn-primary px-8" x-bind:disabled="submittingR">
+                                        <span x-show="submittingR" class="loading loading-spinner loading-xs"></span>
+                                        <span x-show="!submittingR">Save Changes</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                @endif
             @endif
     </x-card>
 </x-layout.layout>

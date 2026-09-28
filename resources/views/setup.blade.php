@@ -269,7 +269,7 @@
                                                 } else {
                                                     document.querySelector('[name=port]').value = 389;
                                                 }" />
-                                        <span class="label-text text-xs">Use LDAPS)</span>
+                                        <span class="label-text text-xs">Use LDAPS</span>
                                     </label>
 
                                     <label class="flex items-center gap-2 cursor-pointer">

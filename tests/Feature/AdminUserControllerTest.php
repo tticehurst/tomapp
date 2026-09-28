@@ -22,7 +22,7 @@ class AdminUserControllerTest extends TestCase
         $userNormal = User::factory()->create();
 
         if ($userAdmin instanceof User && $userNormal instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.update', $userNormal), [
+            $this->actingAs($userAdmin)->patch(route('admin.user.permissions', $userNormal), [
                 'access_admin' => 0,
                 'access_tickets' => 1,
                 'access_inventory' => 1,
@@ -50,7 +50,7 @@ class AdminUserControllerTest extends TestCase
         $userNormal->accessLevel->save();
 
         if ($userAdmin instanceof User && $userNormal instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.update', $userNormal), [
+            $this->actingAs($userAdmin)->patch(route('admin.user.permissions', $userNormal), [
                 'access_admin' => 0,
                 'access_tickets' => 0,
                 'access_inventory' => 0,
@@ -73,7 +73,7 @@ class AdminUserControllerTest extends TestCase
         $userAdmin->accessLevel->save();
 
         if ($userAdmin instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.update', $userAdmin), [
+            $this->actingAs($userAdmin)->patch(route('admin.user.permissions', $userAdmin), [
                 'access_admin' => 0,
                 'access_tickets' => 1,
                 'access_inventory' => 1,

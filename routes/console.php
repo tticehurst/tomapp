@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -19,3 +20,13 @@ Artisan::command('key:clear {envPath=.env}', function ($envPath) {
         $this->error("File not found: {$envPath}");
     }
 })->purpose('Clear the APP_KEY from a given env file');
+
+Schedule::command('tomapp:check-connection')
+    ->everyFiveMinutes()
+    ->withoutOverlapping()
+    ->runInBackground();
+
+Schedule::command('tomapp:import-ldap-rooms')
+    ->hourly()
+    ->withoutOverlapping()
+    ->runInBackground();
