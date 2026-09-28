@@ -9,8 +9,8 @@ services:
         ports:
             - "5444:80"
         environment:
-            - APP_URL=https://tomapp.ticehurst.org
-            - APP_KEY=base64:9MG/kc5H3nI7p2bQz0vKEhKBEYf/ZpeAFysBpBDjlBQ=
+            - APP_URL=
+            - APP_KEY=
         volumes:
             - ./docker_data:/var/www/html/database/data
             - ./docker_data/.env:/var/www/html/.env
