@@ -1,38 +1,36 @@
 #!/bin/sh
 set -e
 
-if [ ! -f "/var/www/html/.env" ]; then
+APP=/var/www/html
+
+if [ ! -f "$APP/.env" ]; then
     echo "Please set up your .env file and restart the container."
     exit 1
 fi
 
-# Create log files BEFORE chown so Apache inherits correct ownership
-mkdir -p /var/www/logs
-touch /var/www/logs/access.log
-touch /var/www/logs/error.log
-mkdir -p /var/www/html/storage/logs
-touch /var/www/html/storage/logs/laravel.log
+# Create log file before chown so it gets the right ownership
+mkdir -p "$APP/storage/logs"
+touch "$APP/storage/logs/laravel.log"
 
-DB_PATH=$(grep -E '^DB_DATABASE=' /var/www/html/.env | cut -d '=' -f2-)
+DB_PATH=$(grep -E '^DB_DATABASE=' "$APP/.env" | cut -d '=' -f2- | tr -d '"'"'")
 if [ -n "$DB_PATH" ]; then
     mkdir -p "$(dirname "$DB_PATH")"
     touch "$DB_PATH"
-    chown apache:apache "$(dirname "$DB_PATH")"
-    chown apache:apache "$DB_PATH"
+    chown www-data:www-data "$(dirname "$DB_PATH")" "$DB_PATH"
 fi
 
-chown -R apache:apache /var/www/html
-chown -R apache:apache /var/www/logs
+chown -R www-data:www-data "$APP/storage" "$APP/bootstrap/cache" "$APP/database"
 
-php84 /var/www/html/artisan migrate --force --no-interaction
-php84 /var/www/html/artisan optimize:clear
-php84 /var/www/html/artisan config:cache
-php84 /var/www/html/artisan route:cache
-php84 /var/www/html/artisan view:cache
-php84 /var/www/html/artisan event:cache
+run() { su-exec www-data "$@"; }
 
-tail -F /var/www/logs/access.log &
-tail -F /var/www/logs/error.log &
-tail -F /var/www/html/storage/logs/laravel.log &
+run php "$APP/artisan" migrate --force --no-interaction
+run php "$APP/artisan" optimize:clear
+run php "$APP/artisan" config:cache
+run php "$APP/artisan" route:cache
+run php "$APP/artisan" view:cache
+run php "$APP/artisan" event:cache
 
-exec httpd -D FOREGROUND
+tail -F "$APP/storage/logs/laravel.log" &
+
+cd "$APP"
+exec su-exec www-data php artisan serve --host=0.0.0.0 --port=8080
