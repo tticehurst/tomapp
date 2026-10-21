@@ -43,24 +43,28 @@ jobs:
         run: |
           docker run -d \
             --name app_smoke \
-            -p 8080:80 \
+            -p 8080:8080 \
             -v "${{ github.workspace }}/.env.production:/var/www/html/.env" \
             -e APP_KEY="${{ steps.appkey.outputs.value }}" \
             -e APP_URL="http://localhost:8080" \
             app:smoke
 
-      - name: Wait for Apache to be ready
+      - name: Wait for app to be ready
         run: |
-          echo "Waiting for container to become healthy..."
+          echo "Waiting for app to respond..."
           for i in $(seq 1 30); do
+            if [ "$(docker inspect -f '{{.State.Running}}' app_smoke)" != "true" ]; then
+              echo "Container exited before becoming ready"
+              exit 1
+            fi
             if curl -sf http://localhost:8080 -o /dev/null; then
-              echo "Container responded on attempt $i"
+              echo "App responded on attempt $i"
               exit 0
             fi
             echo "  attempt $i/30 – not ready yet"
             sleep 2
           done
-          echo "Container never became ready"
+          echo "App never became ready"
           exit 1
 
       - name: Check HTTP response is not a 5xx
@@ -92,16 +96,12 @@ jobs:
       - name: Dump container logs on failure
         if: failure()
         run: |
-          echo "=== Docker stdout/stderr ==="
-          docker logs app_smoke
+          echo "=== Docker stdout/stderr (includes PHP errors and laravel.log) ==="
+          docker logs app_smoke || true
 
           echo "=== Laravel application log ==="
           docker exec app_smoke cat /var/www/html/storage/logs/laravel.log || \
-            echo "(laravel.log not found or empty)"
-
-          echo "=== Apache error log ==="
-          docker exec app_smoke cat /var/www/logs/error.log || \
-            echo "(Apache error log not found or empty)"
+            echo "(laravel.log not found, or container not running)"
 
       - name: Tear down
         if: always()
