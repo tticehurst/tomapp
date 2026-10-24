@@ -55,14 +55,10 @@ RUN { \
         echo 'opcache.validate_timestamps=0'; \
     } > /usr/local/etc/php/conf.d/opcache-optimized.ini
 
-# Optional: more than one concurrent request for artisan serve
-# ENV PHP_CLI_SERVER_WORKERS=4
-
 WORKDIR /var/www/html
 
 COPY --from=composer_build --chown=www-data:www-data /app /var/www/html
 COPY --from=node_build --chown=www-data:www-data /app/public/build /var/www/html/public/build
-# COPY --chown=www-data:www-data .env.production /var/www/html/.env
 
 RUN mkdir -p \
         storage/framework/sessions \
