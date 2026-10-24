@@ -5,6 +5,16 @@ on:
     branches: ["caprover"]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-smoke-test:
     runs-on: ubuntu-latest
@@ -28,36 +38,31 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Generate APP_KEY
-        id: appkey
-        run: |
-          KEY=$(docker run --rm \
-            -e APP_KEY="" \
-            --entrypoint php \
-            app:smoke \
-            /var/www/html/artisan key:generate --show 2>/dev/null || \
-            echo "base64:$(openssl rand -base64 32)")
-          echo "value=$KEY" >> "$GITHUB_OUTPUT"
-
       - name: Start container
         run: |
+          APP_KEY="base64:$(openssl rand -base64 32)"
+          echo "::add-mask::$APP_KEY"
           docker run -d \
             --name app_smoke \
             -p 8080:80 \
             -v "${{ github.workspace }}/.env.production:/var/www/html/.env" \
-            -e APP_KEY="${{ steps.appkey.outputs.value }}" \
+            -e APP_KEY="$APP_KEY" \
             -e APP_URL="http://localhost:8080" \
             app:smoke
 
-      - name: Wait for Apache to be ready
+      - name: Wait for the app to respond
         run: |
-          echo "Waiting for container to become healthy..."
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:8080 -o /dev/null; then
-              echo "Container responded on attempt $i"
+            if [ "$(docker inspect -f '{{.State.Running}}' app_smoke)" != "true" ]; then
+              echo "Container exited unexpectedly"
+              exit 1
+            fi
+            STATUS=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080 || true)
+            if [ "$STATUS" != "000" ]; then
+              echo "Container responded (HTTP $STATUS) on attempt $i"
               exit 0
             fi
-            echo "  attempt $i/30 – not ready yet"
+            echo "  attempt $i/30 - not ready yet"
             sleep 2
           done
           echo "Container never became ready"
@@ -65,17 +70,18 @@ jobs:
 
       - name: Check HTTP response is not a 5xx
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080)
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080)
           echo "HTTP status: $STATUS"
           if [[ "$STATUS" -ge 500 ]]; then
             echo "Server returned $STATUS"
             exit 1
           fi
-          echo "HTTP $STATUS – server is up"
+          echo "HTTP $STATUS - server is up"
 
       - name: Take screenshot
         run: |
-          chromium-browser \
+          BROWSER=$(command -v google-chrome || command -v chromium-browser || command -v chromium)
+          timeout 60 "$BROWSER" \
             --headless \
             --no-sandbox \
             --disable-gpu \
@@ -84,24 +90,30 @@ jobs:
             http://localhost:8080
 
       - name: Upload screenshot
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-screenshot
           path: screenshot.png
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Dump container logs on failure
         if: failure()
         run: |
           echo "=== Docker stdout/stderr ==="
-          docker logs app_smoke
+          docker logs app_smoke || true
 
+          # docker cp works on stopped containers; docker exec does not
           echo "=== Laravel application log ==="
-          docker exec app_smoke cat /var/www/html/storage/logs/laravel.log || \
-            echo "(laravel.log not found or empty)"
+          docker cp app_smoke:/var/www/html/storage/logs/laravel.log /tmp/laravel.log \
+            && cat /tmp/laravel.log \
+            || echo "(laravel.log not found or empty)"
 
           echo "=== Apache error log ==="
-          docker exec app_smoke cat /var/www/logs/error.log || \
-            echo "(Apache error log not found or empty)"
+          docker cp app_smoke:/var/www/logs/error.log /tmp/apache-error.log \
+            && cat /tmp/apache-error.log \
+            || echo "(Apache error log not found or empty)"
 
       - name: Tear down
         if: always()

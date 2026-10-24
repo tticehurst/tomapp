@@ -1,0 +1,30 @@
+name: Setup Node & pnpm
+description: Install pnpm, set up Node with the pnpm store cached, and install JS dependencies.
+
+inputs:
+  node-version:
+    description: Node version to use.
+    required: false
+    default: lts/*
+  pnpm-version:
+    description: pnpm version to install globally.
+    required: false
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    # pnpm must exist before setup-node so that `cache: pnpm` can find the store.
+    - name: Install pnpm
+      shell: bash
+      run: npm install -g pnpm@${{ inputs.pnpm-version }}
+
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: pnpm
+
+    - name: Install JS dependencies
+      shell: bash
+      run: pnpm install --prefer-frozen-lockfile
