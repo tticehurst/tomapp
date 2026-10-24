@@ -13,6 +13,7 @@
         "directorytree/ldaprecord-laravel": "^4.0",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
+        "spatie/laravel-permission": "^8.3",
         "tecnickcom/tc-lib-pdf": "^8.76"
     },
     "require-dev": {
@@ -45,6 +46,7 @@
             "@php -r \"file_exists('.env') || copy('.env.production', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
+            "@php artisan tomapp:sync-permissions-and-roles",
             "pnpm install",
             "pnpm run build"
         ],
@@ -73,6 +75,7 @@
         "test": [
             "@composer ldap:down",
             "@composer ldap:up",
+            "@php artisan tomapp:sync-permissions-and-roles",
             "bash -c 'until ldapsearch -H ldap://127.0.0.1:3389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
             "bash -c 'php artisan test --coverage --ansi --min=70; EXIT=$?; composer ldap:down; exit $EXIT'"

@@ -12,9 +12,7 @@ use App\Models\DomainController;
 use App\Models\Log;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('welcome');
+Route::get('/', fn () => view('welcome'))->name('welcome')->middleware('auth');
 
 Route::get('/setup', [SetupController::class, 'index'])->name('setup');
 Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
@@ -29,7 +27,7 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout')
     ->middleware('auth');
 
-Route::middleware(['auth', 'access:admin'])->group(function () {
+Route::middleware(['auth', 'role_or_permission:admin|access admin'])->group(function () {
     Route::get('/admin', [AdminUserController::class, 'index'])->name('admin');
     Route::get('/admin/logs', [AdminLogController::class, 'index'])->name('logs');
     Route::patch('admin/settings', [AdminSettingController::class, 'update'])
@@ -46,21 +44,17 @@ Route::middleware(['auth', 'access:admin'])->group(function () {
     Route::post('/register', [RegisterController::class, 'store']);
 });
 
-Route::middleware(['auth', 'ldap', 'access:admin'])->group(function () {
+Route::middleware(['auth', 'ldap', 'role_or_permission:admin|access admin'])->group(function () {
     Route::patch('admin/user/{user}/rooms', [AdminUserController::class, 'updateRooms'])
         ->name('admin.user.rooms');
 });
 
-Route::middleware(['auth', 'access:inventory'])->group(function () {
-    Route::get('/inventory', function () {
-        return view('inventory.inventory');
-    })->name('inventory');
+Route::middleware(['auth', 'permission:access inventory'])->group(function () {
+    Route::get('/inventory', fn () => view('inventory.inventory'))->name('inventory');
 });
 
-Route::middleware(['auth', 'access:tickets'])->group(function () {
-    Route::get('/tickets', function () {
-        return view('tickets.tickets');
-    })->name('tickets');
+Route::middleware(['auth', 'permission:access tickets'])->group(function () {
+    Route::get('/tickets', fn () => view('tickets.tickets'))->name('tickets');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -69,52 +63,36 @@ Route::middleware(['auth'])->group(function () {
 });
 
 if (! app()->isProduction()) {
-    Route::get('/debug/db', function () {
-        return [
-            'db_database' => config('database.connections.sqlite.database'),
-            'session_driver' => config('session.driver'),
-            'can_write' => is_writable(dirname(config('database.connections.sqlite.database'))),
-        ];
-    });
+    Route::get('/debug/db', fn () => [
+        'db_database' => config('database.connections.sqlite.database'),
+        'session_driver' => config('session.driver'),
+        'can_write' => is_writable(dirname(config('database.connections.sqlite.database'))),
+    ]);
 
-    Route::get('/debug/opcache', function () {
-        return [
-            'opcache_enabled' => function_exists('opcache_get_status') && opcache_get_status()['opcache_enabled'],
-            'opcache_cache_full' => function_exists('opcache_get_status') && opcache_get_status()['cache_full'],
-        ];
-    });
-    Route::get('/debug/logs', function () {
-        return Log::all();
-    });
-    Route::get('/debug/ldap/users', function () {
-        $users = LdapUser::all();
+    Route::get('/debug/opcache', fn () => [
+        'opcache_enabled' => function_exists('opcache_get_status') && opcache_get_status()['opcache_enabled'],
+        'opcache_cache_full' => function_exists('opcache_get_status') && opcache_get_status()['cache_full'],
+    ]);
 
-        return $users->map(fn ($user) => [
-            'name' => $user->getName(),
-            'mail' => $user->getFirstAttribute('mail'),
-            'department' => $user->getFirstAttribute('department'),
-            'title' => $user->getFirstAttribute('title'),
-            'names' => [
-                'cn' => $user->getFirstAttribute('cn'),
-                'uid' => $user->getFirstAttribute('uid'),
-                'samaccountname' => $user->getFirstAttribute('samaccountname'),
-                'name' => $user->getFirstAttribute('name'),
-            ],
-        ]);
-    });
-    Route::get('/debug/ldap/rooms', function () {
-        $controller = DomainController::first();
+    Route::get('/debug/logs', fn () => Log::all());
 
-        return $controller->getRooms();
-    });
+    Route::get('/debug/ldap/users', fn () => LdapUser::all()->map(fn ($user) => [
+        'name' => $user->getName(),
+        'mail' => $user->getFirstAttribute('mail'),
+        'department' => $user->getFirstAttribute('department'),
+        'title' => $user->getFirstAttribute('title'),
+        'names' => [
+            'cn' => $user->getFirstAttribute('cn'),
+            'uid' => $user->getFirstAttribute('uid'),
+            'samaccountname' => $user->getFirstAttribute('samaccountname'),
+            'name' => $user->getFirstAttribute('name'),
+        ],
+    ]));
 
-    Route::get('/debug/ldap', function () {
-        $controller = DomainController::first();
-        $results = $controller->query()->get();
+    Route::get('/debug/ldap/rooms', fn () => DomainController::first()->getRooms());
 
-        return json_decode(
-            json_encode($results, JSON_INVALID_UTF8_SUBSTITUTE),
-            true
-        );
-    });
+    Route::get('/debug/ldap', fn () => json_decode(
+        json_encode(DomainController::first()->query()->get(), JSON_INVALID_UTF8_SUBSTITUTE),
+        true
+    ));
 }

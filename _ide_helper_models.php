@@ -13,30 +13,6 @@
 
 namespace App\Models{
 /**
- * @property int $id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property int $access_inventory
- * @property int $access_tickets
- * @property int $access_admin
- * @property int $user_id
- * @property-read \App\Models\User $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel whereAccessAdmin($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel whereAccessInventory($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel whereAccessTickets($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccessLevel whereUserId($value)
- */
-	class AccessLevel extends \Eloquent {}
-}
-
-namespace App\Models{
-/**
  * @property-read string|null $dnsDomain
  * @property int $id
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -193,7 +169,6 @@ namespace App\Models{
 
 namespace App\Models{
 /**
- * @property-read AccessLevel|null $accessLevel
  * @property int $id
  * @property string $name
  * @property string $email
@@ -210,13 +185,22 @@ namespace App\Models{
  * @property-read int|null $managed_rooms_count
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Permission\Models\Permission> $permissions
+ * @property-read int|null $permissions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Permission\Models\Role> $roles
+ * @property-read int|null $roles_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Permission\Models\Permission> $teams
+ * @property-read int|null $teams_count
  * @property-read User|null $updatedBy
  * @property-read \Illuminate\Database\Eloquent\Collection<int, User> $updatedUsers
  * @property-read int|null $updated_users_count
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User permission($permissions, bool $without = false)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User role($roles, ?string $guard = null, bool $without = false)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User team($teams, bool $without = false)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmail($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmailVerifiedAt($value)
@@ -229,6 +213,9 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereRememberToken($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutPermission($permissions)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutRole($roles, ?string $guard = null)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutTeam($teams)
  */
 	class User extends \Eloquent {}
 }

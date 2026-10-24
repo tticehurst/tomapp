@@ -86,7 +86,7 @@
                     </svg>
                     Edit Profile
                 </button>
-                @if (auth()->user()->accessLevel->access_admin)
+                @if (auth()->user()->can('access admin'))
                     <button class="btn btn-primary btn-sm" x-on:click="permEdit = !permEdit">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -226,7 +226,7 @@
                 </div>
             </div>
 
-            @if (auth()->user()->accessLevel->access_admin)
+            @if (auth()->user()->can('access admin'))
                 <div class="flex flex-col gap-4">
                     <div x-show="permEdit" x-transition:enter="transition ease-out duration-300"
                         x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
@@ -235,53 +235,11 @@
                         <div class="card-body p-6">
                             <div class="flex items-center justify-between mb-4">
                                 <h3 class="text-lg font-bold flex items-center gap-2">
-                                    Edit Permissions
+                                    Edit Roles (TODO!!!)
                                 </h3>
                             </div>
-                            <form method="POST" action="{{ route('admin.user.permissions', $user) }}"
-                                x-data="{ submittingP: false }" x-on:submit="submittingP = true">
-                                @csrf
-                                @method('PATCH')
-
-                                <input type="hidden" value="{{ $user->ldap }}" name="ldap">
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    @foreach (auth()->user()->accessLevel->toArray() as $key => $value)
-                                        @if (str_starts_with($key, 'access_'))
-                                            <div class="form-control w-full">
-                                                <label class="label pt-0">
-                                                    <span class="label-text font-semibold">
-                                                        {{ ucfirst(str_replace('access_', '', $key)) }}
-                                                    </span>
-                                                </label>
-
-                                                <input type="checkbox" name="{{ $key }}"
-                                                    {{ $user->accessLevel->$key ? 'checked' : '' }}
-                                                    {{ $key === 'access_admin' && $user->id === 1 ? 'disabled' : '' }} />
-
-                                                @error($key)
-                                                    <label class="label">
-                                                        <span class="label-text-alt text-error font-medium">
-                                                            {{ $message }}
-                                                        </span>
-                                                    </label>
-                                                @enderror
-                                            </div>
-                                        @endif
-                                    @endforeach
-                                </div>
-
-                                <div class="divider my-6"></div>
-
-                                {{-- Action Buttons --}}
-                                <div class="card-actions justify-end gap-3">
-
-                                    <button type="submit" class="btn btn-primary px-8" x-bind:disabled="submittingP">
-                                        <span x-show="submittingP" class="loading loading-spinner loading-xs"></span>
-                                        <span x-show="!submittingP">Save Changes</span>
-                                    </button>
-                                </div>
-                            </form>
+                            {{-- redo to use roles not permissions --}}
+                            {{-- https://gist.github.com/tticehurst/47bd032885ae54d95f5f505a8773828f --}}
                         </div>
                     </div>
                 </div>

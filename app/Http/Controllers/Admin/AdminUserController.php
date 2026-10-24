@@ -72,30 +72,36 @@ class AdminUserController extends Controller
     /**
      * Update the user's permissions.
      */
-    public function updatePermissions(Request $request, User $user): RedirectResponse
+    // public function updatePermissions(Request $request, User $user): RedirectResponse
+    // {
+    //     $accessFields = array_filter(
+    //         array_keys($user->accessLevel->toArray()),
+    //         fn ($key) => str_starts_with($key, 'access_')
+    //     );
+
+    //     $accessData = collect($accessFields)
+    //         ->mapWithKeys(fn ($key) => [$key => $request->boolean($key)])
+    //         ->toArray();
+
+    //     if ($user->id === 1) {
+    //         unset($accessData['access_admin']);
+    //     }
+
+    //     $rules = collect($accessData)
+    //         ->mapWithKeys(fn ($value, $key) => [$key => ['required', 'boolean']])
+    //         ->toArray();
+
+    //     $validated = Validator::make($accessData, $rules)->validated();
+
+    //     $user->accessLevel->update($validated);
+
+    //     return redirect()->back()->with('success', 'User permissions updated successfully.');
+    // }
+
+    // todo update roles
+    public function updateRoles(): string
     {
-        $accessFields = array_filter(
-            array_keys($user->accessLevel->toArray()),
-            fn ($key) => str_starts_with($key, 'access_')
-        );
-
-        $accessData = collect($accessFields)
-            ->mapWithKeys(fn ($key) => [$key => $request->boolean($key)])
-            ->toArray();
-
-        if ($user->id === 1) {
-            unset($accessData['access_admin']);
-        }
-
-        $rules = collect($accessData)
-            ->mapWithKeys(fn ($value, $key) => [$key => ['required', 'boolean']])
-            ->toArray();
-
-        $validated = Validator::make($accessData, $rules)->validated();
-
-        $user->accessLevel->update($validated);
-
-        return redirect()->back()->with('success', 'User permissions updated successfully.');
+        return '';
     }
 
     /**
