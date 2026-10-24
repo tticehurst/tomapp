@@ -19,6 +19,7 @@ abstract class TestCase extends BaseTestCase
 
         Cache::put('setup_complete', true);
         Meta::set('setup_complete', true);
+        $this->artisan('tomapp:sync-permissions-and-roles')->assertSuccessful();
 
         LdapUser::clearBootedModels();
 
