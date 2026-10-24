@@ -23,7 +23,7 @@ class ImportLDAPRoomsService
         if (! $setupComplete) {
             return [
                 'success' => false,
-                'message' => 'Setup is not complete. Please run the setup command first.',
+                'message' => 'Setup is not complete. Please complete the web setup first.',
             ];
         }
 
