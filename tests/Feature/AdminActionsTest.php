@@ -15,9 +15,7 @@ class AdminActionsTest extends TestCase
 
     private function loginAsAdmin(): User
     {
-        $user = User::factory()->createOne();
-        $user->accessLevel->access_admin = 1;
-        $user->accessLevel->save();
+        $user = User::factory()->createOne()->assignRole('admin');
 
         if ($user instanceof User) {
             $this->actingAs($user);
@@ -29,7 +27,7 @@ class AdminActionsTest extends TestCase
     public function test_login_with_admin_access(): void
     {
         $user = $this->loginAsAdmin();
-        $this->assertTrue($user->accessLevel->access_admin === 1);
+        $this->assertTrue($user->hasRole('admin'));
         $this->assertAuthenticated();
     }
 

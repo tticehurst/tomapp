@@ -7,6 +7,7 @@ return [
         'access tickets',
         'access inventory',
         'access reports',
+
     ],
 
     // Role => permissions. Use ['*'] for "all permissions"

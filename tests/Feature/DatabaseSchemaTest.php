@@ -18,11 +18,6 @@ class DatabaseSchemaTest extends TestCase
         $this->assertTrue(Schema::hasTable('users'));
     }
 
-    public function test_access_level_table_exists(): void
-    {
-        $this->assertTrue(Schema::hasTable('access_levels'));
-    }
-
     public function test_logs_table_exists(): void
     {
         $this->assertTrue(Schema::hasTable('logs'));
@@ -77,30 +72,6 @@ class DatabaseSchemaTest extends TestCase
             $expectedColumns,
             $actualColumns
         );
-    }
-
-    public function test_access_level_table_has_correct_columns(): void
-    {
-        $expectedColumns = [
-            'id', // Don't forget your primary key!
-            'created_at',
-            'updated_at',
-            'access_inventory',
-            'access_admin',
-            'access_tickets',
-            'user_id',
-        ];
-
-        // Get the actual columns from the database
-        $actualColumns = Schema::getColumnListing('access_levels');
-
-        // Sort both so the order doesn't cause a false failure
-        sort($expectedColumns);
-        sort($actualColumns);
-
-        $this->assertEquals(
-            $expectedColumns,
-            $actualColumns);
     }
 
     public function test_rooms_table_has_correct_columns(): void
