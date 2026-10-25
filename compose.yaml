@@ -4,7 +4,7 @@ services:
         image: tomapp:latest
         build:
             context: .
-            dockerfile: Dockerfile.captain
+            dockerfile: Dockerfile
         container_name: tomapp
         ports:
             - "5444:8080"

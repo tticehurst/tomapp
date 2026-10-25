@@ -30,7 +30,6 @@ run php "$APP/artisan" route:cache
 run php "$APP/artisan" view:cache
 run php "$APP/artisan" event:cache
 run php "$APP/artisan" tomapp:sync-permissions-and-roles
-run php "$APP/artisan" tomapp:import-ldap-rooms
 
 tail -F "$APP/storage/logs/laravel.log" &
 
