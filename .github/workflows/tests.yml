@@ -17,7 +17,7 @@ concurrency:
 jobs:
   unit-feature-tests:
     name: Unit & Feature Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6

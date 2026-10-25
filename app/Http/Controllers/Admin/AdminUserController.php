@@ -98,7 +98,7 @@ class AdminUserController extends Controller
     //     return redirect()->back()->with('success', 'User permissions updated successfully.');
     // }
 
-    // todo update roles
+    // TODO update roles
     public function updateRoles(): string
     {
         return '';

@@ -13,7 +13,7 @@ class AdminUserControllerTest extends TestCase
      */
     use RefreshDatabase;
 
-    // todo - same as below again
+    // TODO - same as below again
     // public function test_update_function_with_valid_entries(): void
     // {
     //     $userAdmin = User::factory()->create()->assignRole('admin');
@@ -36,7 +36,7 @@ class AdminUserControllerTest extends TestCase
     //     }
     // }
 
-    // todo - same as below
+    // TODO - same as below
 
     // public function test_update_function_setting_same_values(): void
     // {
@@ -59,7 +59,7 @@ class AdminUserControllerTest extends TestCase
     //     }
     // }
 
-    // todo - need to fix this when i've fixed the role assignment system and done the update route
+    // TODO - need to fix this when i've fixed the role assignment system and done the update route
 
     // public function test_update_function_first_user_can_not_be_removed_as_admin(): void
     // {
