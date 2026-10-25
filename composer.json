@@ -12,6 +12,7 @@
         "php": "^8.4",
         "directorytree/ldaprecord-laravel": "^4.0",
         "laravel/framework": "^13.0",
+        "laravel/octane": "^2.22",
         "laravel/tinker": "^3.0",
         "spatie/laravel-permission": "^8.3",
         "tecnickcom/tc-lib-pdf": "^8.76"
