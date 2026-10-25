@@ -12,17 +12,30 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('logs', function (Blueprint $table) {
-            $table->integer('actor_id')->nullable()->change();
+            $table->dropForeign('logs_actor_id_foreign');
+        });
+
+        Schema::table('logs', function (Blueprint $table) {
+            $table->unsignedBigInteger('actor_id')->nullable()->change();
+        });
+
+        Schema::table('logs', function (Blueprint $table) {
+            $table->foreign('actor_id')->references('id')->on('users')->noActionOnDelete();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('logs', function (Blueprint $table) {
-            $table->integer('actor_id')->nullable(false)->change();
+            $table->dropForeign('logs_actor_id_foreign');
+        });
+
+        Schema::table('logs', function (Blueprint $table) {
+            $table->unsignedBigInteger('actor_id')->nullable(false)->change();
+        });
+
+        Schema::table('logs', function (Blueprint $table) {
+            $table->foreign('actor_id')->references('id')->on('users')->noActionOnDelete();
         });
     }
 };
