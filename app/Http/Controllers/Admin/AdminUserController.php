@@ -85,7 +85,7 @@ class AdminUserController extends Controller
 
         $user->syncRoles(array_unique($roleIds));
 
-        return redirect()->back()->with('success', 'User roles updated successfully. ('.implode(', ', $user->allRoles()).')');
+        return redirect()->back()->with('success', 'User roles updated successfully. ('.implode(', ', $user->getRoleNames()->toArray()).')');
     }
 
     /**

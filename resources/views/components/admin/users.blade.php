@@ -32,7 +32,7 @@
                     <div class="min-w-0">
                         <div class="font-semibold truncate">
                             {{ $user->name }}{{ $user->ldap ? "@$domain" : '' }} ::
-                            ({{ implode(',', $user->allRoles()) }})
+                            ({{ implode(',', $user->getRoleNames()->toArray()) }})
                         </div>
                         <x-copy-text-tooltip text="{{ $user->email }}"></x-copy-text-tooltip>
                     </div>
