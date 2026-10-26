@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -20,18 +21,16 @@ class AdminUserController extends Controller
      */
     public function index(Request $request): View
     {
-        if ($request->query('q')) {
-            $users = User::where('name', 'LIKE', "%{$request->query('q')}%")
-                ->orWhere('email', 'LIKE', "%{$request->query('q')}%")
-                ->paginate(5)
-                ->withQueryString();
-        } else {
-            $users = User::paginate(5);
-        }
+        $users = ($request->query('q')) ? User::where('name', 'LIKE', "%{$request->query('q')}%")
+            ->orWhere('email', 'LIKE', "%{$request->query('q')}%")
+            ->paginate(5)
+            ->withQueryString() : User::paginate(5);
+
         $settings = Setting::all();
         $domain = DomainController::first()->dnsDomain;
+        $permissions = Permission::all()->pluck('name')->toArray();
 
-        return view('admin.admin', compact('users', 'settings', 'domain'));
+        return view('admin.admin', compact('users', 'settings', 'domain', 'permissions'));
     }
 
     /**
