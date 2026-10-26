@@ -93,7 +93,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 7a4 4 0 11-8 0 4 4 0 018 0zM11 11v7a2 2 0 002 2h1M11 15h2M11 18h2" />
                         </svg>
-                        Edit Permissions
+                        Edit Roles
                     </button>
                     @if ($user->ldap)
                         <button class="btn btn-primary btn-sm" x-on:click="roomEdit = !roomEdit">
@@ -225,7 +225,6 @@
                     </div>
                 </div>
             </div>
-
             @if (auth()->user()->can('access admin'))
                 <div class="flex flex-col gap-4">
                     <div x-show="permEdit" x-transition:enter="transition ease-out duration-300"
@@ -238,8 +237,50 @@
                                     Edit Roles (TODO!!!)
                                 </h3>
                             </div>
-                            {{-- redo to use roles not permissions --}}
-                            {{-- https://gist.github.com/tticehurst/47bd032885ae54d95f5f505a8773828f --}}
+                            <form method="POST" action="{{ route('admin.user.roles', $user) }}"
+                                x-data="{ submittingP: false }" x-on:submit="submittingP = true">
+                                @csrf
+                                @method('PATCH')
+
+                                <input type="hidden" value="{{ $user->ldap }}" name="ldap">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    @foreach ($roles as $role)
+                                        <div class="form-control w-full">
+                                            <label class="label pt-0">
+                                                <span class="label-text font-semibold">
+                                                    {{ ucfirst($role['name']) }}
+                                                </span>
+                                            </label>
+
+                                            <div class="tooltip"
+                                                data-tip="{{ $user->id === 1 && $role['name'] === 'admin' ? 'Primary admin role can not be removed' : '' }}">
+                                                <input type="checkbox" class="checkbox" name="roles[]"
+                                                    value="{{ $role['id'] }}"
+                                                    {{ $user->roles->contains('id', $role['id']) ? 'checked' : '' }}
+                                                    {{ $user->id === 1 && $role['name'] === 'admin' ? 'disabled' : '' }} />
+                                            </div>
+
+
+                                            @error('permissions')
+                                                <label class="label">
+                                                    <span
+                                                        class="label-text-alt text-error font-medium">{{ $message }}</span>
+                                                </label>
+                                            @enderror
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <div class="divider my-6"></div>
+
+                                <div class="card-actions justify-end gap-3">
+
+                                    <button type="submit" class="btn btn-primary px-8" x-bind:disabled="submittingP">
+                                        <span x-show="submittingP" class="loading loading-spinner loading-xs"></span>
+                                        <span x-show="!submittingP">Save Changes</span>
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -268,7 +309,8 @@
                                                 <span class="label-text font-semibold">{{ $room->room_name }}</span>
                                             </label>
 
-                                            <input type="checkbox" name="rooms[]" value="{{ $room->id }}"
+                                            <input class="checkbox" type="checkbox" name="rooms[]"
+                                                value="{{ $room->id }}"
                                                 {{ $user->managedRooms->contains($room) ? 'checked' : '' }} />
 
                                             @error('rooms')

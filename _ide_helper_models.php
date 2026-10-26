@@ -27,7 +27,7 @@ namespace App\Models{
  * @property bool $use_tls
  * @property bool $use_starttls
  * @property string $directory_type
- * @property-read string|null $dns_domain
+ * @property-read string $dns_domain
  * @property-read \App\Models\User|null $updatedBy
  * @method static \Database\Factories\DomainControllerFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController newModelQuery()

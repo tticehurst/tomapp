@@ -6,13 +6,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('logs', function (Blueprint $table) {
-            $table->dropForeign('logs_actor_id_foreign');
+            $table->dropForeign(['actor_id']);
         });
 
         Schema::table('logs', function (Blueprint $table) {
@@ -27,7 +24,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('logs', function (Blueprint $table) {
-            $table->dropForeign('logs_actor_id_foreign');
+            $table->dropForeign(['actor_id']);
         });
 
         Schema::table('logs', function (Blueprint $table) {

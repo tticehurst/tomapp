@@ -37,8 +37,8 @@ Route::middleware(['auth', 'role_or_permission:admin|access admin'])->group(func
         ->only(['edit', 'destroy'])
         ->names('admin.user');
 
-    Route::patch('admin/user/{user}/permissions', [AdminUserController::class, 'updatePermissions'])
-        ->name('admin.user.permissions');
+    Route::patch('admin/user/{user}/roles', [AdminUserController::class, 'updateRoles'])
+        ->name('admin.user.roles');
 
     Route::get('/register', [RegisterController::class, 'index'])->name('register');
     Route::post('/register', [RegisterController::class, 'store']);
@@ -51,10 +51,6 @@ Route::middleware(['auth', 'ldap', 'role_or_permission:admin|access admin'])->gr
 
 Route::middleware(['auth', 'permission:access inventory'])->group(function () {
     Route::get('/inventory', fn () => view('inventory.inventory'))->name('inventory');
-});
-
-Route::middleware(['auth', 'permission:access tickets'])->group(function () {
-    Route::get('/tickets', fn () => view('tickets.tickets'))->name('tickets');
 });
 
 Route::middleware(['auth'])->group(function () {

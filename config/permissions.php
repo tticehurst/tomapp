@@ -4,7 +4,6 @@ return [
     // Every permission that should exist
     'permissions' => [
         'access admin',
-        'access tickets',
         'access inventory',
         'access reports',
 

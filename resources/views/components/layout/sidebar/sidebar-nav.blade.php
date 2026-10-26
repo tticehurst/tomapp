@@ -63,17 +63,6 @@
             Inventory
         </x-layout.sidebar.sidebar-link>
 
-        <x-layout.sidebar.sidebar-link href="/tickets" access="tickets">
-            <x-slot name="icon">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M9 9l10.5-3m0 6.553v3m0 0l-10.5 3m0-6.553v-3m0 0l10.5 3M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            </x-slot>
-            Tickets
-        </x-layout.sidebar.sidebar-link>
-
         <x-layout.sidebar.sidebar-link href="/admin/logs" access="admin">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -99,9 +88,9 @@
     @endauth
 
     <div x-data="{
-        isDark: document.documentElement.getAttribute('data-theme') === 'tomapp-dark',
+        isDark: document.documentElement.getAttribute('data-theme') === 'dark',
     }" x-init="const observer = new MutationObserver(() => {
-        isDark = document.documentElement.getAttribute('data-theme') === 'tomapp-dark';
+        isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });"
         class="mt-auto border-t border-base-content/10 p-4 w-full overflow-hidden">
@@ -123,8 +112,8 @@
                 <span class="text-sm font-medium truncate" x-text="isDark ? 'Dark Mode' : 'Light Mode'"></span>
             </div>
 
-            <input type="checkbox" class="toggle toggle-primary toggle-sm shrink-0"
-                data-toggle-theme="tomapp-dark,tomapp" data-act-class="ACTIVECLASS" x-model="isDark" />
+            <input type="checkbox" class="toggle toggle-primary toggle-sm shrink-0" data-toggle-theme="dark,light"
+                data-act-class="ACTIVECLASS" x-model="isDark" />
         </div>
     </div>
 </nav>

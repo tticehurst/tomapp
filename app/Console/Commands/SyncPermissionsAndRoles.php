@@ -10,6 +10,8 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
+use function count;
+
 #[Signature('tomapp:sync-permissions-and-roles {--no-prune : Keep roles/permissions not defined in config}')]
 #[Description('Idempotently sync roles and permissions from config/permissions.php, deleting any that are no longer defined')]
 class SyncPermissionsAndRoles extends Command

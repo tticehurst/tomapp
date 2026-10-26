@@ -43,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
             }
         }
         View::composer('*', function ($view) use ($ldapConnectionError) {
-            $view->with('theme', Setting::get('default_theme') === 'dark' ? 'tomapp-dark' : 'tomapp');
+            $view->with('theme', Setting::get('default_theme') === 'dark' ? 'dark' : 'light');
             $view->with('ldapConnectionError', $ldapConnectionError);
         });
     }

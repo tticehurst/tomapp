@@ -9,8 +9,8 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class AdminUserController extends Controller
@@ -62,46 +62,31 @@ class AdminUserController extends Controller
     {
         $domain = DomainController::first()->dnsDomain;
         $rooms = Room::all();
+        $roles = Role::all()->select('name', 'id')->toArray();
 
-        return view('profile.profile', compact('user', 'domain', 'rooms'));
+        return view('profile.profile', compact('user', 'domain', 'rooms', 'roles'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    /**
-     * Update the user's permissions.
-     */
-    // public function updatePermissions(Request $request, User $user): RedirectResponse
-    // {
-    //     $accessFields = array_filter(
-    //         array_keys($user->accessLevel->toArray()),
-    //         fn ($key) => str_starts_with($key, 'access_')
-    //     );
-
-    //     $accessData = collect($accessFields)
-    //         ->mapWithKeys(fn ($key) => [$key => $request->boolean($key)])
-    //         ->toArray();
-
-    //     if ($user->id === 1) {
-    //         unset($accessData['access_admin']);
-    //     }
-
-    //     $rules = collect($accessData)
-    //         ->mapWithKeys(fn ($value, $key) => [$key => ['required', 'boolean']])
-    //         ->toArray();
-
-    //     $validated = Validator::make($accessData, $rules)->validated();
-
-    //     $user->accessLevel->update($validated);
-
-    //     return redirect()->back()->with('success', 'User permissions updated successfully.');
-    // }
-
-    // TODO update roles
-    public function updateRoles(): string
+    public function updateRoles(Request $request, User $user): RedirectResponse
     {
-        return '';
+        $validated = $request->validate([
+            'roles' => ['array'],
+            'roles.*' => ['integer', 'exists:roles,id'],
+        ]);
+
+        $roleIds = array_map('intval', $validated['roles'] ?? []);
+
+        if ((int) $user->id === 1) {
+            $adminRoleId = Role::where('name', 'admin')->value('id');
+
+            if ($adminRoleId) {
+                $roleIds[] = (int) $adminRoleId;
+            }
+        }
+
+        $user->syncRoles(array_unique($roleIds));
+
+        return redirect()->back()->with('success', 'User roles updated successfully. ('.implode(', ', $user->allRoles()).')');
     }
 
     /**

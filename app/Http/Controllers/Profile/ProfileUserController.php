@@ -9,6 +9,7 @@ use App\Services\Logger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class ProfileUserController extends Controller
@@ -44,8 +45,9 @@ class ProfileUserController extends Controller
     {
         $user = Auth::user();
         $domain = DomainController::first()->dnsDomain;
+        $roles = Role::all()->select('name', 'id')->toArray();
 
-        return view('profile.profile', compact('user', 'domain'));
+        return view('profile.profile', compact('user', 'domain', 'roles'));
     }
 
     /**
