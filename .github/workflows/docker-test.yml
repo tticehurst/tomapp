@@ -5,6 +5,9 @@ on:
     branches: ["caprover"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-and-smoke-test:
     runs-on: ubuntu-latest
