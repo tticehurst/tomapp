@@ -42,4 +42,4 @@ exec su-exec www-data php artisan octane:start \
     --port=8080 \
     --workers=auto \
     --max-requests=500 \
-    --log-level=info \
+    --log-level=info 
