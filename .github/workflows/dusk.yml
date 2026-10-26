@@ -1,0 +1,62 @@
+# Previously a commented-out job inside tests.yml.
+# Manual-only for now (same as before, when it was disabled).
+# To re-enable on PRs, add `pull_request:` under `on:`.
+name: Dusk Browser Tests
+
+on:
+  # pull_request:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dusk-tests:
+    name: Dusk Browser Tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup .env for testing
+        run: cp .env.dusk .env
+
+      - uses: ./.github/actions/setup-php-composer
+
+      - uses: ./.github/actions/setup-node-pnpm
+
+      - name: Bootstrap application
+        run: |
+          mkdir -p database
+          chmod -R 777 storage bootstrap/cache database
+
+      - name: Install Dusk chrome driver
+        run: |
+          google-chrome --version
+          php artisan dusk:chrome-driver "$(google-chrome --version | grep -oP '\d+' | head -1)"
+
+      - name: Run Dusk tests (with LDAP if needed)
+        run: composer test-dusk
+
+      - name: Stop LDAP (cleanup)
+        if: always()
+        run: docker compose -f tests/ldapmock/compose.yaml down -v || true
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dusk-failure-artifacts
+          path: |
+            tests/Browser/screenshots
+            tests/Browser/console
+            storage/logs/laravel.log
+          if-no-files-found: ignore
+          retention-days: 7

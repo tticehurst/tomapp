@@ -1,12 +1,14 @@
 <?php
 
-use App\Http\Middleware\AccessLevel;
 use App\Http\Middleware\EnsureLDAP;
 use App\Http\Middleware\LogRoute;
 use App\Http\Middleware\Setup;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,7 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'access' => AccessLevel::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
             'setup' => Setup::class,
             'logRoute' => LogRoute::class,
             'ldap' => EnsureLDAP::class,

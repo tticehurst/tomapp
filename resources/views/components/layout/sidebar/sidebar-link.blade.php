@@ -6,8 +6,8 @@
     $showLink = true;
 
     if ($access && Auth::check()) {
-        $column = "access_{$access}";
-        $showLink = (bool) Auth::user()->accessLevel->$column ?? false;
+        $column = "access {$access}";
+        $showLink = (bool) Auth::user()->hasPermissionTo($column) ?? false;
     }
 @endphp
 

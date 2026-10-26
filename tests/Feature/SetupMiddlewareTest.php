@@ -17,12 +17,13 @@ class SetupMiddlewareTest extends TestCase
     {
         Cache::put('setup_complete', 0);
 
-        $this->get('/')->assertRedirectToRoute('setup');
+        $this->get('/')->assertRedirectToRoute('login');
+        $this->get(route('login'))->assertRedirectToRoute('setup');
     }
 
     public function test_does_not_redirect_when_setup_complete(): void
     {
-        $this->get('/')->assertOk();
+        $this->get('/')->assertRedirectToRoute('login')->assertStatus(302);
     }
 
     public function test_does_not_allow_going_to_setup_when_already_complete(): void

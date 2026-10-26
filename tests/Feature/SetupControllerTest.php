@@ -34,12 +34,10 @@ class SetupControllerTest extends TestCase
         $response->assertViewIs('setup');
     }
 
-    public function test_redirect_to_setup_page_from_index(): void
+    public function test_redirect_to_setup_page_from_index_via_login(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(302);
-        $response->assertRedirectToRoute('setup');
+        $this->get('/')->assertRedirectToRoute('login');
+        $this->get(route('login'))->assertRedirectToRoute('setup');
     }
 
     public function test_redirect_to_setup_page_from_other_route(): void

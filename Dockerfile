@@ -1,15 +1,10 @@
+# syntax=docker/dockerfile:1
+
 FROM composer:2 AS composer_build
 
 WORKDIR /app
 
 COPY composer.json composer.lock ./
-
-RUN apk add --no-cache \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    freetype-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd
 
 RUN composer install \
     --no-dev \
@@ -17,7 +12,7 @@ RUN composer install \
     --prefer-dist \
     --optimize-autoloader \
     --no-scripts \
-    --ignore-platform-req=ext-ldap
+    --ignore-platform-reqs
 
 COPY . .
 
@@ -34,18 +29,22 @@ COPY . .
 
 RUN pnpm run build
 
-FROM php:8.5.12-cli-alpine
+FROM dunglas/frankenphp:1-php8.5-alpine
 
-COPY --from=ghcr.io/mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
-
+# install-php-extensions is already bundled in this image
 RUN apk add --no-cache curl tini su-exec \
-    && install-php-extensions gd ldap bcmath zip
+    && install-php-extensions gd ldap bcmath zip pcntl \
+    && mkdir -p /data/caddy /config/caddy \
+    && chown -R www-data:www-data /data /config
 
 # PHP config
 RUN { \
         echo 'variables_order = "EGPCS"'; \
         echo 'error_log = /proc/self/fd/2'; \
         echo 'log_errors = On'; \
+        echo 'display_errors = Off'; \
+        echo 'expose_php = Off'; \
+        echo 'memory_limit = 256M'; \
     } > /usr/local/etc/php/conf.d/zz-app.ini \
     && { \
         echo 'opcache.enable=1'; \
@@ -55,14 +54,13 @@ RUN { \
         echo 'opcache.validate_timestamps=0'; \
     } > /usr/local/etc/php/conf.d/opcache-optimized.ini
 
-# Optional: more than one concurrent request for artisan serve
-# ENV PHP_CLI_SERVER_WORKERS=4
+ENV XDG_CONFIG_HOME=/config \
+    XDG_DATA_HOME=/data
 
 WORKDIR /var/www/html
 
 COPY --from=composer_build --chown=www-data:www-data /app /var/www/html
 COPY --from=node_build --chown=www-data:www-data /app/public/build /var/www/html/public/build
-# COPY --chown=www-data:www-data .env.production /var/www/html/.env
 
 RUN mkdir -p \
         storage/framework/sessions \
@@ -78,6 +76,9 @@ COPY start.sh /start.sh
 RUN chmod +x /start.sh
 
 EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:8080/up || exit 1
 
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["/start.sh"]

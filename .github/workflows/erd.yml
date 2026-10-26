@@ -7,97 +7,47 @@ on:
       - master
     paths:
       - "app/Models/**"
-  workflow_dispatch:
   pull_request:
     branches:
       - master
-
-permissions:
-  contents: write
+    paths:
+      - "app/Models/**"
+  workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  PHP_VERSION: "8.5"
+
+permissions:
+  contents: read
+
+# Never cancel mid-run: a cancelled run could leave a half-finished push.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  check-models:
-    name: Check Models Changed
-    runs-on: ubuntu-latest
-    outputs:
-      changed: ${{ steps.models-check.outputs.changed }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 2
-
-      - name: Check if models directory changed
-        id: models-check
-        run: |
-          if git diff --quiet HEAD~1 HEAD -- '*/Models/**'; then
-            echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            echo "changed=true" >> $GITHUB_OUTPUT
-          fi
-
   generate-erd:
     name: Generate ERD
-    runs-on: ubuntu-latest
-    needs: check-models
-    if: needs.check-models.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          coverage: none
+      - uses: ./.github/actions/setup-php-composer
 
       - name: Install graphviz
-        run: sudo apt-get install graphviz -y --no-install-recommends
+        run: sudo apt-get install -y --no-install-recommends graphviz
 
       - name: Make required directories
         run: |
-          sudo mkdir -p /var/www/html/database/data 
+          sudo mkdir -p /var/www/html/database/data
           sudo touch /var/www/html/database/data/database.sqlite
           sudo chmod -R 777 /var/www/html/database storage bootstrap/cache
 
-      - name: Get Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
-
-      - name: Cache Composer dependencies
-        uses: actions/cache@v5
-        with:
-          path: |
-            ${{ steps.composer-cache.outputs.dir }}
-            vendor
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
-
-      - name: Install dependencies
-        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --classmap-authoritative
-
-      - name: Install pnpm
-        run: npm install -g pnpm
-
-      - name: Get npm cache directory
-        id: npm-cache
-        run: echo "dir=$(pnpm store path)" >> $GITHUB_OUTPUT
-
-      - name: Cache npm dependencies
-        uses: actions/cache@v5
-        with:
-          path: ${{ steps.npm-cache.outputs.dir }}
-          key: ${{ runner.os }}-npm-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
-
-      - name: Install dependencies (npm)
-        run: pnpm install --prefer-frozen-lockfile
+      - uses: ./.github/actions/setup-node-pnpm
 
       - name: Run setup with composer
         run: composer min-setup
@@ -105,11 +55,26 @@ jobs:
       - name: Generate ERD
         run: php artisan generate:erd
 
+      # Only ever commit back to master from a master run. PR and
+      # manual runs on other branches just publish the image as an artifact.
+      - name: Upload ERD artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: erd-graph
+          path: graph.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Commit graph.png to repository
+        if: github.ref == 'refs/heads/master'
         run: |
           git config --global advice.addIgnoredFile false
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add --force graph.png
-          git commit -m "Update ERD graph.png" || echo "No changes to commit"
+          if git diff --cached --quiet; then
+            echo "graph.png unchanged, nothing to commit"
+            exit 0
+          fi
+          git commit -m "Update ERD graph.png"
           git push origin HEAD:master

@@ -32,13 +32,13 @@ class UserModelTest extends TestCase
         $this->assertInstanceOf(\DateTime::class, $user->logged_in_at);
     }
 
-    public function test_user_has_one_access_level(): void
-    {
-        $user = User::factory()->create();
+    // public function test_user_has_one_access_level(): void
+    // {
+    //     $user = User::factory()->create();
 
-        $this->assertTrue($user->accessLevel()->getRelated() instanceof AccessLevel);
-        $this->assertTrue($user->accessLevel->user_id === $user->id);
-    }
+    //     $this->assertTrue($user->accessLevel()->getRelated() instanceof AccessLevel);
+    //     $this->assertTrue($user->accessLevel->user_id === $user->id);
+    // }
 
     public function test_user_updated_by_belongs_to_user(): void
     {

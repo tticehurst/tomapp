@@ -36,6 +36,9 @@ abstract class TestCase extends BaseTestCase
 
         // Re-register connections from DB now that the DC record exists
         LdapConnectionManager::registerAndConnectFromDatabase();
+
+        $this->artisan('tomapp:sync-permissions-and-roles')->assertSuccessful();
+        $this->artisan('tomapp:import-ldap-rooms')->assertSuccessful();
     }
 
     protected function tearDown(): void

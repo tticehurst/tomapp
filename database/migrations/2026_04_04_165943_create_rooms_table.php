@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('rooms', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->foreignId('created_by')->constrained('users')->onDelete('set null');
+            $table->foreignId('created_by')->constrained('users')->noActionOnDelete();
             $table->string('room_name');
             $table->string('room_description')->nullable();
             $table->boolean('room_active')->default(true);

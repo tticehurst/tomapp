@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('logs', function (Blueprint $table) {
-            $table->dropForeign(['target_ticket_id']);
+        // Schema::table('logs', function (Blueprint $table) {
+        //     $table->dropForeign(['target_ticket_id']);
 
-            $table->dropColumn('target_ticket_id');
-        });
+        //     $table->dropColumn('target_ticket_id');
+        // });
     }
 
     /**
@@ -23,9 +23,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('logs', function (Blueprint $table) {
-            $table->foreignId('target_ticket_id')->nullable()->constrained('tickets')->onDelete('set null');
+        // Schema::table('logs', function (Blueprint $table) {
+        //     $table->foreignId('target_ticket_id')->nullable()->constrained('tickets')->onDelete('set null');
 
-        });
+        // });
     }
 };

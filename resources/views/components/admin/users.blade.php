@@ -10,14 +10,14 @@
     <ul>
         @foreach ($users as $user)
             <div class="flex flex-wrap gap-1 justify-start">
-                @foreach ($user->accessLevel->toArray() as $key => $value)
+                {{-- @foreach ($user->accessLevel->toArray() as $key => $value)
                     @if (str_starts_with($key, 'access_'))
                         <div
                             class="badge badge-sm gap-1 {{ $value === 1 ? 'badge-success' : 'badge-ghost opacity-50' }}">
                             <span>{{ Str::headline(str_replace('access_', '', $key)) }}</span>
                         </div>
                     @endif
-                @endforeach
+                @endforeach --}}
 
                 @if ($user->ldap)
                     <div class="badge badge-sm gap-1 badge-info">

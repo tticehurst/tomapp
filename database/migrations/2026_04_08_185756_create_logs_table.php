@@ -15,10 +15,9 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->text('log_content')->nullable(false);
-            $table->foreignId('actor_id')->constrained('users')->onDelete('set null');
-            $table->foreignId('room_id')->nullable()->constrained('rooms')->onDelete('set null');
-            $table->foreignId('target_user_id')->nullable()->constrained('users')->onDelete('set null');
-            $table->foreignId('ticket_id')->nullable()->constrained('tickets')->onDelete('set null');
+            $table->foreignId('actor_id')->constrained('users')->noActionOnDelete();
+            $table->foreignId('room_id')->nullable()->constrained('rooms')->noActionOnDelete();
+            $table->foreignId('target_user_id')->nullable()->constrained('users')->noActionOnDelete();
         });
     }
 
