@@ -22,9 +22,15 @@ class SyncPermissionsAndRoles extends Command
 
         $roles = config('permissions.roles', []);
 
-        $allPermissions = collect(config('permissions.permissions', []))
+        /** @var array<int, string> $configured */
+        $configured = config('permissions.permissions', []);
+
+        /** @var array<string, array<int, string>> $roles */
+        // (only needed if $roles isn't already typed where it's defined)
+
+        $allPermissions = collect($configured)
             ->merge(collect($roles)->flatten())
-            ->reject(fn ($name) => $name === '*')
+            ->reject(fn (string $name): bool => $name === '*')
             ->unique()
             ->values();
 

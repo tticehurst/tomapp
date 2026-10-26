@@ -38,11 +38,17 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * @return list<string>
+     */
     public function allPermissions(): array
     {
         return $this->getAllPermissions()->pluck('name')->toArray();
     }
 
+    /**
+     * @return list<string>
+     */
     public function allRoles(): array
     {
         return $this->getRoleNames()->toArray();
