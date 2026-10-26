@@ -4,18 +4,13 @@ services:
         image: tomapp:latest
         build:
             context: .
-            dockerfile: Dockerfile.captain
+            dockerfile: Dockerfile
         container_name: tomapp
         ports:
             - "5444:8080"
         environment:
-<<<<<<< HEAD
             - APP_URL=http://192.168.0.65:5444
             - APP_KEY=base64:9MG/kc5H3nI7p2bQz0vKEhKBEYf/ZpeAFysBpBDjlBQ=
-=======
-            - APP_URL=
-            - APP_KEY=
->>>>>>> 8a1671d954373007cf0ccdc3b453bbbb4d12a687
         volumes:
             - ./docker_data:/var/www/html/database/data
             - ./docker_data/.env:/var/www/html/.env

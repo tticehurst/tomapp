@@ -35,8 +35,7 @@ class AccessLevelMiddlewareTest extends TestCase
         ]);
 
         if ($user instanceof User) {
-            $user->accessLevel->access_admin = 1;
-            $user->accessLevel->save();
+            $user->assignRole('admin');
             $this->actingAs($user);
         }
 
@@ -51,24 +50,7 @@ class AccessLevelMiddlewareTest extends TestCase
         ]);
 
         if ($user instanceof User) {
-            $user->accessLevel->access_inventory = 1;
-            $user->accessLevel->save();
-            $this->actingAs($user);
-        }
-
-        return $user;
-    }
-
-    protected function signInWithAccessLevelTickets(): User
-    {
-        $user = User::factory()->create([
-            'email' => 'first.last@example.com',
-            'password' => bcrypt('password'),
-        ]);
-
-        if ($user instanceof User) {
-            $user->accessLevel->access_tickets = 1;
-            $user->accessLevel->save();
+            $user->givePermissionTo('access inventory');
             $this->actingAs($user);
         }
 
@@ -77,10 +59,10 @@ class AccessLevelMiddlewareTest extends TestCase
 
     // actual tests
 
-    public function test_unauthenticated_user_can_get_homepage(): void
+    public function test_unauthenticated_user_is_redirected_to_login(): void
     {
         $response = $this->get('/');
-        $response->assertStatus(200);
+        $response->assertStatus(302)->assertRedirectToRoute('login');
     }
 
     public function test_unauthenticated_user_can_get_login_page(): void
@@ -109,13 +91,6 @@ class AccessLevelMiddlewareTest extends TestCase
         $response->assertRedirectToRoute('login');
     }
 
-    public function test_unauthenticated_user_cannot_get_tickets_page(): void
-    {
-        $response = $this->get('/tickets');
-        $response->assertStatus(302);
-        $response->assertRedirectToRoute('login');
-    }
-
     public function test_unauthenticated_user_cannot_get_profile_page(): void
     {
         $response = $this->get('/profile');
@@ -139,14 +114,6 @@ class AccessLevelMiddlewareTest extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_authenticated_user_without_access_level_cannot_get_tickets_page(): void
-    {
-        $this->signInNoAccessLevels();
-
-        $response = $this->get('/tickets');
-        $response->assertStatus(403);
-    }
-
     public function test_authenticated_user_without_access_level_can_get_profile_page(): void
     {
         $this->signInNoAccessLevels();
@@ -155,10 +122,8 @@ class AccessLevelMiddlewareTest extends TestCase
         $response->assertStatus(200);
     }
 
-    // TODO - finish with all the access levels
-
     // Admin tests
-    public function test_authenticated_user_with_access_level_admin_get_admin_page(): void
+    public function test_authenticated_user_with_role_admin_get_admin_page(): void
     {
         $this->signInWithAccessLevelAdmin();
 
@@ -166,24 +131,16 @@ class AccessLevelMiddlewareTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_authenticated_user_with_access_level_admin_get_inventory_page(): void
+    public function test_authenticated_user_with_role_admin_get_inventory_page(): void
     {
         $this->signInWithAccessLevelAdmin();
 
         $response = $this->get('/inventory');
-        $response->assertStatus(403);
-    }
-
-    public function test_authenticated_user_with_access_level_admin_get_tickets_page(): void
-    {
-        $this->signInWithAccessLevelAdmin();
-
-        $response = $this->get('/tickets');
-        $response->assertStatus(403);
+        $response->assertStatus(200);
     }
 
     // Inventory tests
-    public function test_authenticated_user_with_access_level_inventory_get_inventory_page(): void
+    public function test_authenticated_user_with_role_inventory_get_inventory_page(): void
     {
         $this->signInWithAccessLevelInventory();
 
@@ -191,44 +148,11 @@ class AccessLevelMiddlewareTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_authenticated_user_with_access_level_inventory_get_admin_page(): void
+    public function test_authenticated_user_with_role_inventory_get_admin_page(): void
     {
         $this->signInWithAccessLevelInventory();
 
         $response = $this->get('/admin');
-        $response->assertStatus(403);
-    }
-
-    public function test_authenticated_user_with_access_level_inventory_get_tickets_page(): void
-    {
-        $this->signInWithAccessLevelInventory();
-
-        $response = $this->get('/tickets');
-        $response->assertStatus(403);
-    }
-
-    // Ticket tests
-    public function test_authenticated_user_with_access_level_tickets_get_tickets_page(): void
-    {
-        $this->signInWithAccessLevelTickets();
-
-        $response = $this->get('/tickets');
-        $response->assertStatus(200);
-    }
-
-    public function test_authenticated_user_with_access_level_tickets_get_admin_page(): void
-    {
-        $this->signInWithAccessLevelTickets();
-
-        $response = $this->get('/admin');
-        $response->assertStatus(403);
-    }
-
-    public function test_authenticated_user_with_access_level_tickets_get_inventory_page(): void
-    {
-        $this->signInWithAccessLevelTickets();
-
-        $response = $this->get('/inventory');
         $response->assertStatus(403);
     }
 }

@@ -18,8 +18,7 @@ class LogControllerTest extends TestCase
     private function make_user(): User
     {
         $user = User::factory()->create();
-        $user->accessLevel->access_admin = 1;
-        $user->accessLevel->save();
+        $user->assignRole('admin');
 
         return $user;
     }

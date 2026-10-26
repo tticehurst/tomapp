@@ -11,21 +11,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Spatie\Permission\Traits\HasRoles;
 
-/**
- * @property-read AccessLevel|null $accessLevel
- */
 #[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by', 'ldap'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -42,11 +39,19 @@ class User extends Authenticatable
     }
 
     /**
-     * @return HasOne<AccessLevel, User>
+     * @return list<string>
      */
-    public function accessLevel(): HasOne
+    public function allPermissions(): array
     {
-        return $this->hasOne(AccessLevel::class);
+        return $this->getAllPermissions()->pluck('name')->toArray();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function allRoles(): array
+    {
+        return $this->getRoleNames()->toArray();
     }
 
     /**
@@ -81,10 +86,6 @@ class User extends Authenticatable
                 $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
             }
 
-        });
-
-        static::created(function (User $user) {
-            $user->accessLevel()->create();
         });
 
         static::updating(function (User $user) {

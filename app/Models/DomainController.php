@@ -44,7 +44,7 @@ class DomainController extends Model
     protected function dnsDomain(): Attribute
     {
         return Attribute::make(
-            get: function (): ?string {
+            get: function (): string {
                 $components = DistinguishedName::make($this->domain_name)->components();
 
                 return str_replace('DC=', '', implode('.', $components));

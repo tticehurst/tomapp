@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AdminUserControllerTest extends TestCase
@@ -15,85 +16,52 @@ class AdminUserControllerTest extends TestCase
 
     public function test_update_function_with_valid_entries(): void
     {
-        $userAdmin = User::factory()->create();
-        $userAdmin->accessLevel->access_admin = 1;
-        $userAdmin->accessLevel->save();
+        $userAdmin = User::factory()->create()->assignRole('admin');
 
         $userNormal = User::factory()->create();
+        $roleId = Role::where('name', 'lecturer')->first()->id;
 
         if ($userAdmin instanceof User && $userNormal instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.permissions', $userNormal), [
-                'access_admin' => 0,
-                'access_tickets' => 1,
-                'access_inventory' => 1,
+            $this->actingAs($userAdmin)->patch(route('admin.user.roles', $userNormal), [
+                'roles' => [$roleId],
             ]);
 
-            $this->assertDatabaseHas('access_levels', [
-                'user_id' => $userNormal->id,
-                'access_admin' => 0,
-                'access_tickets' => 1,
-                'access_inventory' => 1,
-            ]);
+            $this->assertTrue($userNormal->hasRole('lecturer'));
         }
     }
 
     public function test_update_function_setting_same_values(): void
     {
-        $userAdmin = User::factory()->create();
-        $userAdmin->accessLevel->access_admin = 1;
-        $userAdmin->accessLevel->save();
-
+        $userAdmin = User::factory()->create()->assignRole('admin');
         $userNormal = User::factory()->create();
-        $userNormal->accessLevel->access_admin = 0;
-        $userNormal->accessLevel->access_tickets = 0;
-        $userNormal->accessLevel->access_inventory = 0;
-        $userNormal->accessLevel->save();
+        $startingRoleIds = $userNormal->roles->pluck('id')->toArray();
 
         if ($userAdmin instanceof User && $userNormal instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.permissions', $userNormal), [
-                'access_admin' => 0,
-                'access_tickets' => 0,
-                'access_inventory' => 0,
+            $this->actingAs($userAdmin)->patch(route('admin.user.roles', $userNormal), [
+                'roles' => [],
             ]);
 
-            $this->assertDatabaseHas('access_levels', [
-                'user_id' => $userNormal->id,
-                'access_admin' => 0,
-                'access_tickets' => 0,
-                'access_inventory' => 0,
-            ]);
+            $this->assertTrue($userNormal->roles->pluck('id')->toArray() === $startingRoleIds);
         }
     }
 
     public function test_update_function_first_user_can_not_be_removed_as_admin(): void
     {
 
-        $userAdmin = User::factory()->create();
-        $userAdmin->accessLevel->access_admin = 1;
-        $userAdmin->accessLevel->save();
+        $userAdmin = User::factory()->create()->assignRole('admin');
 
         if ($userAdmin instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.permissions', $userAdmin), [
-                'access_admin' => 0,
-                'access_tickets' => 1,
-                'access_inventory' => 1,
+            $this->actingAs($userAdmin)->patch(route('admin.user.roles', parameters: $userAdmin), [
+                'roles' => [],
             ]);
 
-            $this->assertDatabaseHas('access_levels', [
-                'user_id' => $userAdmin->id,
-                'access_admin' => 1,
-                'access_tickets' => 1,
-                'access_inventory' => 1,
-            ]);
+            $this->assertTrue($userAdmin->hasRole('admin'));
         }
     }
 
     public function test_pagination_works_when_searching_for_users(): void
     {
-        $userAdmin = User::factory()->create(['name' => 'user']);
-        $userAdmin->accessLevel->access_admin = 1;
-        $userAdmin->accessLevel->save();
-
+        $userAdmin = User::factory()->create(['name' => 'user'])->assignRole('admin');
         User::factory()->count(10)->create(['name' => 'Another user'.fake()->unique()->numberBetween(1, 100)]);
 
         if ($userAdmin instanceof User) {

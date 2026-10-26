@@ -24,13 +24,11 @@
 }
 
 @plugin "daisyui" {
-    themes:
-        tomapp --default,
-        tomapp-dark --prefersdark;
+    themes: false;
 }
 
 @plugin "daisyui/theme" {
-    name: "tomapp";
+    name: "light";
     default: true;
     prefersdark: false;
     color-scheme: "light";
@@ -64,7 +62,7 @@
     --noise: 0;
 }
 @plugin "daisyui/theme" {
-    name: "tomapp-dark";
+    name: "dark";
     default: false;
     prefersdark: true;
     color-scheme: "dark";

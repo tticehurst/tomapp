@@ -16,8 +16,7 @@ class AdminSettingControllerTest extends TestCase
     private function actAsAdminUser(): User
     {
         $user = User::factory()->create();
-        $user->accessLevel->access_admin = 1;
-        $user->accessLevel->save();
+        $user->assignRole('admin');
 
         if ($user instanceof User) {
             $this->actingAs($user);

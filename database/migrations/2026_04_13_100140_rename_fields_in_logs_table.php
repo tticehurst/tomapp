@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('logs', function (Blueprint $table) {
             $table->renameColumn('room_id', 'target_room_id');
-            $table->renameColumn('ticket_id', 'target_ticket_id');
+            // $table->renameColumn('ticket_id', 'target_ticket_id');
         });
     }
 
@@ -24,7 +24,7 @@ return new class extends Migration
     {
         Schema::table('logs', function (Blueprint $table) {
             $table->renameColumn('target_room_id', 'room_id');
-            $table->renameColumn('target_ticket_id', 'ticket_id');
+            // $table->renameColumn('target_ticket_id', 'ticket_id');
         });
     }
 };
