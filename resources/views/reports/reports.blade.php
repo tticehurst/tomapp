@@ -11,7 +11,7 @@
             </div>
         </x-slot>
 
-        <ul class="list rounded-box bg-base-100 shadow-md">
+        <ul class="list rounded-box bg-base-100">
             @forelse ($reports as $key => $report)
                 <li class="list-row items-center transition-colors hover:bg-base-200/60">
                     {{-- Icon --}}
