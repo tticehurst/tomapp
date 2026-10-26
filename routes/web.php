@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
+use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\SetupController;
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
@@ -51,6 +52,11 @@ Route::middleware(['auth', 'ldap', 'role_or_permission:admin|access admin'])->gr
 
 Route::middleware(['auth', 'permission:access inventory'])->group(function () {
     Route::get('/inventory', fn () => view('inventory.inventory'))->name('inventory');
+});
+
+Route::middleware(['auth', 'permission:access reports'])->group(function () {
+    Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
+    Route::post('/reports/{report}', [ReportsController::class, 'generate'])->name('reports.generate');
 });
 
 Route::middleware(['auth'])->group(function () {

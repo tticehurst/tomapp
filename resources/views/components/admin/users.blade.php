@@ -10,14 +10,12 @@
     <ul>
         @foreach ($users as $user)
             <div class="flex flex-wrap gap-1 justify-start">
-                {{-- @foreach ($user->accessLevel->toArray() as $key => $value)
-                    @if (str_starts_with($key, 'access_'))
-                        <div
-                            class="badge badge-sm gap-1 {{ $value === 1 ? 'badge-success' : 'badge-ghost opacity-50' }}">
-                            <span>{{ Str::headline(str_replace('access_', '', $key)) }}</span>
-                        </div>
-                    @endif
-                @endforeach --}}
+                @foreach ($permissions as $permission)
+                    <div
+                        class="badge badge-sm gap-1 {{ $user->hasPermissionTo($permission) ? 'badge-success' : 'badge-ghost opacity-50' }}">
+                        <span>{{ Str::headline($permission) }}</span>
+                    </div>
+                @endforeach
 
                 @if ($user->ldap)
                     <div class="badge badge-sm gap-1 badge-info">
@@ -33,7 +31,8 @@
 
                     <div class="min-w-0">
                         <div class="font-semibold truncate">
-                            {{ $user->name }}{{ $user->ldap ? '@' . $domain : '' }}
+                            {{ $user->name }}{{ $user->ldap ? "@$domain" : '' }} ::
+                            ({{ implode(',', $user->allRoles()) }})
                         </div>
                         <x-copy-text-tooltip text="{{ $user->email }}"></x-copy-text-tooltip>
                     </div>

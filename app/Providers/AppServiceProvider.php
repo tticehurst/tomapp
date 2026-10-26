@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
+use function defined;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -24,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (! defined('K_PATH_FONTS')) {
+            define('K_PATH_FONTS', resource_path('pdf-fonts'));
+        }
         if (Str::contains(config('app.url'), 'https')) {
             URL::forceScheme('https');
         } else {
