@@ -34,7 +34,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-php-composer
 
@@ -58,7 +58,7 @@ jobs:
       # Only ever commit back to master from a master run. PR and
       # manual runs on other branches just publish the image as an artifact.
       - name: Upload ERD artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: erd-graph
           path: graph.png
