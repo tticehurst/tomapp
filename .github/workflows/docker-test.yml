@@ -12,6 +12,10 @@ jobs:
   build-and-smoke-test:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
+    env:
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
 
     steps:
       - name: Checkout
@@ -50,6 +54,9 @@ jobs:
             -v "${{ github.workspace }}/.env.production:/var/www/html/.env" \
             -e APP_KEY="${{ steps.appkey.outputs.value }}" \
             -e APP_URL="http://localhost:8080" \
+            -e CACHE_STORE=array \
+            -e SESSION_DRIVER=array \
+            -e QUEUE_CONNECTION=sync \
             app:smoke
 
       - name: Wait for app to be ready

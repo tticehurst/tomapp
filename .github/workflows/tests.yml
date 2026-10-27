@@ -19,6 +19,10 @@ jobs:
     name: Unit & Feature Tests
     runs-on: ubuntu-26.04
     timeout-minutes: 20
+    env:
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
     steps:
       - uses: actions/checkout@v7
 

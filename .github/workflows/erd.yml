@@ -32,6 +32,10 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+    env:
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
