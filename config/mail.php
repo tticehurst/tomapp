@@ -112,7 +112,7 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => 'NOREPLY'.env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'name' => 'NOREPLY - '.env('APP_NAME', 'Laravel'),
     ],
 
 ];
