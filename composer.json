@@ -79,7 +79,7 @@
             "@composer ldap:up",
             "bash -c 'until ldapsearch -H ldap://127.0.0.1:3389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
-            "bash -c 'php artisan test --coverage --ansi --min=70; EXIT=$?; composer ldap:down; exit $EXIT'"
+            "bash -c 'php artisan test --coverage --ansi --min=80; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "test-dusk": [
             "@composer ldap:down",
