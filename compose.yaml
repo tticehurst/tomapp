@@ -14,3 +14,8 @@ services:
         volumes:
             - ./docker_data:/var/www/html/database/data
             - ./docker_data/.env:/var/www/html/.env
+
+    redis:
+        image: redis:alpine
+        container_name: tomapp-redis
+        restart: unless-stopped
