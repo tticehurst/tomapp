@@ -33,7 +33,7 @@ FROM dunglas/frankenphp:1-php8.5-alpine
 
 # install-php-extensions is already bundled in this image
 RUN apk add --no-cache curl tini su-exec \
-    && install-php-extensions gd ldap bcmath zip pcntl \
+    && install-php-extensions gd ldap bcmath zip pcntl redis \
     && mkdir -p /data/caddy /config/caddy \
     && chown -R www-data:www-data /data /config
 
