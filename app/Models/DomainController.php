@@ -56,29 +56,81 @@ class DomainController extends Model
     public function getRooms(): Collection
     {
         $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;
+
         $connection = Container::getConnection($this->domain_name);
-        $computers = collect($connection->query()
-            ->in($baseOu)
-            ->where('objectClass', $this->directory_type === 'activedirectory' ? 'computer' : 'device')
-            ->recursive()
-            ->get());
 
-        $computerCountByOu = $computers
-            ->groupBy(fn ($computer) => strtolower(implode(',', array_slice(explode(',', $computer['dn']), 1))));
+        $normaliseDn = static fn (string $dn): string => strtolower(
+            preg_replace('/\s*,\s*/', ',', trim($dn)) ?? trim($dn)
+        );
 
-        return collect($connection->query()
-            ->in($baseOu)
-            ->where('objectClass', 'organizationalUnit')
-            ->recursive()
-            ->get())
-            ->reject(fn (array $ou): bool => strtolower($ou['dn']) === strtolower($baseOu))
-            ->reject(fn (array $ou): bool => ! $computerCountByOu->has(strtolower($ou['dn'])))
-            ->map(fn (array $ou): array => [
-                'dn' => (string) ($ou['dn'] ?? ''),
-                'objectClass' => array_values(array_map('strval', (array) ($ou['objectclass'] ?? $ou['objectClass'] ?? []))),
-                'name' => (string) ($ou['ou'][0] ?? $ou['cn'][0] ?? $ou['name'][0] ?? 'Unknown'),
-                'computer_count' => $computerCountByOu->get(strtolower((string) ($ou['dn'] ?? '')), collect())->count(),
-            ])
+        $computers = collect(
+            $connection->query()
+                ->in($baseOu)
+                ->where(
+                    'objectClass',
+                    $this->directory_type === 'activedirectory'
+                        ? 'computer'
+                        : 'device'
+                )
+                ->recursive()
+                ->get()
+        );
+
+        // Group computers by their immediate parent OU.
+        $computerCountByOu = $computers->groupBy(
+            static function (array $computer) use ($normaliseDn): string {
+                $dnParts = explode(',', (string) ($computer['dn'] ?? ''));
+
+                array_shift($dnParts);
+
+                return $normaliseDn(implode(',', $dnParts));
+            }
+        );
+
+        return collect(
+            $connection->query()
+                ->in($baseOu)
+                ->where('objectClass', 'organizationalUnit')
+                ->recursive()
+                ->get()
+        )
+            // The base OU is a container, not a room.
+            ->reject(
+                fn (array $ou): bool => $normaliseDn((string) ($ou['dn'] ?? '')) ===
+                    $normaliseDn($baseOu)
+            )
+            // Only include OUs with computers directly inside them.
+            ->filter(
+                fn (array $ou): bool => $computerCountByOu->has(
+                    $normaliseDn((string) ($ou['dn'] ?? ''))
+                )
+            )
+            ->map(
+                fn (array $ou): array => [
+                    'dn' => (string) ($ou['dn'] ?? ''),
+                    'objectClass' => array_values(
+                        array_map(
+                            'strval',
+                            (array) ($ou['objectclass'] ?? $ou['objectClass'] ?? [])
+                        )
+                    ),
+                    'name' => (string) (
+                        $ou['ou'][0]
+                        ?? $ou['cn'][0]
+                        ?? $ou['name'][0]
+                        ?? 'Unknown'
+                    ),
+                    'description' => (string) (
+                        $ou['description'][0] ?? ''
+                    ),
+                    'computer_count' => $computerCountByOu
+                        ->get(
+                            $normaliseDn((string) ($ou['dn'] ?? '')),
+                            collect()
+                        )
+                        ->count(),
+                ]
+            )
             ->values();
     }
 }

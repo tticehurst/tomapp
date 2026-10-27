@@ -8,12 +8,13 @@ return [
         'access inventory',
         'access reports',
         // reports
-        'reports rooms',
+        'reports:rooms',
+        'reports:my students',
     ],
 
     // Role => permissions. Use ['*'] for "all permissions"
     'roles' => [
         'admin' => ['*'],
-        'lecturer' => ['access reports'],
+        'lecturer' => ['access reports', 'reports:my students'],
     ],
 ];

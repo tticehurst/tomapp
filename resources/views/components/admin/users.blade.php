@@ -10,13 +10,14 @@
     <ul>
         @foreach ($users as $user)
             <div class="flex flex-wrap gap-1 justify-start">
-                @foreach ($permissions as $permission)
-                    <div
-                        class="badge badge-sm gap-1 {{ $user->hasPermissionTo($permission) ? 'badge-success' : 'badge-ghost opacity-50' }}">
-                        <span>{{ Str::headline($permission) }}</span>
-                    </div>
-                @endforeach
-
+                <div class="flex items-center gap-1.5 overflow-x-auto max-w-full whitespace-nowrap py-1">
+                    @foreach ($permissions as $permission)
+                        <div
+                            class="badge badge-sm gap-1 {{ $user->hasPermissionTo($permission) ? 'badge-success' : 'badge-ghost opacity-50' }}">
+                            <span>{{ $permission }}</span>
+                        </div>
+                    @endforeach
+                </div>
                 @if ($user->ldap)
                     <div class="badge badge-sm gap-1 badge-info">
                         <span>LDAP</span>
@@ -30,9 +31,13 @@
                     </div>
 
                     <div class="min-w-0">
-                        <div class="font-semibold truncate">
-                            {{ $user->name }}{{ $user->ldap ? "@$domain" : '' }} ::
-                            ({{ implode(',', $user->allRoles()) }})
+                        <div class="font-semibold truncate flex flex-row gap-2">
+                            <span>
+                                {{ $user->name }}{{ $user->ldap ? "@$domain" : '' }}
+                            </span>
+                            @foreach ($user->getRoleNames() as $role)
+                                <span class="badge badge-sm badge-outline">{{ $role }}</span>
+                            @endforeach
                         </div>
                         <x-copy-text-tooltip text="{{ $user->email }}"></x-copy-text-tooltip>
                     </div>

@@ -77,7 +77,7 @@ class ReportsController extends Controller
 
         return response($raw, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=\"$filename\"",
+            'Content-Disposition' => "inline; filename=\"$filename\"",
             'Content-Length' => strlen($raw),
         ]);
     }

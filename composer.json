@@ -69,6 +69,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
+            "@php artisan cache:clear redis",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev -- --host 100.104.109.124\" --names=server,queue,logs,vite --kill-others"
         ],
         "ldap:up": "docker compose -f tests/ldapmock/compose.yaml up -d ldap",
@@ -78,7 +79,7 @@
             "@composer ldap:up",
             "bash -c 'until ldapsearch -H ldap://127.0.0.1:3389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
-            "bash -c 'php artisan test --coverage --ansi --min=70; EXIT=$?; composer ldap:down; exit $EXIT'"
+            "bash -c 'php artisan test --coverage --ansi --min=80; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "test-dusk": [
             "@composer ldap:down",

@@ -5,6 +5,8 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use Database\Factories\UserFactory;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +21,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by', 'ldap'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
@@ -36,22 +38,6 @@ class User extends Authenticatable
             'password' => 'hashed',
             'logged_in_at' => 'datetime',
         ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    public function allPermissions(): array
-    {
-        return $this->getAllPermissions()->pluck('name')->toArray();
-    }
-
-    /**
-     * @return list<string>
-     */
-    public function allRoles(): array
-    {
-        return $this->getRoleNames()->toArray();
     }
 
     /**
@@ -85,9 +71,11 @@ class User extends Authenticatable
                 $uuid = $user->email ?? Str::uuid();
                 $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
             }
-
         });
 
+        static::created(function (User $user) {
+            event(new Registered($user));
+        });
         static::updating(function (User $user) {
             $user->updated_by = Auth::user()?->id;
         });

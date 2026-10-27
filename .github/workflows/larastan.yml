@@ -27,6 +27,10 @@ jobs:
     name: Pint
     runs-on: ubuntu-26.04
     timeout-minutes: 10
+    env:
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
     steps:
       - uses: actions/checkout@v7
 
@@ -39,6 +43,10 @@ jobs:
     name: Larastan
     runs-on: ubuntu-26.04
     timeout-minutes: 15
+    env:
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
     steps:
       - uses: actions/checkout@v7
 
