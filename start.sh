@@ -28,6 +28,7 @@ cd "$APP"
 
 run php artisan migrate --force --no-interaction
 run php artisan optimize:clear
+run php artisan config:clear
 run php artisan config:cache
 run php artisan route:cache
 run php artisan view:cache

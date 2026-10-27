@@ -14,12 +14,6 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
-    'trusted_proxies' => array_filter(
-        array_map(
-            'trim',
-            explode(',', env('TRUSTED_PROXIES', ''))
-        )
-    ),
 
     /*
         |--------------------------------------------------------------------------
@@ -106,10 +100,10 @@ return [
     'key' => env('APP_KEY'),
 
     'previous_keys' => [
-            ...array_filter(
-                explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
-            ),
-        ],
+        ...array_filter(
+            explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
+        ),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -125,8 +119,8 @@ return [
     */
 
     'maintenance' => [
-            'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
-            'store' => env('APP_MAINTENANCE_STORE', 'database'),
+        'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
+        'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
 ];
