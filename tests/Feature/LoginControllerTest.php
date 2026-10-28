@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LdapRecord\Auth\BindException;
@@ -232,5 +233,27 @@ class LoginControllerTest extends TestCase
         $response->assertSessionHasErrors([
             'username' => 'LDAP authentication failed. Please check your bind.',
         ]);
+    }
+
+    public function test_local_login_when_local_auth_disabled_is_denied(): void
+    {
+        Setting::set('local_auth_enabled', false);
+
+        $localUser = User::factory()->create([
+            'password' => bcrypt('password'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $localUser->email,
+            'password' => 'password',
+            'auth_type' => 'local',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors();
+        $this->assertEquals(
+            'Local authentication is currently disabled.',
+            session('errors')->first()
+        );
     }
 }
