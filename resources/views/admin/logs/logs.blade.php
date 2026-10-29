@@ -74,7 +74,7 @@
                                         {{ $log->actor->name }}
                                     </a>
                                 @else
-                                    <span>Deleted User</span>
+                                    <span class="text-base-content/50 line-through">Deleted User</span>
                                 @endif
 
                                 <p class="text-sm ml-1">{{ $log->log_content }}</p>
