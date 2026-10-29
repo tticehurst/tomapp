@@ -4,10 +4,9 @@ namespace App\Ldap\Rules;
 
 use App\Models\Setting;
 use Illuminate\Database\Eloquent\Model as Eloquent;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use LdapRecord\Laravel\Auth\Rule;
-use LdapRecord\Models\ActiveDirectory\Group;
+use LdapRecord\Models\Entry;
 use LdapRecord\Models\Model as LdapModel;
 
 class OnlyLoginGroup implements Rule
@@ -17,57 +16,55 @@ class OnlyLoginGroup implements Rule
         $name = trim((string) Setting::get('login_group'));
 
         if ($name === '') {
-            $this->deny('Login is not configured. Please contact IT.');
+            $this->deny('Login group is not configured');
         }
 
         $groupDn = $this->resolveGroupDn($name);
 
         if ($groupDn === null) {
-            $this->deny('Login is not configured. Please contact IT.');
+            $this->deny("Group \"$name\" does not exist in the directory.");
         }
 
-        $isMember = Group::query()
-            ->setDn($groupDn)
-            ->rawFilter('(member:1.2.840.113556.1.4.1941:='.ldap_escape($user->getDn(), '', LDAP_ESCAPE_FILTER).')')
-            ->read()
-            ->exists();
-
-        if (! $isMember) {
+        if (! $this->isMember($user, $groupDn)) {
             $this->deny("Your account is not a member of the {$name} group.");
         }
 
         return true;
     }
 
+    private function resolveGroupDn(string $name): ?string
+    {
+        $n = ldap_escape($name, '', LDAP_ESCAPE_FILTER);
+
+        $filter = "(&(|(objectClass=group)(objectClass=groupOfNames)(objectClass=groupOfUniqueNames))(|(cn=$n)(sAMAccountName=$n)))";
+
+        return Entry::query()->rawFilter($filter)->first()?->getDn();
+    }
+
+    private function isMember(LdapModel $user, string $groupDn): bool
+    {
+        $dn = ldap_escape($user->getDn(), '', LDAP_ESCAPE_FILTER);
+
+        $filter = $this->isActiveDirectory()
+            ? "(member:1.2.840.113556.1.4.1941:=$dn)"
+            : "(|(member=$dn)(uniqueMember=$dn))";
+
+        return Entry::query()
+            ->setDn($groupDn)
+            ->rawFilter($filter)
+            ->read()
+            ->exists();
+    }
+
+    private function isActiveDirectory(): bool
+    {
+        return strtolower(trim((string) Setting::get('directory_type'))) === 'activedirectory';
+    }
+
     private function deny(string $message): never
     {
         throw ValidationException::withMessages([
-            'username' => $message, // must match your login form's field name
+            'username' => $message,
         ]);
-    }
-
-    private function resolveGroupDn(string $name): ?string
-    {
-        $key = 'ldap.login_group_dn.'.sha1(strtolower($name));
-
-        $cached = Cache::get($key);
-
-        if (is_string($cached)) {
-            return $cached;
-        }
-        $groups = Group::query()
-            ->where('samaccountname', '=', $name)
-            ->get();
-
-        if ($groups->count() !== 1) {
-            return null;
-        }
-
-        $dn = $groups->first()->getDn();
-
-        // Only cache successes, so a typo or a group created later is picked up immediately.
-        Cache::put($key, $dn, now()->addMinutes(10));
-
-        return $dn;
     }
 }
