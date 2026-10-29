@@ -91,6 +91,7 @@ class DomainControllerModelTest extends TestCase
         );
 
         $connection = Mockery::mock(Connection::class);
+        $connection->shouldReceive('setDispatcher');
         $connection->shouldReceive('query')->andReturn($builder);
 
         Container::addConnection($connection, $dc->domain_name);
