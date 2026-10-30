@@ -33,7 +33,15 @@
                         @if ($user->ldap)
                             <span class="badge badge-info badge-sm">LDAP</span>
                         @endif
+
+
                     </div>
+                    <div class="flex items-center gap-2 mt-1">
+                        @foreach ($user->getRoleNames() as $role)
+                            <span class="badge badge-sm badge-outline">{{ $role }}</span>
+                        @endforeach
+                    </div>
+
                 </div>
             </div>
 
