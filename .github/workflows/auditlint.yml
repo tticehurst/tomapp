@@ -1,5 +1,4 @@
----
-name: Larastan
+name: Audit and Lint
 
 on:
   push:
@@ -9,6 +8,8 @@ on:
       - "app/**"
       - "routes/**"
       - "tests/**"
+      - "composer.json"
+      - "composer.lock"
   pull_request:
   workflow_dispatch:
 
@@ -23,8 +24,21 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  audit:
+    name: Composer Audit
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-php-composer
+
+      - name: Run Composer Audit
+        run: composer audit
+
   pint:
     name: Pint
+    needs: audit
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     env:
@@ -41,6 +55,7 @@ jobs:
 
   larastan:
     name: Larastan
+    needs: audit
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
