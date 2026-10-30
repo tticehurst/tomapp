@@ -2,7 +2,18 @@
     <x-slot name="header">LDAP settings</x-slot>
 
     <div class="m-0 divider"></div>
-    <form method="POST" action="{{ route('admin.ldap.update') }}" class="flex flex-col gap-3">
+    <form method="POST" action="{{ route('admin.ldap.update') }}" class="flex flex-col gap-3"
+        x-data="{
+            useTls: @js((bool) old('use_tls', $ldapSettings->use_tls)),
+            useStarttls: @js((bool) old('use_starttls', $ldapSettings->use_starttls)),
+            transportError: '',
+        }" x-init="if (useTls) useStarttls = false" @submit.prevent="
+            if (!useTls && !useStarttls) {
+                transportError = 'Select either LDAPS or StartTLS.';
+                return;
+            }
+            $el.submit();
+        ">
         @csrf
         @method('PATCH')
 
@@ -61,19 +72,6 @@
             @enderror
         </div>
 
-        <div class="form-control gap-1">
-            <label class="label py-0" for="ldap-directory-type">
-                <span class="label-text text-xs font-medium">Directory Type</span>
-            </label>
-            <select id="ldap-directory-type" name="directory_type" class="select select-bordered select-sm w-full">
-                @foreach (['activedirectory' => 'Active Directory', 'openldap' => 'OpenLDAP'] as $value => $label)
-                    <option value="{{ $value }}" @selected(old('directory_type', $ldapSettings->directory_type) === $value)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
         <div class="flex flex-col gap-2">
             @foreach ([
                 'use_tls' => 'Use LDAPS',
@@ -81,14 +79,25 @@
                 'skip_certificate_verification' => 'Skip certificate verification',
             ] as $field => $label)
                 <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="hidden" name="{{ $field }}" value="0" />
+                    @if ($field !== 'skip_certificate_verification')
+                        <input type="hidden" name="{{ $field }}" value="0" x-bind:disabled="{{ $field === 'use_tls' ? 'useTls' : 'useStarttls' }}" />
+                    @endif
                     <input type="checkbox" name="{{ $field }}" value="1"
                         class="checkbox checkbox-sm @if ($field === 'skip_certificate_verification') checkbox-warning @endif"
+                        @if ($field === 'use_tls')
+                            x-model="useTls" @change="if (useTls) useStarttls = false; transportError = ''"
+                        @elseif ($field === 'use_starttls')
+                            x-model="useStarttls" @change="if (useStarttls) useTls = false; transportError = ''"
+                        @endif
                         @checked((int) old($field, $ldapSettings->{$field}) === 1) />
                     <span class="label-text text-xs">{{ $label }}</span>
                 </label>
             @endforeach
         </div>
+        <p class="text-error text-xs" x-show="transportError" x-text="transportError"></p>
+        @error('use_tls')
+            <p class="text-error text-xs">{{ $message }}</p>
+        @enderror
 
         <button type="submit" class="btn btn-primary btn-sm mt-1">Save LDAP Settings</button>
     </form>

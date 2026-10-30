@@ -16,11 +16,30 @@ class LdapConnectionManager
      */
     protected const int STATUS_CACHE_SECONDS = 300;
 
-    protected const string STATUS_CACHE_KEY = 'ldap_connection_status';
-
     public static function clearCachedStatus(): void
     {
-        Cache::forget(static::STATUS_CACHE_KEY);
+        Cache::forget('ldap_connection_status');
+
+        if ($dc = DomainController::first()) {
+            Cache::forget(static::statusCacheKey($dc));
+        }
+    }
+
+    protected static function statusCacheKey(?DomainController $dc): string
+    {
+        return $dc
+            ? 'ldap_connection_status_'.hash('sha256', serialize([
+                $dc->updated_at?->format('c'),
+                $dc->ip_address,
+                $dc->port,
+                $dc->domain_name,
+                $dc->username,
+                $dc->password,
+                $dc->use_tls,
+                $dc->use_starttls,
+                $dc->skip_certificate_verification,
+            ]))
+            : 'ldap_connection_status';
     }
 
     public static function registerFromDatabase(): void
@@ -60,12 +79,15 @@ class LdapConnectionManager
      */
     public static function getCachedStatus(bool $forceRefresh = false): array
     {
+        $dc = DomainController::first();
+        $cacheKey = static::statusCacheKey($dc);
+
         if ($forceRefresh) {
-            Cache::forget(static::STATUS_CACHE_KEY);
+            Cache::forget($cacheKey);
         }
 
         return Cache::remember(
-            static::STATUS_CACHE_KEY,
+            $cacheKey,
             static::STATUS_CACHE_SECONDS,
             fn () => static::checkConnection()
         );
@@ -86,7 +108,7 @@ class LdapConnectionManager
                 'error' => 'No domain controller configured.',
                 'checked_at' => now()->toIso8601String(),
             ];
-            Cache::put(static::STATUS_CACHE_KEY, $result, static::STATUS_CACHE_SECONDS);
+            Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
 
             return $result;
         }
@@ -109,7 +131,7 @@ class LdapConnectionManager
             ];
         }
 
-        Cache::put(static::STATUS_CACHE_KEY, $result, static::STATUS_CACHE_SECONDS);
+        Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
 
         return $result;
     }

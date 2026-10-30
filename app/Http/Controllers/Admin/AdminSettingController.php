@@ -47,8 +47,19 @@ class AdminSettingController extends Controller
             'use_tls' => ['sometimes', 'boolean'],
             'use_starttls' => ['sometimes', 'boolean'],
             'skip_certificate_verification' => ['sometimes', 'boolean'],
-            'directory_type' => ['required', 'string', 'in:openldap,activedirectory'],
         ]);
+
+        if (($validated['use_tls'] ?? false) && ($validated['use_starttls'] ?? false)) {
+            return back()->withInput()->withErrors([
+                'use_tls' => 'Choose either LDAPS or StartTLS, not both.',
+            ]);
+        }
+
+        if (! ($validated['use_tls'] ?? false) && ! ($validated['use_starttls'] ?? false)) {
+            return back()->withInput()->withErrors([
+                'use_tls' => 'Select either LDAPS or StartTLS.',
+            ]);
+        }
 
         $domainController = DomainController::firstOrFail();
         $password = $validated['ldap_password'] ?? $domainController->password;
@@ -67,21 +78,11 @@ class AdminSettingController extends Controller
             $connection->connect();
             $detectedDirectoryType = NewLdapConnection::detectDirectoryType($connection);
 
-            if ($detectedDirectoryType !== $validated['directory_type']) {
-                return back()->withInput()->withErrors([
-                    'directory_type' => sprintf(
-                        'The LDAP server is detected as %s, but %s was selected.',
-                        $detectedDirectoryType === 'activedirectory' ? 'Active Directory' : 'OpenLDAP',
-                        $validated['directory_type'] === 'activedirectory' ? 'Active Directory' : 'OpenLDAP',
-                    ),
-                ]);
-            }
-
             $newDirectoryUsers = null;
             if ($domainController->domain_name !== $validated['domain_name']) {
                 $newDirectoryUsers = NewLdapConnection::getUserIdentifiers(
                     $connection,
-                    $validated['directory_type']
+                    $detectedDirectoryType
                 );
             }
         } catch (BindException) {
@@ -110,7 +111,7 @@ class AdminSettingController extends Controller
             'use_tls' => (bool) ($validated['use_tls'] ?? false),
             'use_starttls' => (bool) ($validated['use_starttls'] ?? false),
             'skip_certificate_verification' => (bool) ($validated['skip_certificate_verification'] ?? false),
-            'directory_type' => $validated['directory_type'],
+            'directory_type' => $detectedDirectoryType,
             'updated_by' => Auth::id(),
         ]);
 

@@ -61,12 +61,12 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 3636,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
+            'use_tls' => true,
             'skip_certificate_verification' => true,
-            'directory_type' => 'openldap',
         ]);
 
         $response->assertRedirect(route('admin'));
@@ -74,10 +74,11 @@ class AdminSettingControllerTest extends TestCase
 
         $domainController = DomainController::firstOrFail();
         $this->assertSame('127.0.0.1', $domainController->ip_address);
-        $this->assertSame(3389, $domainController->port);
-        $this->assertFalse($domainController->use_tls);
+        $this->assertSame(3636, $domainController->port);
+        $this->assertTrue($domainController->use_tls);
         $this->assertFalse($domainController->use_starttls);
         $this->assertTrue($domainController->skip_certificate_verification);
+        $this->assertSame('openldap', $domainController->directory_type);
         $this->assertSame('Passw0rd', $domainController->password);
     }
 
@@ -89,10 +90,11 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => $domainController->ip_address,
-            'port' => $domainController->port,
+            'port' => 3636,
             'domain_name' => $domainController->domain_name,
             'username' => $domainController->username,
-            'directory_type' => $domainController->directory_type,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
         ]);
 
         $response->assertRedirect(route('admin'));
@@ -107,11 +109,12 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 3636,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'invalid-password',
-            'directory_type' => 'openldap',
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
         ]);
 
         $response->assertSessionHasErrors([
@@ -120,22 +123,42 @@ class AdminSettingControllerTest extends TestCase
         $this->assertSame($existingAddress, DomainController::firstOrFail()->ip_address);
     }
 
-    public function test_directory_type_must_match_the_detected_ldap_server(): void
+    public function test_ldaps_and_starttls_cannot_both_be_enabled(): void
     {
         $this->actAsAdminUser();
         $domainController = DomainController::firstOrFail();
 
         $response = $this->patch(route('admin.ldap.update'), [
-            'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'ip_address' => $domainController->ip_address,
+            'port' => $domainController->port,
             'domain_name' => $domainController->domain_name,
             'username' => $domainController->username,
             'ldap_password' => $domainController->password,
-            'directory_type' => 'activedirectory',
+            'use_tls' => true,
+            'use_starttls' => true,
         ]);
 
-        $response->assertSessionHasErrors('directory_type');
-        $this->assertSame('openldap', DomainController::firstOrFail()->directory_type);
+        $response->assertSessionHasErrors([
+            'use_tls' => 'Choose either LDAPS or StartTLS, not both.',
+        ]);
+    }
+
+    public function test_a_transport_must_be_selected(): void
+    {
+        $this->actAsAdminUser();
+        $domainController = DomainController::firstOrFail();
+
+        $response = $this->patch(route('admin.ldap.update'), [
+            'ip_address' => $domainController->ip_address,
+            'port' => $domainController->port,
+            'domain_name' => $domainController->domain_name,
+            'username' => $domainController->username,
+            'ldap_password' => $domainController->password,
+        ]);
+
+        $response->assertSessionHasErrors([
+            'use_tls' => 'Select either LDAPS or StartTLS.',
+        ]);
     }
 
     public function test_changing_domains_deletes_unmatched_ldap_users(): void
@@ -149,11 +172,12 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 3636,
             'domain_name' => 'dc=other,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'directory_type' => 'openldap',
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
         ]);
 
         $response->assertRedirect(route('admin'));
