@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\LoggerService;
 use Com\Tecnick\Pdf\Tcpdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -13,11 +14,27 @@ use function strlen;
 
 class ReportsController extends Controller
 {
+    /**
+     * @return array<string, array{
+     *     name: string,
+     *     description: string,
+     *     roles?: list<string>,
+     *     permission?: string
+     * }>
+     */
     private function reports(): array
     {
         return config('reports');
     }
 
+    /**
+     * @param  array{
+     *     name: string,
+     *     description: string,
+     *     roles?: list<string>,
+     *     permission?: string
+     * }  $report
+     */
     private function canView(User $user, array $report): bool
     {
         $roles = $report['roles'] ?? [];
@@ -44,7 +61,7 @@ class ReportsController extends Controller
         return view('reports.reports', compact('reports'));
     }
 
-    public function generate(Request $request, string $report)
+    public function generate(Request $request, string $report): Response|RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();

@@ -10,6 +10,7 @@ use LdapRecord\Connection;
 use LdapRecord\Container;
 use LdapRecord\Query\Builder;
 use Mockery;
+use Mockery\MockInterface;
 use Tests\TestCase;
 
 class DomainControllerModelTest extends TestCase
@@ -90,6 +91,7 @@ class DomainControllerModelTest extends TestCase
             [['dn' => 'ou=lab1,'.$baseOu, 'ou' => ['lab1'], 'objectclass' => ['organizationalUnit']]],
         );
 
+        /** @var MockInterface&Connection $connection */
         $connection = Mockery::mock(Connection::class);
         $connection->shouldReceive('setDispatcher');
         $connection->shouldReceive('query')->andReturn($builder);

@@ -53,7 +53,7 @@ class DomainController extends Model
         );
     }
 
-    /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, computer_count: int}> */
+    /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, description: string, computer_count: int}> */
     public function getRooms(): Collection
     {
         $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;
