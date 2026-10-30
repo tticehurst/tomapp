@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\LoggerService;
 use Com\Tecnick\Pdf\Tcpdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -50,7 +51,13 @@ class ReportsController extends Controller
 
         $definition = $this->reports()[$report] ?? abort(404);
 
-        abort_unless($this->canView($user, $definition), 403);
+        if (! $this->canView($user, $definition)) {
+            LoggerService::reportGenerateFail($user, $report);
+
+            abort(403);
+        }
+
+        LoggerService::reportGenerate($user, $report);
 
         return match ($report) {
             'demo' => $this->generateDemoReport($user),

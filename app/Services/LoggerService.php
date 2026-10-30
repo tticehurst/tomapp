@@ -5,13 +5,35 @@ namespace App\Services;
 use App\Models\Log;
 use App\Models\User;
 
-class Logger
+class LoggerService
 {
     public static function login(User $user): Log
     {
         return Log::create([
             'log_content' => 'User logged in',
             'action' => 'login',
+            'actor_id' => $user->id,
+            'ldap' => $user->ldap ?? false,
+        ]);
+    }
+
+    public static function reportGenerate(User $user, string $report): string
+    {
+
+        return Log::create([
+            'log_content' => "User generated report: $report",
+            'action' => 'report_generate_success',
+            'actor_id' => $user->id,
+            'ldap' => $user->ldap ?? false,
+        ]);
+    }
+
+    public static function reportGenerateFail(User $user, string $report): string
+    {
+
+        return Log::create([
+            'log_content' => "User failed to generate report: $report",
+            'action' => 'report_generate_fail',
             'actor_id' => $user->id,
             'ldap' => $user->ldap ?? false,
         ]);

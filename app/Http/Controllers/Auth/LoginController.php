@@ -7,7 +7,7 @@ use App\Ldap\LdapUser;
 use App\Models\DomainController;
 use App\Models\Setting;
 use App\Models\User;
-use App\Services\Logger;
+use App\Services\LoggerService as Logger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
