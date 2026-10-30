@@ -234,7 +234,7 @@
                         <div class="card-body p-6">
                             <div class="flex items-center justify-between mb-4">
                                 <h3 class="text-lg font-bold flex items-center gap-2">
-                                    Edit Roles (TODO!!!)
+                                    Edit Roles
                                 </h3>
                             </div>
                             <form method="POST" action="{{ route('admin.user.roles', $user) }}"

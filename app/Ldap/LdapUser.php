@@ -34,4 +34,15 @@ class LdapUser extends Model implements Authenticatable
             });
         }
     }
+
+    public function getStableIdentifier(): ?string
+    {
+        if (DomainController::value('directory_type') === 'activedirectory') {
+            return $this->getConvertedGuid($this->getFirstAttribute('objectguid'));
+        }
+
+        $identifier = $this->getFirstAttribute('entryuuid');
+
+        return is_scalar($identifier) ? (string) $identifier : null;
+    }
 }

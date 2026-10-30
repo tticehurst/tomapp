@@ -18,6 +18,11 @@ class LdapConnectionManager
 
     protected const string STATUS_CACHE_KEY = 'ldap_connection_status';
 
+    public static function clearCachedStatus(): void
+    {
+        Cache::forget(static::STATUS_CACHE_KEY);
+    }
+
     public static function registerFromDatabase(): void
     {
         $dc = DomainController::first();

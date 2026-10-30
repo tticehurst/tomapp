@@ -18,5 +18,12 @@ objectClass: inetOrgPerson
 cn: First Last
 sn: First Last
 uid: first
-userPassword: Passw0rd
 mail: first.last@test.local
+userPassword: Passw0rd
+
+dn: cn=tomapp users,dc=test,dc=local
+objectClass: groupOfNames
+cn: tomapp users
+member: cn=testuser,ou=users,dc=test,dc=local
+member: cn=testuser_no_email,ou=users,dc=test,dc=local
+member: cn=First Last,ou=users,dc=test,dc=local

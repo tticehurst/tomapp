@@ -6,6 +6,10 @@ use App\Models\DomainController;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use LdapRecord\Connection;
+use LdapRecord\Container;
+use LdapRecord\Query\Builder;
+use Mockery;
 use Tests\TestCase;
 
 class DomainControllerModelTest extends TestCase
@@ -60,5 +64,45 @@ class DomainControllerModelTest extends TestCase
             $this->assertNotEmpty($room['name']);
             $this->assertGreaterThanOrEqual(1, $room['computer_count']);
         });
+    }
+
+    public function test_get_rooms_queries_for_computer_objects_on_active_directory(): void
+    {
+        $dc = DomainController::first();
+        $dc->directory_type = 'activedirectory';
+
+        $baseOu = 'OU=rooms,'.$dc->domain_name;
+        $objectClassFilters = [];
+
+        $builder = Mockery::mock(Builder::class);
+        $builder->shouldReceive('in')->with($baseOu)->andReturnSelf();
+        $builder->shouldReceive('recursive')->andReturnSelf();
+        $builder->shouldReceive('where')
+            ->andReturnUsing(function (string $field, string $value) use (&$objectClassFilters, $builder) {
+                $objectClassFilters[] = [$field, $value];
+
+                return $builder;
+            });
+
+        // 1st get() = computers, 2nd get() = organizational units
+        $builder->shouldReceive('get')->andReturn(
+            [['dn' => 'cn=pc1,ou=lab1,'.$baseOu, 'cn' => ['pc1']]],
+            [['dn' => 'ou=lab1,'.$baseOu, 'ou' => ['lab1'], 'objectclass' => ['organizationalUnit']]],
+        );
+
+        $connection = Mockery::mock(Connection::class);
+        $connection->shouldReceive('setDispatcher');
+        $connection->shouldReceive('query')->andReturn($builder);
+
+        Container::addConnection($connection, $dc->domain_name);
+
+        $rooms = $dc->getRooms();
+
+        $this->assertContains(['objectClass', 'computer'], $objectClassFilters);
+        $this->assertNotContains(['objectClass', 'device'], $objectClassFilters);
+
+        $this->assertCount(1, $rooms);
+        $this->assertSame('lab1', $rooms->first()['name']);
+        $this->assertSame(1, $rooms->first()['computer_count']);
     }
 }

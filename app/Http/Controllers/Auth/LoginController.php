@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use LdapRecord\Auth\BindException;
 use LdapRecord\LdapRecordException;
+use LdapRecord\Models\Model;
 
 class LoginController extends Controller
 {
@@ -58,6 +59,7 @@ class LoginController extends Controller
 
         try {
             $ldapProvider = Auth::createUserProvider('ldap');
+            /** @var Model|null $ldapUser */
             $ldapUser = $ldapProvider->retrieveByCredentials($credentials);
 
             if (! $ldapUser || ! $ldapProvider->validateCredentials($ldapUser, $credentials)) {
@@ -68,7 +70,9 @@ class LoginController extends Controller
                     ->withErrors(['username' => 'These credentials do not match our records.']);
             }
 
-            assert($ldapUser instanceof LdapUser);
+            if ($ldapUser) {
+                assert($ldapUser instanceof LdapUser);
+            }
 
             $email = $ldapUser->getFirstAttribute('mail');
 
@@ -87,9 +91,20 @@ class LoginController extends Controller
             }
 
             $name = $ldapUser->getName() ?? $data['username'];
+            $ldapIdentifier = $ldapUser->getStableIdentifier();
+            $existingUser = ($ldapIdentifier
+                ? User::where('ldap_identifier', $ldapIdentifier)->first()
+                : null) ?? User::where('email', $email)->first();
+
+            if ($existingUser && ! $existingUser->ldap) {
+                return back()
+                    ->withInput($request->only('username', 'auth_type'))
+                    ->withErrors(['username' => 'An account with this email already exists. Please use local authentication.']);
+            }
+
             $user = User::updateOrCreate(
-                ['email' => $email],
-                ['name' => $name, 'ldap' => true]
+                $existingUser ? ['id' => $existingUser->id] : ['email' => $email],
+                ['name' => $name, 'email' => $email, 'ldap' => true, 'ldap_identifier' => $ldapIdentifier]
             );
 
             Auth::login($user, $request->boolean('remember'));

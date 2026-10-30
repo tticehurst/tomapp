@@ -29,8 +29,9 @@ class AdminUserController extends Controller
         $settings = Setting::all();
         $domain = DomainController::first()->dnsDomain;
         $permissions = Permission::all()->pluck('name')->toArray();
+        $ldapSettings = DomainController::first();
 
-        return view('admin.admin', compact('users', 'settings', 'domain', 'permissions'));
+        return view('admin.admin', compact('users', 'settings', 'domain', 'permissions', 'ldapSettings'));
     }
 
     /**

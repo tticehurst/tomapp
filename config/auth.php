@@ -1,6 +1,7 @@
 <?php
 
 use App\Ldap\LdapUser;
+use App\Ldap\Rules\OnlyLoginGroup;
 use App\Models\User;
 
 return [
@@ -70,6 +71,7 @@ return [
         'ldap' => [
             'driver' => 'ldap',
             'model' => LdapUser::class,
+            'rules' => [OnlyLoginGroup::class],
         ],
 
         // 'users' => [
