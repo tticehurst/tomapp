@@ -50,6 +50,9 @@ Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])
     Route::patch('admin/settings', [AdminSettingController::class, 'update'])
         ->name('admin.settings.update'),
 
+    Route::patch('admin/ldap', [AdminSettingController::class, 'updateLdap'])
+        ->name('admin.ldap.update'),
+
     Route::resource('admin/user', AdminUserController::class)
         ->only(['edit', 'destroy'])
         ->names('admin.user'),

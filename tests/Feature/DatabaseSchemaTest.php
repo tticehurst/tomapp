@@ -59,6 +59,7 @@ class DatabaseSchemaTest extends TestCase
             'logged_in_at',
             'updated_by',
             'ldap',
+            'ldap_identifier',
         ];
 
         // Get the actual columns from the database

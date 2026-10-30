@@ -29,6 +29,7 @@ class DomainController extends Model
             'password' => 'encrypted',
             'use_starttls' => 'boolean',
             'use_tls' => 'boolean',
+            'skip_certificate_verification' => 'boolean',
         ];
     }
 

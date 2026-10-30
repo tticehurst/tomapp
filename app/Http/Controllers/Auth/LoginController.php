@@ -91,9 +91,20 @@ class LoginController extends Controller
             }
 
             $name = $ldapUser->getName() ?? $data['username'];
+            $ldapIdentifier = $ldapUser->getStableIdentifier();
+            $existingUser = ($ldapIdentifier
+                ? User::where('ldap_identifier', $ldapIdentifier)->first()
+                : null) ?? User::where('email', $email)->first();
+
+            if ($existingUser && ! $existingUser->ldap) {
+                return back()
+                    ->withInput($request->only('username', 'auth_type'))
+                    ->withErrors(['username' => 'An account with this email already exists. Please use local authentication.']);
+            }
+
             $user = User::updateOrCreate(
-                ['email' => $email],
-                ['name' => $name, 'ldap' => true]
+                $existingUser ? ['id' => $existingUser->id] : ['email' => $email],
+                ['name' => $name, 'email' => $email, 'ldap' => true, 'ldap_identifier' => $ldapIdentifier]
             );
 
             Auth::login($user, $request->boolean('remember'));

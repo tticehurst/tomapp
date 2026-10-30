@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by', 'ldap'])]
+#[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by', 'ldap', 'ldap_identifier'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -71,9 +71,14 @@ class User extends Authenticatable implements MustVerifyEmail
                 $uuid = $user->email ?? Str::uuid();
                 $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
             }
+
         });
 
-        static::created(function (User $user) {
+        static::created(function (User $user): void {
+            if (! $user->ldap && ! $user->ldap_identifier) {
+                $user->forceFill(['ldap_identifier' => (string) $user->id])->saveQuietly();
+            }
+
             event(new Registered($user));
         });
         static::updating(function (User $user) {

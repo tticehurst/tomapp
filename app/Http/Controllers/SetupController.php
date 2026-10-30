@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DomainController;
 use App\Models\Meta;
 use App\Models\User;
+use App\Services\NewLdapConnection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,16 +54,10 @@ class SetupController extends Controller
 
             $connection->connect();
 
-            // Detect directory type by querying the rootDSE.
-            // 'forestFunctionality' is an attribute exclusive to Active Directory.
-            $directoryType = 'openldap';
             try {
-                $rootDse = $connection->query()->setDn('')->read()->whereHas('objectclass')->first();
-                if ($rootDse && ! empty($rootDse['forestfunctionality'])) {
-                    $directoryType = 'activedirectory';
-                }
+                $directoryType = NewLdapConnection::detectDirectoryType($connection);
             } catch (\Throwable) {
-                // If rootDSE query fails for any reason, default to openldap
+                $directoryType = 'openldap';
             }
 
             return response()->json([
