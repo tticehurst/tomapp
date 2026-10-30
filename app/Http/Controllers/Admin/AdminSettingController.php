@@ -15,8 +15,6 @@ use LdapRecord\ConnectionException;
 use LdapRecord\LdapRecordException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
-use function sprintf;
-
 class AdminSettingController extends Controller
 {
     public function update(Request $request): RedirectResponse
