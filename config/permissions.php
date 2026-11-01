@@ -10,11 +10,12 @@ return [
         // reports
         'reports:rooms',
         'reports:my students',
+        'reports:my rooms',
     ],
 
     // Role => permissions. Use ['*'] for "all permissions"
     'roles' => [
         'admin' => ['*'],
-        'lecturer' => ['access reports', 'reports:my students'],
+        'lecturer' => ['access reports', 'reports:my students', 'reports:my rooms'],
     ],
 ];

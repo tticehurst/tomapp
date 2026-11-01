@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['room_name', 'room_description', 'room_dn', 'room_active'])]
+#[Fillable(['room_name', 'room_description', 'room_dn', 'room_active', 'ldap_identifier'])]
 class Room extends Model
 {
     /** @use HasFactory<RoomFactory> */
@@ -36,6 +36,10 @@ class Room extends Model
      */
     public function managedBy(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'room_managers', 'room_id', 'user_id');
+        return $this->belongsToMany(User::class, 'room_managers', 'room_id', 'user_id')
+            ->withPivot('created_by')
+            ->withTimestamps();
     }
+
+    public function endpoints() {}
 }

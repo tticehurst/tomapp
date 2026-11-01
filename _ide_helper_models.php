@@ -23,7 +23,7 @@ namespace App\Models{
  * @property string $password
  * @property int|null $updated_by
  * @property int $port
- * @property int $skip_certificate_verification
+ * @property bool $skip_certificate_verification
  * @property bool $use_tls
  * @property bool $use_starttls
  * @property string $directory_type
@@ -105,6 +105,7 @@ namespace App\Models{
  * @property string|null $room_description
  * @property bool $room_active
  * @property string|null $room_dn
+ * @property string|null $ldap_identifier
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $managedBy
  * @property-read int|null $managed_by_count
  * @method static \Database\Factories\RoomFactory factory($count = null, $state = [])
@@ -113,6 +114,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereLdapIdentifier($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomDescription($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomDn($value)
@@ -120,29 +122,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereUpdatedAt($value)
  */
 	class Room extends \Eloquent {}
-}
-
-namespace App\Models{
-/**
- * @property int $id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property int $created_by
- * @property int $room_id
- * @property int $user_id
- * @property-read \App\Models\Room $room
- * @property-read \App\Models\User $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager whereRoomId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoomManager whereUserId($value)
- */
-	class RoomManager extends \Eloquent {}
 }
 
 namespace App\Models{
@@ -183,6 +162,7 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $logged_in_at
  * @property int|null $updated_by
  * @property int $ldap
+ * @property string|null $ldap_identifier
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Room> $managedRooms
  * @property-read int|null $managed_rooms_count
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
@@ -208,6 +188,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmailVerifiedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereLdap($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereLdapIdentifier($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereLoggedInAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User wherePassword($value)

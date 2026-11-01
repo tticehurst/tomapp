@@ -61,7 +61,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function managedRooms(): BelongsToMany
     {
-        return $this->belongsToMany(Room::class, 'room_managers', 'user_id', 'room_id')->withPivot('created_by');
+        return $this->belongsToMany(Room::class, 'room_managers', 'user_id', 'room_id')
+            ->withPivot('created_by')
+            ->withTimestamps();
     }
 
     protected static function booted(): void

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use LdapRecord\Container;
 use LdapRecord\Models\Attributes\DistinguishedName;
+use LdapRecord\Models\Attributes\Guid;
 
 #[Fillable(['domain_name', 'ip_address', 'username', 'password', 'port', 'use_tls', 'use_starttls', 'skip_certificate_verification', 'updated_by', 'directory_type'])]
 #[Hidden(['password'])]
@@ -51,6 +52,40 @@ class DomainController extends Model
                 return str_replace('DC=', '', implode('.', $components));
             },
         );
+    }
+
+    private function normaliseGuid(?string $raw): string
+    {
+        if ($raw === null || $raw === '') {
+            return '';
+        }
+
+        if (strlen($raw) === 16) {
+            return strtolower((new Guid($raw))->getValue());
+        }
+
+        return strtolower($raw);
+    }
+
+    public function getComputersInOU($ou): Collection
+    {
+        $connection = Container::getConnection($this->domain_name);
+
+        $computers = collect(
+            $connection->query()
+                ->in($ou)
+                ->where(
+                    'objectClass',
+                    $this->directory_type === 'activedirectory'
+                        ? 'computer'
+                        : 'device'
+                )
+                ->recursive()
+                ->get()
+        );
+        // dd($this->getComputersInOU('OU=Room 2,OU=rooms,DC=tom,DC=internal'));
+
+        return $computers;
     }
 
     /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, description: string, computer_count: int}> */
@@ -114,6 +149,9 @@ class DomainController extends Model
                             'strval',
                             (array) ($ou['objectclass'] ?? $ou['objectClass'] ?? [])
                         )
+                    ),
+                    'guid' => $this->normaliseGuid(
+                        $ou['objectguid'][0] ?? $ou['entryuuid'][0] ?? null
                     ),
                     'name' => (string) (
                         $ou['ou'][0]

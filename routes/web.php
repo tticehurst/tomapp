@@ -64,7 +64,7 @@ Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])
     Route::post('/register', [RegisterController::class, 'store']),
 ]);
 
-Route::middleware(['auth', 'verified', 'ldap', 'role_or_permission:admin|access admin'])->group(fn () => [
+Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])->group(fn () => [
     Route::patch('admin/user/{user}/rooms', [AdminUserController::class, 'updateRooms'])
         ->name('admin.user.rooms'),
 ]);

@@ -94,15 +94,28 @@ class AdminUserController extends Controller
      */
     public function updateRooms(Request $request, User $user): RedirectResponse
     {
-        return redirect()->back()->withErrors(['error' => 'NYI']);
-        // $validated = $request->validate([
-        //     'rooms' => ['array'],
-        //     'rooms.*' => ['integer', 'exists:rooms,id'],
-        // ]);
+        $validated = $request->validate([
+            'rooms' => ['array'],
+            'rooms.*' => ['integer', 'exists:rooms,id'],
+        ]);
 
-        // $user->rooms()->sync($validated['rooms'] ?? []);
+        if (empty($validated['rooms'])) {
+            return redirect()->back()->withErrors(['error' => 'At least one room must be selected.']);
+        }
 
-        // return redirect()->back()->with('success', 'User rooms updated successfully.');
+        $roomIds = array_map('intval', $validated['rooms'] ?? []);
+
+        $current = $user->managedRooms()->pluck('rooms.id')->all();
+
+        $user->managedRooms()->detach(array_diff($current, $roomIds));
+
+        $user->managedRooms()->attach(
+            collect(array_diff($roomIds, $current))
+                ->mapWithKeys(fn (int $id) => [$id => ['created_by' => auth()->id()]])
+                ->all()
+        );
+
+        return redirect()->back()->with('success', 'User rooms updated successfully.');
     }
 
     /**

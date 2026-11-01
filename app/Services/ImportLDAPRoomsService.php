@@ -47,33 +47,60 @@ class ImportLDAPRoomsService
         }
 
         $imported = 0;
+        $updated = 0;
         $skipped = 0;
         $importedString = '';
+        $seenIdentifiers = [];
 
-        foreach ($rooms as $room) {
-            if (Room::where('room_name', $room['name'])->exists()) {
+        foreach ($rooms as $data) {
+            if (empty($data['guid'])) {
                 $skipped++;
 
                 continue;
             }
+            $seenIdentifiers[] = $data['guid'];
 
-            Room::updateOrCreate(
-                ['room_name' => $room['name']],
-                [
-                    'room_description' => $room['description'] ?? null,
-                    'room_dn' => $room['dn'],
+            $room = Room::where('ldap_identifier', $data['guid'])->first()
+                ?? Room::where('room_dn', $data['dn'])->first()
+                ?? Room::where('room_name', $data['name'])->first();
+
+            if (! $room) {
+                Room::create([
+                    'ldap_identifier' => $data['guid'],
+                    'room_name' => $data['name'],
+                    'room_description' => $data['description'] ?? null,
+                    'room_dn' => $data['dn'],
                     'room_active' => true,
-                ]
-            );
-            $importedString .= $room['name']."\n";
-            $imported++;
+                ]);
+
+                $importedString .= $data['name']."\n";
+                $imported++;
+
+                continue;
+            }
+            $room->fill([
+                'ldap_identifier' => $data['guid'],
+                'room_name' => $data['name'],
+                'room_dn' => $data['dn'],
+            ]);
+
+            if ($room->isDirty()) {
+                $room->save();
+                $updated++;
+            } else {
+                $skipped++;
+            }
         }
+        Room::whereNotNull('ldap_identifier')
+            ->whereNotIn('ldap_identifier', $seenIdentifiers)
+            ->update(['room_active' => false]);
 
         return [
             'success' => true,
             'message' => 'LDAP rooms imported successfully.',
             'imported' => $imported,
             'imported_string' => $importedString,
+            'updated' => $updated,
             'skipped' => $skipped,
         ];
     }
