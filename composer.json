@@ -89,6 +89,8 @@
             "bash -c 'until nc -z 127.0.0.1 3389; do sleep 1; done'",
             "@php artisan config:clear --ansi",
             "@php artisan key:generate --ansi --env=dusk",
+            "@php artisan migrate --graceful --ansi --env=dusk",
+            "@php artisan tomapp:sync-permissions-and-roles --env=dusk",
             "bash -c 'npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "post-autoload-dump": [
