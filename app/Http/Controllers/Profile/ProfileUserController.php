@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
 use App\Models\DomainController;
+use App\Models\Room;
 use App\Models\User;
 use App\Services\LoggerService as Logger;
 use Illuminate\Http\Request;
@@ -45,9 +46,11 @@ class ProfileUserController extends Controller
     {
         $user = Auth::user();
         $domain = DomainController::first()->dnsDomain;
+        $rooms = Room::all();
+
         $roles = Role::all()->select('name', 'id')->toArray();
 
-        return view('profile.profile', compact('user', 'domain', 'roles'));
+        return view('profile.profile', compact('user', 'domain', 'roles', 'rooms'));
     }
 
     /**
