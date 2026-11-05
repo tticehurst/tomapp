@@ -27,7 +27,7 @@ abstract class TestCase extends BaseTestCase
             'ip_address' => '127.0.0.1',
             'username' => 'cn=administrator,dc=test,dc=local',
             'password' => 'Passw0rd',
-            'port' => 3389,
+            'port' => 1389,
             'skip_certificate_verification' => true,
             'use_tls' => false,
             'use_starttls' => false,

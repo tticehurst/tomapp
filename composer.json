@@ -78,7 +78,7 @@
         "test": [
             "@composer ldap:down",
             "@composer ldap:up",
-            "bash -c 'until ldapsearch -H ldap://127.0.0.1:3389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
             "bash -c 'php artisan test --coverage --ansi --min=80; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
@@ -86,7 +86,7 @@
             "@composer ldap:down",
             "@composer ldap:up",
             "pnpm build",
-            "bash -c 'until nc -z 127.0.0.1 3389; do sleep 1; done'",
+            "bash -c 'until nc -z 127.0.0.1 1389; do sleep 1; done'",
             "@php artisan config:clear --ansi",
             "@php artisan key:generate --ansi --env=dusk",
             "@php artisan migrate --graceful --ansi --env=dusk",

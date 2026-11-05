@@ -52,7 +52,7 @@ class SetupControllerTest extends TestCase
     {
         $formData = [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
@@ -74,7 +74,7 @@ class SetupControllerTest extends TestCase
     {
         $formData = [
             'ip_address' => '1.1.1.1',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
@@ -96,7 +96,7 @@ class SetupControllerTest extends TestCase
     {
         $formData = [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=bob,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
@@ -118,7 +118,7 @@ class SetupControllerTest extends TestCase
     {
         $formData = [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'WrongPassword',
@@ -140,7 +140,7 @@ class SetupControllerTest extends TestCase
     {
         $response = $this->postJson('/setup/test-ldap', [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
@@ -174,7 +174,7 @@ class SetupControllerTest extends TestCase
 
         $response = $this->postJson('/setup/test-ldap', [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
@@ -205,7 +205,7 @@ class SetupControllerTest extends TestCase
 
         $response = $this->postJson('/setup/test-ldap', [
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
@@ -225,7 +225,7 @@ class SetupControllerTest extends TestCase
     {
         $response = $this->postJson('/setup/test-ldap', [
             'ip_address' => '100.70.100.70',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
@@ -252,7 +252,7 @@ class SetupControllerTest extends TestCase
             'password' => $password,
             'password_confirmation' => $password,
             'ip_address' => '127.0.0.1',
-            'port' => 3389,
+            'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
