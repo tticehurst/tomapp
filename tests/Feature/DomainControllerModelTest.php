@@ -107,4 +107,69 @@ class DomainControllerModelTest extends TestCase
         $this->assertSame('lab1', $rooms->first()['name']);
         $this->assertSame(1, $rooms->first()['computer_count']);
     }
+
+    public function test_normalise_guid_returns_expected_value_through_get_rooms_method(): void
+    {
+        $dc = DomainController::first();
+
+        $baseOu = "OU=rooms,{$dc->domain_name}";
+
+        $binaryGuid = hex2bin('00112233445566778899aabbccddeeff');
+        $this->assertSame(16, \strlen($binaryGuid));
+
+        $builder = Mockery::mock(Builder::class);
+        $builder->shouldReceive('in')->with($baseOu)->andReturnSelf();
+        $builder->shouldReceive('recursive')->andReturnSelf();
+        $builder->shouldReceive('where')->andReturnSelf();
+
+        $builder->shouldReceive('get')->andReturn(
+            [
+                ['dn' => "cn=pc1,ou=binary,$baseOu", 'cn' => ['pc1']],
+                ['dn' => "cn=pc2,ou=uppercase,$baseOu", 'cn' => ['pc2']],
+                ['dn' => "cn=pc3,ou=missing,$baseOu", 'cn' => ['pc3']],
+                ['dn' => "cn=pc4,ou=emptystring,$baseOu", 'cn' => ['pc4']],
+            ],
+            [
+                [
+                    'dn' => "ou=binary,$baseOu",
+                    'ou' => ['binary'],
+                    'objectclass' => ['organizationalUnit'],
+                    'objectguid' => [$binaryGuid],
+                ],
+                [
+                    'dn' => "ou=uppercase,$baseOu",
+                    'ou' => ['uppercase'],
+                    'objectclass' => ['organizationalUnit'],
+                    'entryuuid' => ['ABCDEF01-2345-6789-ABCD-EF0123456789'],
+                ],
+                [
+                    'dn' => "ou=missing,$baseOu",
+                    'ou' => ['missing'],
+                    'objectclass' => ['organizationalUnit'],
+                ],
+                [
+                    'dn' => "ou=emptystring,$baseOu",
+                    'ou' => ['emptystring'],
+                    'objectclass' => ['organizationalUnit'],
+                    'objectguid' => [''],
+                ],
+            ],
+        );
+
+        /** @var MockInterface&Connection $connection */
+        $connection = Mockery::mock(Connection::class);
+        $connection->shouldReceive('setDispatcher');
+        $connection->shouldReceive('query')->andReturn($builder);
+
+        Container::addConnection($connection, $dc->domain_name);
+
+        $rooms = $dc->getRooms()->keyBy('name');
+
+        $this->assertCount(4, $rooms);
+
+        $this->assertSame('33221100-5544-7766-8899-aabbccddeeff', $rooms['binary']['guid']);
+        $this->assertSame('abcdef01-2345-6789-abcd-ef0123456789', $rooms['uppercase']['guid']);
+        $this->assertSame('', $rooms['missing']['guid']);
+        $this->assertSame('', $rooms['emptystring']['guid']);
+    }
 }

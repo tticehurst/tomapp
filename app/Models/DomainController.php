@@ -60,7 +60,7 @@ class DomainController extends Model
             return '';
         }
 
-        if (strlen($raw) === 16) {
+        if (\strlen($raw) === 16) {
             return strtolower((new Guid($raw))->getValue());
         }
 

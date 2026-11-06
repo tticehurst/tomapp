@@ -72,4 +72,17 @@ class LdapUserModelTest extends TestCase
 
         ($scopes['is_person'])($mockQuery);
     }
+
+    public function test_get_stable_identifier_returns_converted_guid_for_activedirectory(): void
+    {
+        DomainController::query()->update(['directory_type' => 'activedirectory']);
+        LdapUser::clearBootedModels();
+        $ldapUser = new LdapUser;
+        $ldapUser->setAttribute('objectguid', 'some-guid-value');
+
+        $this->assertEquals(
+            $ldapUser->getConvertedGuid('some-guid-value'),
+            $ldapUser->getStableIdentifier()
+        );
+    }
 }

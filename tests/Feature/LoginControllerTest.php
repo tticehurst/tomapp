@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Ldap\LdapUser;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -255,5 +256,63 @@ class LoginControllerTest extends TestCase
             'Local authentication is currently disabled.',
             session('errors')->first()
         );
+    }
+
+    private function mockLdapUser(string $email, ?string $identifier, string $name = 'testuser'): void
+    {
+        $ldapUser = $this->createMock(LdapUser::class);
+        $ldapUser->method('getFirstAttribute')->with('mail')->willReturn($email);
+        $ldapUser->method('getName')->willReturn($name);
+        $ldapUser->method('getStableIdentifier')->willReturn($identifier);
+
+        $provider = $this->createMock(NoDatabaseUserProvider::class);
+        $provider->method('retrieveByCredentials')->willReturn($ldapUser);
+        $provider->method('validateCredentials')->willReturn(true);
+
+        $this->app['auth']->provider('ldap', fn () => $provider);
+    }
+
+    public function test_ldap_login_matches_existing_user_by_ldap_identifier(): void
+    {
+        $existing = User::factory()->create([
+            'email' => 'old@test.local',
+            'ldap' => true,
+            'ldap_identifier' => 'guid-123',
+        ]);
+
+        $this->mockLdapUser('new@test.local', 'guid-123');
+
+        $response = $this->post('/login', [
+            'username' => 'testuser',
+            'password' => 'Passw0rd',
+            'auth_type' => 'ldap',
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertAuthenticatedAs($existing->fresh());
+        $this->assertDatabaseHas('users', ['id' => $existing->id, 'email' => 'new@test.local']);
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_ldap_login_rejected_when_identifier_matches_non_ldap_user(): void
+    {
+        User::factory()->create([
+            'email' => 'other@test.local',
+            'ldap' => false,
+            'ldap_identifier' => 'guid-123',
+        ]);
+
+        $this->mockLdapUser('testuser@test.local', 'guid-123');
+
+        $response = $this->post('/login', [
+            'username' => 'testuser',
+            'password' => 'Passw0rd',
+            'auth_type' => 'ldap',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors([
+            'username' => 'An account with this email already exists. Please use local authentication.',
+        ]);
     }
 }

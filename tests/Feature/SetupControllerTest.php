@@ -274,4 +274,27 @@ class SetupControllerTest extends TestCase
         $this->assertEquals('openldap', DomainController::first()->directory_type);
         $this->assertFalse(Cache::has('setup_complete'));
     }
+
+    public function test_error_json_response_if_tls_and_starttls_are_both_enabled_or_false(): void
+    {
+        $this->withoutExceptionHandling();
+        $response = $this->post('/setup/test-ldap', [
+            'ip_address' => '127.0.0.1',
+            'port' => 1389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_starttls' => true,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertStatus(422);
+
+        $response->assertJson([
+            'success' => false,
+            'message' => 'Choose either LDAPS or StartTLS, not both.',
+        ]);
+
+    }
 }
