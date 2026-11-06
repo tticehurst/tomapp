@@ -61,7 +61,7 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => '127.0.0.1',
-            'port' => 3636,
+            'port' => 1636,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
@@ -74,7 +74,7 @@ class AdminSettingControllerTest extends TestCase
 
         $domainController = DomainController::firstOrFail();
         $this->assertSame('127.0.0.1', $domainController->ip_address);
-        $this->assertSame(3636, $domainController->port);
+        $this->assertSame(1636, $domainController->port);
         $this->assertTrue($domainController->use_tls);
         $this->assertFalse($domainController->use_starttls);
         $this->assertTrue($domainController->skip_certificate_verification);
@@ -90,7 +90,7 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => $domainController->ip_address,
-            'port' => 3636,
+            'port' => 1636,
             'domain_name' => $domainController->domain_name,
             'username' => $domainController->username,
             'use_tls' => true,
@@ -109,7 +109,7 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => '127.0.0.1',
-            'port' => 3636,
+            'port' => 1636,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'invalid-password',
@@ -172,7 +172,7 @@ class AdminSettingControllerTest extends TestCase
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => '127.0.0.1',
-            'port' => 3636,
+            'port' => 1636,
             'domain_name' => 'dc=other,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',

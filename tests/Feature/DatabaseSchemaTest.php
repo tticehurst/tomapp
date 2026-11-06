@@ -85,6 +85,7 @@ class DatabaseSchemaTest extends TestCase
             'room_description',
             'room_active',
             'updated_at',
+            'ldap_identifier',
         ];
 
         $actualColumns = Schema::getColumnListing('rooms');
