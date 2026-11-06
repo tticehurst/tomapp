@@ -19,8 +19,10 @@
 
         <exclude>
             <file>./app/Providers/TelescopeServiceProvider.php</file>
-            <file>./app/Providers/AppServiceProvider.php</file>
-        </exclude>
+	    <file>./app/Providers/AppServiceProvider.php</file>
+	    <directory>./app/Reports/ReportDocuments</directory>
+	</exclude>
+
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
