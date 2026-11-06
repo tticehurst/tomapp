@@ -76,11 +76,12 @@
         "ldap:up": "docker compose -f tests/ldapmock/compose.yaml up -d ldap",
         "ldap:down": "docker compose -f tests/ldapmock/compose.yaml down -v",
         "test": [
+            "Composer\\Config::disableProcessTimeout",
             "@composer ldap:down",
             "@composer ldap:up",
             "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
-            "bash -c 'php artisan test --coverage --ansi --min=80; EXIT=$?; composer ldap:down; exit $EXIT'"
+            "bash tests/run-coverage.sh"
         ],
         "test-dusk": [
             "@composer ldap:down",

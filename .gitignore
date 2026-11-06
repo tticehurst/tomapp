@@ -18,6 +18,8 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/storage/coverage.txt
+/storage/coverage.xml
 /vendor
 Homestead.json
 Homestead.yaml
