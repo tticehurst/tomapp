@@ -1,5 +1,8 @@
 <?php
-
+if (! isset($argv[1])) {
+    fwrite(STDERR, "Usage: php tests/coverage-report.php <coverage.xml> [min%]\n");
+    exit(1);
+}
 // usage: php tests/coverage-report.php storage/coverage.xml 80
 [$file, $min] = [$argv[1], (float) ($argv[2] ?? 80)];
 
