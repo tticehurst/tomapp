@@ -4,7 +4,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Pest\Browser\Playwright\Playwright;
 use Tests\TestCase;
 
-pest()->browser()->headed();
+if ($_ENV['HEADED'] ?? false) {
+    pest()->browser()->headed();
+}
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
