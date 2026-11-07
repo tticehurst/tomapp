@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-vendor/bin/pest tests/Browser \
+vendor/bin/pest -c phpunit-browser.xml tests/Browser \
   --coverage-clover storage/coverage-browser.xml
 PEST_EXIT=$?
 
