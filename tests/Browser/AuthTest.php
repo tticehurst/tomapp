@@ -14,7 +14,7 @@ function loginAs(User $user)
     return visit('/')
         ->click(dusk('login-navbar'))
         ->assertPathIs('/login')
-        ->type('[name="emaxil"]', $user->email)
+        ->type('[name="email"]', $user->email)
         ->type('[name="password"]', 'password')
         ->click(dusk('login-submit'));
 }

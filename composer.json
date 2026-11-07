@@ -86,12 +86,13 @@
             "bash tests/run-coverage.sh"
         ],
         "test-browser": [
+            "Composer\\Config::disableProcessTimeout",
             "@composer ldap:down",
             "@composer ldap:up",
             "pnpm build",
-            "bash -c 'until nc -z 127.0.0.1 1389; do sleep 1; done'",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
-            "bash -c 'vendor/bin/pest tests/Browser; EXIT=$?; composer ldap:down; exit $EXIT'"
+            "bash tests/run-browser-coverage.sh"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
