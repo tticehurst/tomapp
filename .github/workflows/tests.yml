@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup .env for testing
-        run: cp .env.dusk .env
+        run: printf 'APP_NAME=tomapp\nAPP_ENV=testing\nAPP_DEBUG=true\nAPP_KEY=\n' > .env
 
       - uses: ./.github/actions/setup-php-composer
         with:
@@ -44,6 +44,63 @@ jobs:
 
       - name: Run Unit & Feature tests
         run: composer test
+
+      - name: Stop LDAP (cleanup)
+        if: always()
+        run: docker compose -f tests/ldapmock/compose.yaml down -v || true
+
+  browser-tests:
+    name: Browser Tests
+    needs: unit-feature-tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .env for testing
+        run: printf 'APP_NAME=tomapp\nAPP_ENV=testing\nAPP_DEBUG=true\nAPP_KEY=\n' > .env
+
+      - uses: ./.github/actions/setup-php-composer
+        with:
+          coverage: pcov
+
+      - name: Install ldaputils
+        run: sudo apt-get install -y --no-install-recommends ldap-utils
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Bootstrap application
+        run: |
+          php artisan key:generate
+          chmod -R 777 storage bootstrap/cache
+          mkdir -p database && touch database/test_database.sqlite
+
+      - name: Run browser tests
+        run: composer test-browser
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-screenshots
+          path: tests/Browser/Screenshots
+          if-no-files-found: ignore
 
       - name: Stop LDAP (cleanup)
         if: always()
