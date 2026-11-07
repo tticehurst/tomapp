@@ -2,6 +2,7 @@
 
 namespace App\Ldap\Rules;
 
+use App\Models\DomainController;
 use App\Models\Setting;
 use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Validation\ValidationException;
@@ -58,7 +59,7 @@ class OnlyLoginGroup implements Rule
 
     private function isActiveDirectory(): bool
     {
-        return strtolower(trim((string) Setting::get('directory_type'))) === 'activedirectory';
+        return strtolower(trim((string) DomainController::get('directory_type'))) === 'activedirectory';
     }
 
     private function deny(string $message): never
