@@ -23,11 +23,13 @@
         "beyondcode/laravel-er-diagram-generator": "^6.0",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.11",
-        "laravel/dusk": "^8.5",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
+        "pestphp/pest": "^4.7",
+        "pestphp/pest-plugin-browser": "^4.3",
+        "pestphp/pest-plugin-laravel": "^4.1",
         "phpunit/phpunit": "^12.5.12"
     },
     "autoload": {
@@ -83,16 +85,13 @@
             "@php artisan config:clear --ansi",
             "bash tests/run-coverage.sh"
         ],
-        "test-dusk": [
+        "test-browser": [
             "@composer ldap:down",
             "@composer ldap:up",
             "pnpm build",
             "bash -c 'until nc -z 127.0.0.1 1389; do sleep 1; done'",
             "@php artisan config:clear --ansi",
-            "@php artisan key:generate --ansi --env=dusk",
-            "@php artisan migrate --graceful --ansi --env=dusk",
-            "@php artisan tomapp:sync-permissions-and-roles --env=dusk",
-            "bash -c 'npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first; EXIT=$?; composer ldap:down; exit $EXIT'"
+            "bash -c 'vendor/bin/pest tests/Browser; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

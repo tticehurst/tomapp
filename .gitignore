@@ -28,3 +28,4 @@ Thumbs.db
 bin/
 graph.png
 graph.txt
+/tests/browser/screenshots
