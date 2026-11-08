@@ -328,4 +328,183 @@ class AdminSettingControllerTest extends TestCase
             'domain_name' => 'Could not verify the LDAP directory type.',
         ]);
     }
+
+    public function test_changing_to_new_domain_deletes_old_users(): void
+    {
+        $this->actAsAdminUser();
+
+        User::factory()->create([
+            'ldap' => true,
+            'ldap_identifier' => 'new-entry-id',
+        ]);
+
+        User::factory()->create([
+            'ldap' => true,
+            'ldap_identifier' => 'old-entry-id',
+        ]);
+
+        User::factory()->create([
+            'ldap' => false,
+            'ldap_identifier' => 3,
+            'email' => 'local.user@example.test',
+        ]);
+
+        $domainController = DomainController::firstOrFail();
+
+        $originalPassword = $domainController->getRawOriginal('password');
+        $newDomain = 'dc=changed,dc=local';
+        $connection = Mockery::mock(Connection::class);
+
+        $connection->shouldReceive('connect')
+            ->once()
+            ->andReturnNull();
+
+        $ldap = Mockery::mock(LdapConnectionService::class);
+
+        $ldap->shouldReceive('fromConfiguration')
+            ->once()
+            ->withArgs(function (array $config) use ($newDomain, $domainController) {
+                return $config['domain_name'] === $newDomain
+                    && $config['use_tls'] === true
+                    && $config['use_starttls'] === false
+                    && $config['password'] === $domainController->password;
+            })
+            ->andReturn($connection);
+
+        $ldap->shouldReceive('detectDirectoryType')
+            ->once()
+            ->with($connection)
+            ->andReturn('openldap');
+
+        $ldap->shouldReceive('getUserIdentifiers')
+            ->once()
+            ->with($connection, 'openldap')
+            ->andReturn([
+                'identifiers' => ['new-entry-id'],
+                'emails' => [],
+            ]);
+
+        $this->instance(LdapConnectionService::class, $ldap);
+
+        $response = $this->patch(route('admin.ldap.update'), [
+            'ip_address' => $domainController->ip_address,
+            'port' => $domainController->port,
+            'domain_name' => $newDomain,
+            'username' => $domainController->username,
+            'ldap_password' => null,
+            'use_tls' => true,
+            'use_starttls' => false,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+
+        $response->assertRedirect(route('admin'));
+
+        $response->assertSessionHas('success', 'LDAP settings updated.');
+
+        $this->assertDatabaseHas('users', [
+            'ldap_identifier' => 'new-entry-id',
+        ]);
+
+        $this->assertDatabaseMissing('users', [
+            'ldap_identifier' => 'old-entry-id',
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'local.user@example.test',
+        ]);
+
+        $this->assertDatabaseHas('domain_controllers', [
+            'id' => $domainController->id,
+            'domain_name' => $newDomain,
+            'directory_type' => 'openldap',
+            'use_tls' => true,
+            'use_starttls' => false,
+        ]);
+
+        $this->assertSame(
+            $originalPassword,
+            $domainController->fresh()->getRawOriginal('password')
+        );
+    }
+
+    public function test_changing_domain_deletes_ldap_users_whose_email_is_missing_from_new_directory(): void
+    {
+        $this->actAsAdminUser();
+
+        User::factory()->create([
+            'ldap' => true,
+            'ldap_identifier' => null,
+            'email' => 'keep.me@example.test',
+        ]);
+
+        User::factory()->create([
+            'ldap' => true,
+            'ldap_identifier' => null,
+            'email' => 'delete.me@example.test',
+        ]);
+
+        User::factory()->create([
+            'ldap' => false,
+            'ldap_identifier' => null,
+            'email' => 'local.user@example.test',
+        ]);
+
+        $domainController = DomainController::firstOrFail();
+
+        $newDomain = 'dc=changed,dc=local';
+
+        $connection = Mockery::mock(Connection::class);
+
+        $connection->shouldReceive('connect')
+            ->once()
+            ->andReturnNull();
+
+        $ldap = Mockery::mock(LdapConnectionService::class);
+
+        $ldap->shouldReceive('fromConfiguration')
+            ->once()
+            ->andReturn($connection);
+
+        $ldap->shouldReceive('detectDirectoryType')
+            ->once()
+            ->with($connection)
+            ->andReturn('openldap');
+
+        $ldap->shouldReceive('getUserIdentifiers')
+            ->once()
+            ->with($connection, 'openldap')
+            ->andReturn([
+                'identifiers' => [],
+                'emails' => ['keep.me@example.test'],
+            ]);
+
+        $this->instance(LdapConnectionService::class, $ldap);
+
+        $response = $this->patch(route('admin.ldap.update'), [
+            'ip_address' => $domainController->ip_address,
+            'port' => $domainController->port,
+            'domain_name' => $newDomain,
+            'username' => $domainController->username,
+            'ldap_password' => null,
+            'use_tls' => true,
+            'use_starttls' => false,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+
+        $response->assertRedirect(route('admin'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'keep.me@example.test',
+        ]);
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'delete.me@example.test',
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'local.user@example.test',
+        ]);
+    }
 }
