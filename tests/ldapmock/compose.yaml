@@ -20,6 +20,5 @@ services:
             LDAP_TLS_CA_FILE: /opt/bitnami/openldap/certs/ldap.crt
         volumes:
             - ./ldap/ldif:/ldifs
-            # - ./ldap/schema:/opt/bitnami/openldap/etc/schema/custom
             - ./ldap/ldap.crt:/opt/bitnami/openldap/certs/ldap.crt:ro
             - ./ldap/ldap.key:/opt/bitnami/openldap/certs/ldap.key:ro
