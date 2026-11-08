@@ -95,6 +95,15 @@
             "@php artisan config:clear --ansi",
             "bash tests/run-browser-coverage.sh"
         ],
+        "test-browser:watch": [
+            "Composer\\Config::disableProcessTimeout",
+            "@composer ldap:down",
+            "@composer ldap:up",
+            "pnpm build",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
+            "@php artisan config:clear --ansi",
+            "bash -c 'vendor/bin/pest tests/Browser --headed; EXIT=$?; composer ldap:down; exit $EXIT'"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

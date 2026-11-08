@@ -28,5 +28,5 @@ Thumbs.db
 bin/
 graph.png
 graph.txt
-/tests/browser/screenshots
+/tests/Browser/Screenshots
 /storage/coverage-browser.xml
