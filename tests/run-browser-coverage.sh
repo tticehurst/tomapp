@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 vendor/bin/pest -c phpunit-browser.xml tests/Browser \
-  --coverage-clover storage/coverage-browser.xml
+  --coverage-clover storage/coverage-browser.xml \
+  --log-junit storage/junit-browser.xml
 PEST_EXIT=$?
 
 php tests/coverage-report.php storage/coverage-browser.xml 80
