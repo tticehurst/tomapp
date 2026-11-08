@@ -23,12 +23,15 @@
         "beyondcode/laravel-er-diagram-generator": "^6.0",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.11",
-        "laravel/dusk": "^8.5",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12"
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-browser": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "pestphp/pest-plugin-phpstan": "^5.3",
+        "phpunit/phpunit": "^13.0"
     },
     "autoload": {
         "psr-4": {
@@ -83,16 +86,23 @@
             "@php artisan config:clear --ansi",
             "bash tests/run-coverage.sh"
         ],
-        "test-dusk": [
+        "test-browser": [
+            "Composer\\Config::disableProcessTimeout",
             "@composer ldap:down",
             "@composer ldap:up",
             "pnpm build",
-            "bash -c 'until nc -z 127.0.0.1 1389; do sleep 1; done'",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
-            "@php artisan key:generate --ansi --env=dusk",
-            "@php artisan migrate --graceful --ansi --env=dusk",
-            "@php artisan tomapp:sync-permissions-and-roles --env=dusk",
-            "bash -c 'npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first; EXIT=$?; composer ldap:down; exit $EXIT'"
+            "bash tests/run-browser-coverage.sh"
+        ],
+        "test-browser:watch": [
+            "Composer\\Config::disableProcessTimeout",
+            "@composer ldap:down",
+            "@composer ldap:up",
+            "pnpm build",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
+            "@php artisan config:clear --ansi",
+            "bash -c 'vendor/bin/pest tests/Browser --headed; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

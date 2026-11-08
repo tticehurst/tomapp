@@ -14,7 +14,7 @@ class LogModelTest extends TestCase
      */
     use RefreshDatabase;
 
-    public function test_ip_address_added_to_log_when_x_forwarded_for_is_present(): void
+    public function test_actual_ip_address_added_to_log_when_x_forwarded_for_is_present(): void
     {
         $password = fake()->unique()->password();
         $user = User::factory()->create([
@@ -36,6 +36,6 @@ class LogModelTest extends TestCase
 
         $log = Log::latest()->first();
         $this->assertNotNull($log);
-        $this->assertEquals('192.168.1.1', $log->ip_address);
+        $this->assertEquals('127.0.0.1', $log->ip_address);
     }
 }

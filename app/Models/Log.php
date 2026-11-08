@@ -52,11 +52,7 @@ class Log extends Model
         parent::boot();
 
         static::creating(function (Log $log) {
-            if (request()->hasHeader('X-Forwarded-For')) {
-                $log->ip_address = request()->header('X-Forwarded-For');
-            } else {
-                $log->ip_address = request()->ip();
-            }
+            $log->ip_address = request()->ip();
         });
     }
 }
