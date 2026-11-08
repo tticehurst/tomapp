@@ -109,7 +109,7 @@ class LoginController extends Controller
 
             Logger::login($user);
 
-            return redirect()->intended('/')->with('success', 'Welcome back '.$user->name.'!');
+            return redirect()->intended('/')->with('success', "Welcome back {$user->name}!");
 
         } catch (BindException|LdapRecordException) {
             return back()

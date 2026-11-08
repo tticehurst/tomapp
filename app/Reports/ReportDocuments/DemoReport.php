@@ -31,7 +31,7 @@ class DemoReport implements Report
             ])
             ->list('Roles', $roles)
             ->table(
-                'Permissions ('.$all->count().')',
+                "Permissions ({$all->count()})",
                 [['Permission', 65], ['Granted', 35]],
                 $rows,
                 'No permissions assigned.',

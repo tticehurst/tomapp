@@ -19,12 +19,12 @@ class CheckLdapConnection extends Command
         $result = LdapConnectionManager::checkConnection();
 
         if ($result['connected']) {
-            $this->info('LDAP connection OK ('.$result['checked_at'].')');
+            $this->info("LDAP connection OK ({$result['checked_at']})");
 
             return self::SUCCESS;
         }
 
-        $this->error('LDAP connection FAILED: '.$result['error']);
+        $this->error("LDAP connection FAILED: {$result['error']}");
 
         return self::FAILURE;
     }

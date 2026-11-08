@@ -43,7 +43,7 @@ class AdminActionsTest extends TestCase
 
         $response = $this->delete(route('admin.user.destroy', $userToDelete->id));
         $response->assertRedirectToRoute('admin');
-        $response->assertSessionHas('success', 'User deleted successfully. ('.$userToDelete->name.')');
+        $response->assertSessionHas('success', "User deleted successfully. ({$userToDelete->name})");
     }
 
     public function test_admin_cannot_delete_self(): void

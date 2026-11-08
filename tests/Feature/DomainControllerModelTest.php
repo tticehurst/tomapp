@@ -72,7 +72,7 @@ class DomainControllerModelTest extends TestCase
         $dc = DomainController::first();
         $dc->directory_type = 'activedirectory';
 
-        $baseOu = 'OU=rooms,'.$dc->domain_name;
+        $baseOu = "OU=rooms,{$dc->domain_name}";
         $objectClassFilters = [];
 
         $builder = Mockery::mock(Builder::class);
@@ -87,8 +87,8 @@ class DomainControllerModelTest extends TestCase
 
         // 1st get() = computers, 2nd get() = organizational units
         $builder->shouldReceive('get')->andReturn(
-            [['dn' => 'cn=pc1,ou=lab1,'.$baseOu, 'cn' => ['pc1']]],
-            [['dn' => 'ou=lab1,'.$baseOu, 'ou' => ['lab1'], 'objectclass' => ['organizationalUnit']]],
+            [['dn' => "cn=pc1,ou=lab1,{$baseOu}", 'cn' => ['pc1']]],
+            [['dn' => "ou=lab1,{$baseOu}", 'ou' => ['lab1'], 'objectclass' => ['organizationalUnit']]],
         );
 
         /** @var MockInterface&Connection $connection */

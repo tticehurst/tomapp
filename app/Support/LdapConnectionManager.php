@@ -69,7 +69,7 @@ class LdapConnectionManager
             Container::getDefaultConnection()->connect();
             Session::forget('ldap_connection_error');
         } catch (\Exception $e) {
-            Session::put('ldap_connection_error', 'Could not connect to LDAP Server '.$dc->ip_address.'!');
+            Session::put('ldap_connection_error', "Could not connect to LDAP Server {$dc->ip_address}!");
             throw $e;
         }
     }
@@ -126,7 +126,7 @@ class LdapConnectionManager
         } catch (\Exception $e) {
             $result = [
                 'connected' => false,
-                'error' => 'Could not connect to LDAP Server '.$dc->ip_address.'!',
+                'error' => "Could not connect to LDAP Server {$dc->ip_address}!",
                 'checked_at' => now()->toIso8601String(),
             ];
         }

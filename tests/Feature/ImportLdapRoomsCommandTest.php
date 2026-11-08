@@ -96,7 +96,7 @@ class ImportLdapRoomsCommandTest extends TestCase
     {
         $dc = DomainController::firstOrFail();
 
-        $baseOu = 'ou=rooms,'.$dc->domain_name;
+        $baseOu = "ou=rooms,{$dc->domain_name}";
 
         $rooms = $dc->getRooms();
 

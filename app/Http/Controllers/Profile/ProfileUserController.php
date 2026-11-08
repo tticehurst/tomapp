@@ -73,7 +73,7 @@ class ProfileUserController extends Controller
             ]);
         } else {
             $validated = $request->validate([
-                'email' => 'required|email|unique:users,email,'.$user->id,
+                'email' => "required|email|unique:users,email,{$user->id}",
                 'profile_icon' => 'required|url',
                 'password' => 'nullable|min:8',
                 'name' => 'required|string|max:255',

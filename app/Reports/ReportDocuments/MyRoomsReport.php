@@ -24,7 +24,7 @@ class MyRoomsReport implements Report
                 'Email' => $user->email,
             ])
             ->table(
-                'Rooms ('.$rooms->count().')',
+                "Rooms ({$rooms->count()})",
                 [['Name', 30], ['Description', 50], ['Endpoints', 20], ['Room active', 5]],
                 $rows,
                 'No rooms assigned.',

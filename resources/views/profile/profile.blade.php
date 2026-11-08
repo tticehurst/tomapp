@@ -13,7 +13,7 @@
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-base-content">
-                        {{ $user->name }}{{ $user->ldap ? '@' . $domain : '' }}
+                        {{ $user->name }}{{ $user->ldap ? "@{$domain}" : '' }}
                     </h2>
                     <x-copy-text-tooltip text="{{ $user->name }}"></x-copy-text-tooltip>
                     <div class="flex items-center gap-2 mt-1">
