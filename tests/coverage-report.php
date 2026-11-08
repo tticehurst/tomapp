@@ -5,16 +5,31 @@ declare(strict_types=1);
 /**
  * Prints a readable coverage summary from a Clover XML report.
  *
- * Usage:   php tests/coverage-report.php <coverage.xml> [min%]
- * Example: php tests/coverage-report.php storage/coverage.xml 80
+ * Usage:   php tests/coverage-report.php <coverage.xml> [min%] [--junit=<junit.xml>] [--setup-assertions=<n>]
+ * Example: php tests/coverage-report.php storage/coverage.xml 80 --junit=storage/junit.xml --setup-assertions=2
+ *
+ * Generate both files in one run:
+ *   vendor/bin/phpunit --coverage-clover storage/coverage.xml --log-junit storage/junit.xml
+ *
+ * Coverage only records which lines *ran*, not whether a test checked anything.
+ * With --junit, tests that ran without making a single assertion are listed too.
+ * If setUp() itself asserts (e.g. ->assertSuccessful() on an artisan call), every test
+ * starts with that many assertions: they are subtracted automatically (see SETUP_ASSERTIONS); pass --setup-assertions=<n> to override.
  *
  * Exit code is 0 when total coverage meets the minimum, 1 otherwise.
  */
 const DEFAULT_MINIMUM_PERCENT = 80.0;
+
+// tomapp's tests/TestCase.php setUp() runs two ->assertSuccessful() artisan calls,
+// so every test starts with 2 assertions. Update this if setUp() changes.
+const SETUP_ASSERTIONS = 2;
 const FALLBACK_TERMINAL_WIDTH = 120;
 const MIN_MISSING_COLUMN_WIDTH = 30;
 const PERCENT_COLUMN_WIDTH = 7;
 const GAP = '  ';
+
+// Text PHPUnit puts on a test that made no assertions.
+const NO_ASSERTIONS_MESSAGE = 'did not perform any assertions';
 
 // Colour thresholds: green only at 100%, red below 75%, yellow in between.
 const GREEN_AT = 100.0;
@@ -145,6 +160,57 @@ function readCoverage(string $xmlPath, string $projectRoot): array
     }
 
     return $files;
+}
+
+/**
+ * Tests that made zero assertions, from a PHPUnit/Pest JUnit log.
+ *
+ * PHPUnit marks these as "risky", and the JUnit log records a risky test as a
+ * failure/error/warning child, so those children can't simply be treated as "did not pass".
+ * Skipped tests, and tests that failed for any other reason, are ignored.
+ *
+ * @param  int  $setupAssertions  Assertions every test gets for free from setUp().
+ * @return string[] "Class::test name" labels, sorted.
+ */
+function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0): array
+{
+    $xml = @simplexml_load_file($junitPath);
+
+    if ($xml === false) {
+        fwrite(STDERR, "Could not read JUnit file: {$junitPath}\n");
+        exit(1);
+    }
+
+    $labels = [];
+
+    foreach ($xml->xpath('//testcase') as $test) {
+        // Assertions made in setUp()/tearDown() don't count as the test checking anything.
+        if ((int) $test['assertions'] > $setupAssertions) {
+            continue;
+        }
+
+        $ranForOtherReasons = false;
+
+        foreach ($test->children() as $child) {
+            $kind = $child->getName();
+
+            if ($kind === 'skipped') {
+                $ranForOtherReasons = true;
+            } elseif (in_array($kind, ['failure', 'error', 'warning'], true)
+                && ! str_contains((string) $child, NO_ASSERTIONS_MESSAGE)) {
+                // A real failure, not just the "risky: no assertions" flag.
+                $ranForOtherReasons = true;
+            }
+        }
+
+        if (! $ranForOtherReasons) {
+            $labels[] = ((string) ($test['class'] ?? $test['classname'] ?? '')).'::'.((string) $test['name']);
+        }
+    }
+
+    sort($labels);
+
+    return array_values(array_unique($labels));
 }
 
 /** Best coverage first, worst last; ties broken alphabetically. */
@@ -316,17 +382,56 @@ function renderTotalRow(int $covered, int $total, float $minimum, Layout $layout
     return $passed;
 }
 
+/** @param  string[]  $labels */
+function renderTestsWithoutAssertions(array $labels, int $terminalWidth): void
+{
+    if ($labels === []) {
+        echo paint('32', '✓ Every passing test makes at least one assertion.')."\n\n";
+
+        return;
+    }
+
+    $count = count($labels);
+    echo paint('33', sprintf('%d test%s ran without any assertions:', $count, $count === 1 ? '' : 's'))."\n";
+    echo dim('Their lines still count as covered above, but nothing checks the result.')."\n\n";
+
+    foreach ($labels as $label) {
+        echo '  '.(strlen($label) > $terminalWidth - 2 ? substr($label, 0, $terminalWidth - 5).'...' : $label)."\n";
+    }
+
+    echo "\n";
+}
+
 /* -------------------------------------------------------------------------
  | Main
  * ---------------------------------------------------------------------- */
 
-if (! isset($argv[1])) {
-    fwrite(STDERR, "Usage: php tests/coverage-report.php <coverage.xml> [min%]\n");
-    exit(1);
+/** @return array{0: string, 1: float, 2: ?string, 3: int}  [coverage path, minimum %, junit path, setUp assertions] */
+function parseArguments(array $args): array
+{
+    $positional = [];
+    $junitPath = null;
+    $setupAssertions = SETUP_ASSERTIONS;
+
+    foreach ($args as $arg) {
+        if (str_starts_with($arg, '--junit=')) {
+            $junitPath = substr($arg, strlen('--junit='));
+        } elseif (str_starts_with($arg, '--setup-assertions=')) {
+            $setupAssertions = max(0, (int) substr($arg, strlen('--setup-assertions=')));
+        } else {
+            $positional[] = $arg;
+        }
+    }
+
+    if ($positional === []) {
+        fwrite(STDERR, "Usage: php tests/coverage-report.php <coverage.xml> [min%] [--junit=<junit.xml>] [--setup-assertions=<n>]\n");
+        exit(1);
+    }
+
+    return [$positional[0], (float) ($positional[1] ?? DEFAULT_MINIMUM_PERCENT), $junitPath, $setupAssertions];
 }
 
-$xmlPath = $argv[1];
-$minimumPercent = (float) ($argv[2] ?? DEFAULT_MINIMUM_PERCENT);
+[$xmlPath, $minimumPercent, $junitPath, $setupAssertions] = parseArguments(array_slice($argv, 1));
 
 $files = sortBestToWorst(readCoverage($xmlPath, getcwd().'/'));
 
@@ -360,5 +465,9 @@ if ($needWork === []) {
 renderRule($layout);
 
 $passed = renderTotalRow($coveredStatements, $totalStatements, $minimumPercent, $layout);
+
+if ($junitPath !== null) {
+    renderTestsWithoutAssertions(readTestsWithoutAssertions($junitPath, $setupAssertions), terminalWidth());
+}
 
 exit($passed ? 0 : 1);
