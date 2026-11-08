@@ -185,4 +185,42 @@ class DomainControllerModelTest extends TestCase
             'pc under has_computers room indirectly',
         ], $computers->all());
     }
+
+    public function test_get_computer_names_in_ou_queries_for_computer_objects_on_active_directory(): void
+    {
+        $dc = DomainController::first();
+        $dc->directory_type = 'activedirectory';
+
+        $ou = "OU=rooms,{$dc->domain_name}";
+        $objectClassFilters = [];
+
+        $builder = Mockery::mock(Builder::class);
+        $builder->shouldReceive('in')->with($ou)->andReturnSelf();
+        $builder->shouldReceive('recursive')->andReturnSelf();
+        $builder->shouldReceive('where')
+            ->andReturnUsing(function (string $field, string $value) use (&$objectClassFilters, $builder) {
+                $objectClassFilters[] = [$field, $value];
+
+                return $builder;
+            });
+
+        $builder->shouldReceive('get')->andReturn([
+            ['dn' => "cn=pc1,{$ou}", 'cn' => ['pc1']],
+            ['dn' => "cn=pc2,{$ou}", 'cn' => ['pc2']],
+            ['dn' => "cn=nameless,{$ou}"], // no cn, should be filtered out
+        ]);
+
+        /** @var MockInterface&Connection $connection */
+        $connection = Mockery::mock(Connection::class);
+        $connection->shouldReceive('setDispatcher');
+        $connection->shouldReceive('query')->andReturn($builder);
+
+        Container::addConnection($connection, $dc->domain_name);
+
+        $names = $dc->getComputerNamesInOU($ou);
+
+        $this->assertContains(['objectClass', 'computer'], $objectClassFilters);
+        $this->assertNotContains(['objectClass', 'device'], $objectClassFilters);
+        $this->assertSame(['pc1', 'pc2'], $names->all());
+    }
 }
