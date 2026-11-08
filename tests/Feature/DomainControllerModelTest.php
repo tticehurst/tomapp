@@ -172,4 +172,17 @@ class DomainControllerModelTest extends TestCase
         $this->assertSame('', $rooms['missing']['guid']);
         $this->assertSame('', $rooms['emptystring']['guid']);
     }
+
+    public function test_expected_computers_are_returned_from_ou(): void
+    {
+
+        $dc = DomainController::first();
+        $ou = "OU=has_computers,OU=rooms,{$dc->domain_name}";
+
+        $computers = $dc->getComputerNamesInOU($ou);
+        $this->assertEqualsCanonicalizing([
+            'pc under has_computers room directly',
+            'pc under has_computers room indirectly',
+        ], $computers->all());
+    }
 }

@@ -219,7 +219,7 @@ class LoginControllerTest extends TestCase
 
     public function test_ldap_login_with_bind_exception(): void
     {
-        $mockProvider = $this->createMock(NoDatabaseUserProvider::class);
+        $mockProvider = $this->createStub(NoDatabaseUserProvider::class);
         $mockProvider->method('retrieveByCredentials')
             ->willThrowException(new BindException);
 
@@ -260,12 +260,14 @@ class LoginControllerTest extends TestCase
 
     private function mockLdapUser(string $email, ?string $identifier, string $name = 'testuser'): void
     {
-        $ldapUser = $this->createMock(LdapUser::class);
-        $ldapUser->method('getFirstAttribute')->with('mail')->willReturn($email);
+        $ldapUser = $this->createStub(LdapUser::class);
+        $ldapUser->method('getFirstAttribute')->willReturnMap([
+            ['mail', $email],
+        ]);
         $ldapUser->method('getName')->willReturn($name);
         $ldapUser->method('getStableIdentifier')->willReturn($identifier);
 
-        $provider = $this->createMock(NoDatabaseUserProvider::class);
+        $provider = $this->createStub(NoDatabaseUserProvider::class);
         $provider->method('retrieveByCredentials')->willReturn($ldapUser);
         $provider->method('validateCredentials')->willReturn(true);
 

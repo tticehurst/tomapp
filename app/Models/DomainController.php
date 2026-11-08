@@ -67,7 +67,7 @@ class DomainController extends Model
         return strtolower($raw);
     }
 
-    public function getComputersInOU($ou): Collection
+    private function getComputersInOU(string $ou): Collection
     {
         $connection = Container::getConnection($this->domain_name);
 
@@ -83,9 +83,18 @@ class DomainController extends Model
                 ->recursive()
                 ->get()
         );
-        // dd($this->getComputersInOU('OU=Room 2,OU=rooms,DC=tom,DC=internal'));
 
         return $computers;
+    }
+
+    public function getComputerNamesInOU(string $ou): Collection
+    {
+        return $this->getComputersInOU($ou)
+            ->map(
+                fn (array $computer): string => (string) ($computer['cn'][0] ?? '')
+            )
+            ->filter(fn (string $name): bool => $name !== '')
+            ->values();
     }
 
     /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, description: string, computer_count: int}> */

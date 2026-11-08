@@ -158,7 +158,7 @@ class SetupControllerTest extends TestCase
 
     public function test_ldap_test_detects_activedirectory(): void
     {
-        $mockQuery = $this->createMock(Builder::class);
+        $mockQuery = $this->createStub(Builder::class);
         $mockQuery->method('setDn')->willReturnSelf();
         $mockQuery->method('read')->willReturnSelf();
         $mockQuery->method('whereHas')->willReturnSelf();
@@ -167,7 +167,7 @@ class SetupControllerTest extends TestCase
             'forestfunctionality' => ['7'],
         ]);
 
-        $mockConnection = $this->createMock(Connection::class);
+        $mockConnection = $this->createStub(Connection::class);
         $mockConnection->method('query')->willReturn($mockQuery);
 
         $this->app->bind(Connection::class, fn () => $mockConnection);
@@ -192,13 +192,13 @@ class SetupControllerTest extends TestCase
 
     public function test_ldap_test_fallback_to_openldap_on_rootdse_failure(): void
     {
-        $mockQuery = $this->createMock(Builder::class);
+        $mockQuery = $this->createStub(Builder::class);
         $mockQuery->method('setDn')->willReturnSelf();
         $mockQuery->method('read')->willReturnSelf();
         $mockQuery->method('whereHas')->willReturnSelf();
         $mockQuery->method('first')->willThrowException(new \Exception('RootDSE query failed'));
 
-        $mockConnection = $this->createMock(Connection::class);
+        $mockConnection = $this->createStub(Connection::class);
         $mockConnection->method('query')->willReturn($mockQuery);
 
         $this->app->bind(Connection::class, fn () => $mockConnection);
