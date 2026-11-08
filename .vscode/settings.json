@@ -1,0 +1,7 @@
+{
+    "cSpell.words": ["tomapp"],
+    "php.version": "8.5.12",
+    "php.format.rules.addCommaAfterLastArrayElement": false,
+    "php.format.rules.addCommaAfterLastCallParameter": false,
+    "php.format.rules.addCommaAfterLastDeclParameter": false
+}

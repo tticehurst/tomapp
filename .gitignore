@@ -9,7 +9,6 @@
 /.idea
 /.nova
 /.phpunit.cache
-/.vscode
 /.zed
 /auth.json
 /node_modules
@@ -30,3 +29,5 @@ graph.png
 graph.txt
 /tests/Browser/Screenshots
 /storage/coverage-browser.xml
+/storage/junit.xml
+/storage/junit-browser.xml
