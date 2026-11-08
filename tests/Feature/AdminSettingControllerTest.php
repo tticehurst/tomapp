@@ -4,14 +4,17 @@ namespace Tests\Feature;
 
 use App\Models\DomainController;
 use App\Models\User;
+use App\Services\LdapConnectionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use LdapRecord\Auth\BindException;
+use LdapRecord\Connection;
+use LdapRecord\ConnectionException;
+use LdapRecord\LdapRecordException;
+use Mockery;
 use Tests\TestCase;
 
 class AdminSettingControllerTest extends TestCase
 {
-    /**
-     * A basic feature test example.
-     */
     use RefreshDatabase;
 
     private function actAsAdminUser(): User
@@ -120,6 +123,7 @@ class AdminSettingControllerTest extends TestCase
         $response->assertSessionHasErrors([
             'ldap_password' => 'LDAP bind failed. Check the username and password.',
         ]);
+
         $this->assertSame($existingAddress, DomainController::firstOrFail()->ip_address);
     }
 
@@ -164,6 +168,7 @@ class AdminSettingControllerTest extends TestCase
     public function test_changing_domains_deletes_unmatched_ldap_users(): void
     {
         $this->actAsAdminUser();
+
         $oldUser = User::factory()->create([
             'email' => 'old@example.com',
             'ldap' => true,
@@ -182,5 +187,145 @@ class AdminSettingControllerTest extends TestCase
 
         $response->assertRedirect(route('admin'));
         $this->assertDatabaseMissing('users', ['id' => $oldUser->id]);
+    }
+
+    public function test_bind_exception_returns_an_exception(): void
+    {
+        $this->actAsAdminUser();
+
+        $ldap = Mockery::mock(LdapConnectionService::class);
+
+        $ldap->shouldReceive('fromConfiguration')
+            ->once()
+            ->andThrow(new BindException('Bind failed'));
+
+        $this->app->instance(LdapConnectionService::class, $ldap);
+
+        $domainController = DomainController::firstOrFail();
+
+        $response = $this->patch(route('admin.ldap.update'), [
+            'ip_address' => $domainController->ip_address,
+            'port' => $domainController->port,
+            'domain_name' => $domainController->domain_name,
+            'username' => $domainController->username,
+            'ldap_password' => 'WrongPassword',
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertSessionHasErrors([
+            'ldap_password' => 'LDAP bind failed. Check the username and password.',
+        ]);
+    }
+
+    public function test_connection_exception_returns_an_exception(): void
+    {
+        $this->actAsAdminUser();
+
+        $ldap = Mockery::mock(LdapConnectionService::class);
+
+        $ldap->shouldReceive('fromConfiguration')
+            ->once()
+            ->andThrow(new ConnectionException('Connection failed'));
+
+        $this->app->instance(LdapConnectionService::class, $ldap);
+
+        $domainController = DomainController::firstOrFail();
+
+        $response = $this->patch(route('admin.ldap.update'), [
+            'ip_address' => '127.0.0.1',
+            'port' => 1389,
+            'domain_name' => $domainController->domain_name,
+            'username' => $domainController->username,
+            'ldap_password' => $domainController->password,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertSessionHasErrors([
+            'ip_address' => 'Could not connect to the LDAP server. Check the address, port, and TLS settings.',
+        ]);
+    }
+
+    public function test_ldap_record_exception_returns_an_exception(): void
+    {
+        $this->actAsAdminUser();
+
+        $connection = Mockery::mock(Connection::class);
+
+        $connection->shouldReceive('connect')
+            ->once()
+            ->andReturnNull();
+
+        $ldap = Mockery::mock(LdapConnectionService::class);
+
+        $ldap->shouldReceive('fromConfiguration')
+            ->once()
+            ->andReturn($connection);
+
+        $ldap->shouldReceive('detectDirectoryType')
+            ->once()
+            ->andReturn('openldap');
+
+        $ldap->shouldReceive('getUserIdentifiers')
+            ->once()
+            ->andThrow(new LdapRecordException('LDAP search failed'));
+
+        $this->app->instance(LdapConnectionService::class, $ldap);
+
+        $domainController = DomainController::firstOrFail();
+
+        $response = $this->patch(route('admin.ldap.update'), [
+            'ip_address' => $domainController->ip_address,
+            'port' => $domainController->port,
+            'domain_name' => 'dc=changed,dc=local',
+            'username' => $domainController->username,
+            'ldap_password' => $domainController->password,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertSessionHasErrors([
+            'domain_name' => 'Could not read users from the LDAP directory. Check the domain and directory type.',
+        ]);
+    }
+
+    public function test_unexpected_exception_returns_an_exception(): void
+    {
+        $connection = Mockery::mock(Connection::class);
+
+        $connection->shouldReceive('connect')
+            ->once()
+            ->andReturnNull();
+
+        $this->actAsAdminUser();
+
+        $ldap = Mockery::mock(LdapConnectionService::class);
+
+        $ldap->shouldReceive('fromConfiguration')
+            ->once()
+            ->andReturn($connection);
+
+        $ldap->shouldReceive('detectDirectoryType')
+            ->once()
+            ->andThrow(new \RuntimeException('Unexpected error'));
+
+        $this->app->instance(LdapConnectionService::class, $ldap);
+
+        $domainController = DomainController::firstOrFail();
+
+        $response = $this->patch(route('admin.ldap.update'), [
+            'ip_address' => $domainController->ip_address,
+            'port' => $domainController->port,
+            'domain_name' => $domainController->domain_name,
+            'username' => $domainController->username,
+            'ldap_password' => $domainController->password,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertSessionHasErrors([
+            'domain_name' => 'Could not verify the LDAP directory type.',
+        ]);
     }
 }

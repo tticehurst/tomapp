@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DomainController;
 use App\Models\Setting;
 use App\Models\User;
-use App\Services\NewLdapConnection;
+use App\Services\LdapConnectionService;
 use App\Support\LdapConnectionManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,7 +34,7 @@ class AdminSettingController extends Controller
         return response()->redirectToRoute('admin')->with('success', 'Settings updated.');
     }
 
-    public function updateLdap(Request $request): RedirectResponse
+    public function updateLdap(Request $request, LdapConnectionService $ldap): RedirectResponse
     {
         $validated = $request->validate([
             'ip_address' => ['required', 'string', 'max:255'],
@@ -63,7 +63,7 @@ class AdminSettingController extends Controller
         $password = $validated['ldap_password'] ?? $domainController->password;
 
         try {
-            $connection = NewLdapConnection::fromConfiguration([
+            $connection = $ldap->fromConfiguration([
                 'ip_address' => $validated['ip_address'],
                 'port' => (int) $validated['port'],
                 'domain_name' => $validated['domain_name'],
@@ -73,12 +73,15 @@ class AdminSettingController extends Controller
                 'use_starttls' => (bool) ($validated['use_starttls'] ?? false),
                 'skip_certificate_verification' => (bool) ($validated['skip_certificate_verification'] ?? false),
             ]);
+
             $connection->connect();
-            $detectedDirectoryType = NewLdapConnection::detectDirectoryType($connection);
+
+            $detectedDirectoryType = $ldap->detectDirectoryType($connection);
 
             $newDirectoryUsers = null;
+
             if ($domainController->domain_name !== $validated['domain_name']) {
-                $newDirectoryUsers = NewLdapConnection::getUserIdentifiers(
+                $newDirectoryUsers = $ldap->getUserIdentifiers(
                     $connection,
                     $detectedDirectoryType
                 );
