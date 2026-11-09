@@ -5,12 +5,10 @@ namespace Tests\Feature;
 use App\Models\DomainController;
 use App\Models\User;
 use App\Services\LdapConnectionService;
+use App\Services\NewLdapConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use LdapRecord\Auth\BindException;
 use LdapRecord\Connection;
 use LdapRecord\ConnectionException;
-use LdapRecord\LdapRecordException;
-use Mockery;
 use Tests\TestCase;
 
 class AdminSettingControllerTest extends TestCase
@@ -192,23 +190,16 @@ class AdminSettingControllerTest extends TestCase
     public function test_bind_exception_returns_an_exception(): void
     {
         $this->actAsAdminUser();
-
-        $ldap = Mockery::mock(LdapConnectionService::class);
-
-        $ldap->shouldReceive('fromConfiguration')
-            ->once()
-            ->andThrow(new BindException('Bind failed'));
-
-        $this->app->instance(LdapConnectionService::class, $ldap);
-
         $domainController = DomainController::firstOrFail();
+        $existingUsername = $domainController->username;
 
+        // A bind DN that does not exist on the real server makes the bind fail.
         $response = $this->patch(route('admin.ldap.update'), [
-            'ip_address' => $domainController->ip_address,
-            'port' => $domainController->port,
+            'ip_address' => '127.0.0.1',
+            'port' => 1636,
             'domain_name' => $domainController->domain_name,
-            'username' => $domainController->username,
-            'ldap_password' => 'WrongPassword',
+            'username' => 'cn=nobody,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
             'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
@@ -216,19 +207,24 @@ class AdminSettingControllerTest extends TestCase
         $response->assertSessionHasErrors([
             'ldap_password' => 'LDAP bind failed. Check the username and password.',
         ]);
+
+        $this->assertSame($existingUsername, DomainController::firstOrFail()->username);
     }
 
     public function test_connection_exception_returns_an_exception(): void
     {
         $this->actAsAdminUser();
 
-        $ldap = Mockery::mock(LdapConnectionService::class);
-
-        $ldap->shouldReceive('fromConfiguration')
-            ->once()
-            ->andThrow(new ConnectionException('Connection failed'));
-
-        $this->app->instance(LdapConnectionService::class, $ldap);
+        // The real server can't be made to raise a ConnectionException on demand
+        // (an unreachable host surfaces as a BindException), so this one uses a
+        // hand-written fake service instead of a Mockery mock.
+        $this->app->instance(LdapConnectionService::class, new class extends LdapConnectionService
+        {
+            public function fromConfiguration(array $configuration): Connection
+            {
+                throw new ConnectionException('Connection failed');
+            }
+        });
 
         $domainController = DomainController::firstOrFail();
 
@@ -250,37 +246,18 @@ class AdminSettingControllerTest extends TestCase
     public function test_ldap_record_exception_returns_an_exception(): void
     {
         $this->actAsAdminUser();
-
-        $connection = Mockery::mock(Connection::class);
-
-        $connection->shouldReceive('connect')
-            ->once()
-            ->andReturnNull();
-
-        $ldap = Mockery::mock(LdapConnectionService::class);
-
-        $ldap->shouldReceive('fromConfiguration')
-            ->once()
-            ->andReturn($connection);
-
-        $ldap->shouldReceive('detectDirectoryType')
-            ->once()
-            ->andReturn('openldap');
-
-        $ldap->shouldReceive('getUserIdentifiers')
-            ->once()
-            ->andThrow(new LdapRecordException('LDAP search failed'));
-
-        $this->app->instance(LdapConnectionService::class, $ldap);
-
         $domainController = DomainController::firstOrFail();
+        $existingDomain = $domainController->domain_name;
 
+        // Binding works, but searching under a base DN that isn't a valid DN makes
+        // the real server reject the search, which LdapRecord raises as an
+        // LdapRecordException. Changing the domain is what triggers that search.
         $response = $this->patch(route('admin.ldap.update'), [
-            'ip_address' => $domainController->ip_address,
-            'port' => $domainController->port,
-            'domain_name' => 'dc=changed,dc=local',
+            'ip_address' => '127.0.0.1',
+            'port' => 1636,
+            'domain_name' => 'this-is-not-a-valid-dn',
             'username' => $domainController->username,
-            'ldap_password' => $domainController->password,
+            'ldap_password' => 'Passw0rd',
             'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
@@ -288,38 +265,32 @@ class AdminSettingControllerTest extends TestCase
         $response->assertSessionHasErrors([
             'domain_name' => 'Could not read users from the LDAP directory. Check the domain and directory type.',
         ]);
+
+        $this->assertSame($existingDomain, DomainController::firstOrFail()->domain_name);
     }
 
     public function test_unexpected_exception_returns_an_exception(): void
     {
-        $connection = Mockery::mock(Connection::class);
-
-        $connection->shouldReceive('connect')
-            ->once()
-            ->andReturnNull();
-
         $this->actAsAdminUser();
 
-        $ldap = Mockery::mock(LdapConnectionService::class);
-
-        $ldap->shouldReceive('fromConfiguration')
-            ->once()
-            ->andReturn($connection);
-
-        $ldap->shouldReceive('detectDirectoryType')
-            ->once()
-            ->andThrow(new \RuntimeException('Unexpected error'));
-
-        $this->app->instance(LdapConnectionService::class, $ldap);
+        // Connects to the real server, then fails the way an unexpected, non-LDAP
+        // error would. Everything except detectDirectoryType() is the real service.
+        $this->app->instance(LdapConnectionService::class, new class extends LdapConnectionService
+        {
+            public function detectDirectoryType(Connection $connection): string
+            {
+                throw new \RuntimeException('Unexpected error');
+            }
+        });
 
         $domainController = DomainController::firstOrFail();
 
         $response = $this->patch(route('admin.ldap.update'), [
-            'ip_address' => $domainController->ip_address,
-            'port' => $domainController->port,
+            'ip_address' => '127.0.0.1',
+            'port' => 1636,
             'domain_name' => $domainController->domain_name,
             'username' => $domainController->username,
-            'ldap_password' => $domainController->password,
+            'ldap_password' => 'Passw0rd',
             'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
@@ -333,9 +304,18 @@ class AdminSettingControllerTest extends TestCase
     {
         $this->actAsAdminUser();
 
+        // Ask the real server for the entryUUIDs of its users so the "kept" user
+        // matches an identifier that genuinely exists in the new domain.
+        $directory = NewLdapConnection::getUserIdentifiers(
+            NewLdapConnection::connect(),
+            'openldap'
+        );
+        $this->assertNotEmpty($directory['identifiers']);
+        $realIdentifier = $directory['identifiers'][0];
+
         User::factory()->create([
             'ldap' => true,
-            'ldap_identifier' => 'new-entry-id',
+            'ldap_identifier' => $realIdentifier,
         ]);
 
         User::factory()->create([
@@ -352,48 +332,20 @@ class AdminSettingControllerTest extends TestCase
         $domainController = DomainController::firstOrFail();
 
         $originalPassword = $domainController->getRawOriginal('password');
-        $newDomain = 'dc=changed,dc=local';
-        $connection = Mockery::mock(Connection::class);
 
-        $connection->shouldReceive('connect')
-            ->once()
-            ->andReturnNull();
-
-        $ldap = Mockery::mock(LdapConnectionService::class);
-
-        $ldap->shouldReceive('fromConfiguration')
-            ->once()
-            ->withArgs(function (array $config) use ($newDomain, $domainController) {
-                return $config['domain_name'] === $newDomain
-                    && $config['use_tls'] === true
-                    && $config['use_starttls'] === false
-                    && $config['password'] === $domainController->password;
-            })
-            ->andReturn($connection);
-
-        $ldap->shouldReceive('detectDirectoryType')
-            ->once()
-            ->with($connection)
-            ->andReturn('openldap');
-
-        $ldap->shouldReceive('getUserIdentifiers')
-            ->once()
-            ->with($connection, 'openldap')
-            ->andReturn([
-                'identifiers' => ['new-entry-id'],
-                'emails' => [],
-            ]);
-
-        $this->instance(LdapConnectionService::class, $ldap);
+        // A different base DN from the current one, but it still contains the users.
+        $newDomain = 'ou=users,dc=test,dc=local';
 
         $response = $this->patch(route('admin.ldap.update'), [
-            'ip_address' => $domainController->ip_address,
-            'port' => $domainController->port,
+            'ip_address' => '127.0.0.1',
+            'port' => 1636,
             'domain_name' => $newDomain,
             'username' => $domainController->username,
+            // No password: the stored one must be reused for the bind to succeed.
             'ldap_password' => null,
             'use_tls' => true,
             'use_starttls' => false,
+            'skip_certificate_verification' => true,
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -403,7 +355,7 @@ class AdminSettingControllerTest extends TestCase
         $response->assertSessionHas('success', 'LDAP settings updated.');
 
         $this->assertDatabaseHas('users', [
-            'ldap_identifier' => 'new-entry-id',
+            'ldap_identifier' => $realIdentifier,
         ]);
 
         $this->assertDatabaseMissing('users', [
@@ -432,10 +384,11 @@ class AdminSettingControllerTest extends TestCase
     {
         $this->actAsAdminUser();
 
+        // testuser@test.local is a real user in the LDIF fixtures.
         User::factory()->create([
             'ldap' => true,
             'ldap_identifier' => null,
-            'email' => 'keep.me@example.test',
+            'email' => 'testuser@test.local',
         ]);
 
         User::factory()->create([
@@ -452,43 +405,15 @@ class AdminSettingControllerTest extends TestCase
 
         $domainController = DomainController::firstOrFail();
 
-        $newDomain = 'dc=changed,dc=local';
-
-        $connection = Mockery::mock(Connection::class);
-
-        $connection->shouldReceive('connect')
-            ->once()
-            ->andReturnNull();
-
-        $ldap = Mockery::mock(LdapConnectionService::class);
-
-        $ldap->shouldReceive('fromConfiguration')
-            ->once()
-            ->andReturn($connection);
-
-        $ldap->shouldReceive('detectDirectoryType')
-            ->once()
-            ->with($connection)
-            ->andReturn('openldap');
-
-        $ldap->shouldReceive('getUserIdentifiers')
-            ->once()
-            ->with($connection, 'openldap')
-            ->andReturn([
-                'identifiers' => [],
-                'emails' => ['keep.me@example.test'],
-            ]);
-
-        $this->instance(LdapConnectionService::class, $ldap);
-
         $response = $this->patch(route('admin.ldap.update'), [
-            'ip_address' => $domainController->ip_address,
-            'port' => $domainController->port,
-            'domain_name' => $newDomain,
+            'ip_address' => '127.0.0.1',
+            'port' => 1636,
+            'domain_name' => 'ou=users,dc=test,dc=local',
             'username' => $domainController->username,
             'ldap_password' => null,
             'use_tls' => true,
             'use_starttls' => false,
+            'skip_certificate_verification' => true,
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -496,7 +421,7 @@ class AdminSettingControllerTest extends TestCase
         $response->assertRedirect(route('admin'));
 
         $this->assertDatabaseHas('users', [
-            'email' => 'keep.me@example.test',
+            'email' => 'testuser@test.local',
         ]);
 
         $this->assertDatabaseMissing('users', [

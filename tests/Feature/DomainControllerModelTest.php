@@ -70,107 +70,42 @@ class DomainControllerModelTest extends TestCase
     public function test_get_rooms_queries_for_computer_objects_on_active_directory(): void
     {
         $dc = DomainController::first();
+
+        // OpenLDAP: the fixtures contain `device` objects, so two OUs qualify as rooms.
+        $this->assertCount(2, $dc->getRooms());
+
+        // Active Directory: the query switches to `computer` objects. The OpenLDAP
+        // fixtures contain none, so no OU qualifies. If the query still looked for
+        // `device` objects this would return the same two rooms as above.
         $dc->directory_type = 'activedirectory';
 
-        $baseOu = "OU=rooms,{$dc->domain_name}";
-        $objectClassFilters = [];
-
-        $builder = Mockery::mock(Builder::class);
-        $builder->shouldReceive('in')->with($baseOu)->andReturnSelf();
-        $builder->shouldReceive('recursive')->andReturnSelf();
-        $builder->shouldReceive('where')
-            ->andReturnUsing(function (string $field, string $value) use (&$objectClassFilters, $builder) {
-                $objectClassFilters[] = [$field, $value];
-
-                return $builder;
-            });
-
-        // 1st get() = computers, 2nd get() = organizational units
-        $builder->shouldReceive('get')->andReturn(
-            [['dn' => "cn=pc1,ou=lab1,{$baseOu}", 'cn' => ['pc1']]],
-            [['dn' => "ou=lab1,{$baseOu}", 'ou' => ['lab1'], 'objectclass' => ['organizationalUnit']]],
-        );
-
-        /** @var MockInterface&Connection $connection */
-        $connection = Mockery::mock(Connection::class);
-        $connection->shouldReceive('setDispatcher');
-        $connection->shouldReceive('query')->andReturn($builder);
-
-        Container::addConnection($connection, $dc->domain_name);
-
-        $rooms = $dc->getRooms();
-
-        $this->assertContains(['objectClass', 'computer'], $objectClassFilters);
-        $this->assertNotContains(['objectClass', 'device'], $objectClassFilters);
-
-        $this->assertCount(1, $rooms);
-        $this->assertSame('lab1', $rooms->first()['name']);
-        $this->assertSame(1, $rooms->first()['computer_count']);
+        $this->assertCount(0, $dc->getRooms());
     }
 
-    public function test_normalise_guid_returns_expected_value_through_get_rooms_method(): void
+    public function test_normalise_guid_returns_expected_value(): void
     {
-        $dc = DomainController::first();
-
-        $baseOu = "OU=rooms,{$dc->domain_name}";
+        // OpenLDAP can't return a binary objectGUID, so exercise the helper directly.
+        $dc = new DomainController;
+        $normalise = new \ReflectionMethod($dc, 'normaliseGuid');
 
         $binaryGuid = hex2bin('00112233445566778899aabbccddeeff');
         $this->assertSame(16, \strlen($binaryGuid));
 
-        $builder = Mockery::mock(Builder::class);
-        $builder->shouldReceive('in')->with($baseOu)->andReturnSelf();
-        $builder->shouldReceive('recursive')->andReturnSelf();
-        $builder->shouldReceive('where')->andReturnSelf();
-
-        $builder->shouldReceive('get')->andReturn(
-            [
-                ['dn' => "cn=pc1,ou=binary,$baseOu", 'cn' => ['pc1']],
-                ['dn' => "cn=pc2,ou=uppercase,$baseOu", 'cn' => ['pc2']],
-                ['dn' => "cn=pc3,ou=missing,$baseOu", 'cn' => ['pc3']],
-                ['dn' => "cn=pc4,ou=emptystring,$baseOu", 'cn' => ['pc4']],
-            ],
-            [
-                [
-                    'dn' => "ou=binary,$baseOu",
-                    'ou' => ['binary'],
-                    'objectclass' => ['organizationalUnit'],
-                    'objectguid' => [$binaryGuid],
-                ],
-                [
-                    'dn' => "ou=uppercase,$baseOu",
-                    'ou' => ['uppercase'],
-                    'objectclass' => ['organizationalUnit'],
-                    'entryuuid' => ['ABCDEF01-2345-6789-ABCD-EF0123456789'],
-                ],
-                [
-                    'dn' => "ou=missing,$baseOu",
-                    'ou' => ['missing'],
-                    'objectclass' => ['organizationalUnit'],
-                ],
-                [
-                    'dn' => "ou=emptystring,$baseOu",
-                    'ou' => ['emptystring'],
-                    'objectclass' => ['organizationalUnit'],
-                    'objectguid' => [''],
-                ],
-            ],
+        // 16 raw bytes are converted to a GUID string.
+        $this->assertSame(
+            '33221100-5544-7766-8899-aabbccddeeff',
+            $normalise->invoke($dc, $binaryGuid)
         );
 
-        /** @var MockInterface&Connection $connection */
-        $connection = Mockery::mock(Connection::class);
-        $connection->shouldReceive('setDispatcher');
-        $connection->shouldReceive('query')->andReturn($builder);
+        // Already-formatted values (e.g. OpenLDAP entryUUID) are lower-cased.
+        $this->assertSame(
+            'abcdef01-2345-6789-abcd-ef0123456789',
+            $normalise->invoke($dc, 'ABCDEF01-2345-6789-ABCD-EF0123456789')
+        );
 
-        Container::addConnection($connection, $dc->domain_name);
-
-        $rooms = $dc->getRooms()->keyBy('name');
-
-        $this->assertCount(4, $rooms);
-
-        $this->assertSame('33221100-5544-7766-8899-aabbccddeeff', $rooms['binary']['guid']);
-        $this->assertSame('abcdef01-2345-6789-abcd-ef0123456789', $rooms['uppercase']['guid']);
-        $this->assertSame('', $rooms['missing']['guid']);
-        $this->assertSame('', $rooms['emptystring']['guid']);
+        // Missing or empty values become an empty string.
+        $this->assertSame('', $normalise->invoke($dc, null));
+        $this->assertSame('', $normalise->invoke($dc, ''));
     }
 
     public function test_expected_computers_are_returned_from_ou(): void
@@ -189,20 +124,29 @@ class DomainControllerModelTest extends TestCase
     public function test_get_computer_names_in_ou_queries_for_computer_objects_on_active_directory(): void
     {
         $dc = DomainController::first();
+        $ou = "OU=has_computers,OU=rooms,{$dc->domain_name}";
+
+        // OpenLDAP: looks for `device` objects, which the fixtures contain.
+        $this->assertCount(2, $dc->getComputerNamesInOU($ou));
+
+        // Active Directory: looks for `computer` objects, which the fixtures don't contain.
         $dc->directory_type = 'activedirectory';
 
+        $this->assertCount(0, $dc->getComputerNamesInOU($ou));
+    }
+
+    public function test_get_computer_names_in_ou_skips_computers_without_a_cn(): void
+    {
+        // Kept as a Mockery test on purpose: an LDAP `device` entry must have a cn,
+        // so the real server can never return a nameless computer to filter out.
+        $dc = DomainController::first();
+
         $ou = "OU=rooms,{$dc->domain_name}";
-        $objectClassFilters = [];
 
         $builder = Mockery::mock(Builder::class);
         $builder->shouldReceive('in')->with($ou)->andReturnSelf();
         $builder->shouldReceive('recursive')->andReturnSelf();
-        $builder->shouldReceive('where')
-            ->andReturnUsing(function (string $field, string $value) use (&$objectClassFilters, $builder) {
-                $objectClassFilters[] = [$field, $value];
-
-                return $builder;
-            });
+        $builder->shouldReceive('where')->andReturnSelf();
 
         $builder->shouldReceive('get')->andReturn([
             ['dn' => "cn=pc1,{$ou}", 'cn' => ['pc1']],
@@ -217,10 +161,6 @@ class DomainControllerModelTest extends TestCase
 
         Container::addConnection($connection, $dc->domain_name);
 
-        $names = $dc->getComputerNamesInOU($ou);
-
-        $this->assertContains(['objectClass', 'computer'], $objectClassFilters);
-        $this->assertNotContains(['objectClass', 'device'], $objectClassFilters);
-        $this->assertSame(['pc1', 'pc2'], $names->all());
+        $this->assertSame(['pc1', 'pc2'], $dc->getComputerNamesInOU($ou)->all());
     }
 }

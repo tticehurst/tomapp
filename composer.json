@@ -17,6 +17,7 @@
         "spatie/laravel-backup": "^10.3",
         "spatie/laravel-cookie-consent": "^3.5",
         "spatie/laravel-permission": "^8.3",
+        "spatie/simple-excel": "^3.11",
         "tecnickcom/tc-lib-pdf": "^8.76"
     },
     "require-dev": {
@@ -74,8 +75,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan cache:clear redis",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev -- --host 100.104.109.124\" --names=server,queue,logs,vite --kill-others"
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev --names=server,queue,logs,vite --kill-others\""
         ],
         "ldap:up": "docker compose -f tests/ldapmock/compose.yaml up -d ldap",
         "ldap:down": "docker compose -f tests/ldapmock/compose.yaml down -v",

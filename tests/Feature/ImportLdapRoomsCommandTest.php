@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\DomainController;
-use App\Services\ImportLDAPRoomsService;
+use App\Models\Meta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -57,19 +57,21 @@ class ImportLdapRoomsCommandTest extends TestCase
         );
     }
 
-    public function test_it_displays_an_error_and_returns_failure_when_import_fails(): void
+    public function test_it_displays_an_error_and_returns_failure_when_setup_is_not_complete(): void
     {
-        $this->mock(ImportLDAPRoomsService::class, function ($mock) {
-            $mock->shouldReceive('import')
-                ->once()
-                ->andReturn([
-                    'success' => false,
-                    'message' => 'LDAP connection failed.',
-                ]);
-        });
+        Meta::set('setup_complete', 0);
 
         $this->artisan('tomapp:import-ldap-rooms')
-            ->expectsOutput('LDAP connection failed.')
+            ->expectsOutput('Setup is not complete. Please complete the web setup first.')
+            ->assertExitCode(1);
+    }
+
+    public function test_it_displays_an_error_and_returns_failure_when_no_domain_controller_exists(): void
+    {
+        DomainController::query()->delete();
+
+        $this->artisan('tomapp:import-ldap-rooms')
+            ->expectsOutput('No domain controller configured.')
             ->assertExitCode(1);
     }
 
