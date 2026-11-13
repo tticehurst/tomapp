@@ -74,12 +74,12 @@ class NewLdapConnection
                 ? (new Guid((string) ($entry['objectguid'][0] ?? '')))->getValue()
                 : ($entry['entryuuid'][0] ?? null);
 
-            if (is_string($identifier) && $identifier !== '') {
+            if (\is_string($identifier) && $identifier !== '') {
                 $identifiers[] = $identifier;
             }
 
             $email = $entry['mail'][0] ?? null;
-            if (is_string($email) && $email !== '') {
+            if (\is_string($email) && $email !== '') {
                 $emails[] = $email;
             }
         }
