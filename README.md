@@ -1,3 +1,19 @@
+<div align="center">
+
+[![Generate ERD](https://github.com/tticehurst/tomapp/actions/workflows/erd.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/erd.yml)
+&nbsp;
+[![Laravel Tests](https://github.com/tticehurst/tomapp/actions/workflows/tests.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/tests.yml)
+&nbsp;
+[![Audit and Lint](https://github.com/tticehurst/tomapp/actions/workflows/auditlint.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/auditlint.yml)
+&nbsp;
+[![Docker Smoke Test](https://github.com/tticehurst/tomapp/actions/workflows/docker-test.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/docker-test.yml)
+
+[![Dependabot Updates](https://github.com/tticehurst/tomapp/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/dependabot/dependabot-updates)
+
+</div>
+
+---
+
 # Tomapp
 
 Tomapp is a Laravel application for managing rooms, users, permissions, LDAP
