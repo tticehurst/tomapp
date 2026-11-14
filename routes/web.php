@@ -19,7 +19,7 @@ Route::get('/', fn () => view('welcome'))->name('welcome')->middleware(['auth', 
 
 Route::get('/setup', [SetupController::class, 'index'])->name('setup');
 Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
-Route::post('/setup/test-ldap', [SetupController::class, 'testLdap'])->name('setup.test-ldap');
+Route::post('/setup/test-ldap', [SetupController::class, 'testLdap'])->middleware('throttle:10,1')->name('setup.test-ldap');
 
 Route::get('/email/verify', fn () => view('auth.verify-email'))
     ->middleware(['auth'])->name('verification.notice');
@@ -37,7 +37,7 @@ Route::post('/email/verification-notification', function (Request $request) {
 
 Route::middleware('guest')->group(fn () => [
     Route::get('/login', [LoginController::class, 'index'])->name('login'),
-    Route::post('/login', [LoginController::class, 'store']),
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login'),
 ]);
 
 Route::post('/logout', [LoginController::class, 'logout'])
@@ -83,37 +83,39 @@ Route::middleware(['auth', 'verified'])->group(fn () => [
     Route::patch('/profile/{user}', [ProfileUserController::class, 'update'])->name('profile.update'),
 ]);
 
-if (! app()->isProduction()) {
-    Route::get('/debug/db', fn () => [
-        'db_database' => config('database.connections.sqlite.database'),
-        'session_driver' => config('session.driver'),
-        'can_write' => is_writable(dirname(config('database.connections.sqlite.database'))),
-    ]);
+if (app()->isLocal()) {
+    Route::middleware(['auth', 'role_or_permission:admin|access admin'])->group(function (): void {
+        Route::get('/debug/db', fn () => [
+            'db_database' => config('database.connections.sqlite.database'),
+            'session_driver' => config('session.driver'),
+            'can_write' => is_writable(dirname(config('database.connections.sqlite.database'))),
+        ]);
 
-    Route::get('/debug/opcache', fn () => [
-        'opcache_enabled' => function_exists('opcache_get_status') && opcache_get_status()['opcache_enabled'],
-        'opcache_cache_full' => function_exists('opcache_get_status') && opcache_get_status()['cache_full'],
-    ]);
+        Route::get('/debug/opcache', fn () => [
+            'opcache_enabled' => function_exists('opcache_get_status') && opcache_get_status()['opcache_enabled'],
+            'opcache_cache_full' => function_exists('opcache_get_status') && opcache_get_status()['cache_full'],
+        ]);
 
-    Route::get('/debug/logs', fn () => Log::all());
+        Route::get('/debug/logs', fn () => Log::all());
 
-    Route::get('/debug/ldap/users', fn () => LdapUser::all()->map(fn ($user) => [
-        'name' => $user->getName(),
-        'mail' => $user->getFirstAttribute('mail'),
-        'department' => $user->getFirstAttribute('department'),
-        'title' => $user->getFirstAttribute('title'),
-        'names' => [
-            'cn' => $user->getFirstAttribute('cn'),
-            'uid' => $user->getFirstAttribute('uid'),
-            'samaccountname' => $user->getFirstAttribute('samaccountname'),
-            'name' => $user->getFirstAttribute('name'),
-        ],
-    ]));
+        Route::get('/debug/ldap/users', fn () => LdapUser::all()->map(fn ($user) => [
+            'name' => $user->getName(),
+            'mail' => $user->getFirstAttribute('mail'),
+            'department' => $user->getFirstAttribute('department'),
+            'title' => $user->getFirstAttribute('title'),
+            'names' => [
+                'cn' => $user->getFirstAttribute('cn'),
+                'uid' => $user->getFirstAttribute('uid'),
+                'samaccountname' => $user->getFirstAttribute('samaccountname'),
+                'name' => $user->getFirstAttribute('name'),
+            ],
+        ]));
 
-    Route::get('/debug/ldap/rooms', fn () => DomainController::first()->getRooms());
+        Route::get('/debug/ldap/rooms', fn () => DomainController::first()->getRooms());
 
-    Route::get('/debug/ldap', fn () => json_decode(
-        json_encode(DomainController::first()->query()->get(), JSON_INVALID_UTF8_SUBSTITUTE),
-        true
-    ));
+        Route::get('/debug/ldap', fn () => json_decode(
+            json_encode(DomainController::first()->query()->get(), JSON_INVALID_UTF8_SUBSTITUTE),
+            true
+        ));
+    });
 }

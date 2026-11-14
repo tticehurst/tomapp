@@ -102,6 +102,10 @@ class LoginController extends Controller
                 ['name' => $name, 'email' => $email, 'ldap' => true, 'ldap_identifier' => $ldapIdentifier]
             );
 
+            if (! $user->hasVerifiedEmail()) {
+                $user->markEmailAsVerified();
+            }
+
             Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
             $user->logged_in_at = now();
