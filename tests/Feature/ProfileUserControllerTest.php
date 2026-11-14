@@ -122,4 +122,74 @@ class ProfileUserControllerTest extends TestCase
         $this->assertNotEquals(fake()->unique()->safeEmail(), $user->email);
         $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
     }
+
+    public function test_profile_update_cannot_target_another_user(): void
+    {
+        $actor = User::factory()->create([
+            'ldap' => false,
+        ]);
+        $target = User::factory()->create([
+            'ldap' => false,
+        ]);
+
+        $response = $this->actingAs($actor)->patch(route('profile.update', $target), [
+            'name' => 'Updated actor',
+            'email' => $target->email,
+            'profile_icon' => 'https://avatars.laravel.cloud/testing',
+            'password' => null,
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', [
+            'id' => $target->id,
+            'name' => $target->name,
+        ]);
+    }
+
+    public function test_admin_can_update_another_users_profile(): void
+    {
+        $admin = User::factory()->create([
+            'ldap' => false,
+        ]);
+        $admin->assignRole('admin');
+        $target = User::factory()->create([
+            'ldap' => false,
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('profile.update', $target), [
+            'name' => 'Updated user',
+            'email' => $target->email,
+            'profile_icon' => 'https://avatars.laravel.cloud/testing',
+            'password' => null,
+        ]);
+
+        $response->assertRedirectBackWithoutErrors();
+        $this->assertDatabaseHas('users', [
+            'id' => $target->id,
+            'name' => 'Updated user',
+        ]);
+    }
+
+    public function test_admin_cannot_change_another_users_password(): void
+    {
+        $admin = User::factory()->create([
+            'ldap' => false,
+        ]);
+        $admin->assignRole('admin');
+        $target = User::factory()->create([
+            'ldap' => false,
+            'password' => 'old-password',
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('profile.update', $target), [
+            'name' => $target->name,
+            'email' => $target->email,
+            'profile_icon' => 'https://avatars.laravel.cloud/testing',
+            'password' => 'new-password',
+        ]);
+
+        $response->assertRedirectBackWithoutErrors();
+        $target->refresh();
+        $this->assertTrue(password_verify('old-password', $target->password));
+    }
 }

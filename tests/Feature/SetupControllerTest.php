@@ -190,7 +190,7 @@ class SetupControllerTest extends TestCase
         ]);
     }
 
-    public function test_ldap_test_fallback_to_openldap_on_rootdse_failure(): void
+    public function test_ldap_test_returns_an_error_on_rootdse_failure(): void
     {
         $mockQuery = $this->createStub(Builder::class);
         $mockQuery->method('setDn')->willReturnSelf();
@@ -214,10 +214,10 @@ class SetupControllerTest extends TestCase
             'skip_certificate_verification' => true,
         ]);
 
-        $response->assertOk();
+        $response->assertStatus(422);
         $response->assertJson([
-            'success' => true,
-            'directory_type' => 'openldap',
+            'success' => false,
+            'message' => 'Could not verify the LDAP directory.',
         ]);
     }
 

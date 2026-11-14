@@ -4,10 +4,13 @@ namespace App\Providers;
 
 use App\Models\Meta;
 use App\Models\Setting;
+use App\Models\User;
+use App\Policies\UserPolicy;
 use App\Support\LdapConnectionManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
@@ -37,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
         } else {
             URL::forceScheme('http');
         }
+
+        // Registered explicitly so a missing/misnamed policy fails loudly instead of silently denying (403).
+        Gate::policy(User::class, UserPolicy::class);
 
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by(
             $request->ip().'|'.Str::lower((string) ($request->input('username') ?? $request->input('email')))
