@@ -37,7 +37,7 @@ Route::post('/email/verification-notification', function (Request $request) {
 
 Route::middleware('guest')->group(fn () => [
     Route::get('/login', [LoginController::class, 'index'])->name('login'),
-    Route::post('/login', [LoginController::class, 'store']),
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login'),
 ]);
 
 Route::post('/logout', [LoginController::class, 'logout'])

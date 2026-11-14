@@ -151,7 +151,7 @@ class ProfileUserControllerTest extends TestCase
         $admin = User::factory()->create([
             'ldap' => false,
         ]);
-        $admin->givePermissionTo('access admin');
+        $admin->assignRole('admin');
         $target = User::factory()->create([
             'ldap' => false,
         ]);
@@ -168,5 +168,28 @@ class ProfileUserControllerTest extends TestCase
             'id' => $target->id,
             'name' => 'Updated user',
         ]);
+    }
+
+    public function test_admin_cannot_change_another_users_password(): void
+    {
+        $admin = User::factory()->create([
+            'ldap' => false,
+        ]);
+        $admin->assignRole('admin');
+        $target = User::factory()->create([
+            'ldap' => false,
+            'password' => 'old-password',
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('profile.update', $target), [
+            'name' => $target->name,
+            'email' => $target->email,
+            'profile_icon' => 'https://avatars.laravel.cloud/testing',
+            'password' => 'new-password',
+        ]);
+
+        $response->assertRedirectBackWithoutErrors();
+        $target->refresh();
+        $this->assertTrue(password_verify('old-password', $target->password));
     }
 }

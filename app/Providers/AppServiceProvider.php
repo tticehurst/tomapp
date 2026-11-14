@@ -5,7 +5,10 @@ namespace App\Providers;
 use App\Models\Meta;
 use App\Models\Setting;
 use App\Support\LdapConnectionManager;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -34,6 +37,10 @@ class AppServiceProvider extends ServiceProvider
         } else {
             URL::forceScheme('http');
         }
+
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by(
+            $request->ip().'|'.Str::lower((string) ($request->input('username') ?? $request->input('email')))
+        ));
 
         $ldapConnectionError = null;
 

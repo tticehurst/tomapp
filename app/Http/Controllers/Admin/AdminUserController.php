@@ -69,6 +69,8 @@ class AdminUserController extends Controller
 
     public function updateRoles(Request $request, User $user): RedirectResponse
     {
+        abort_unless($request->user()->hasRole('admin'), 403);
+
         $validated = $request->validate([
             'roles' => ['array'],
             'roles.*' => ['integer', 'exists:roles,id'],

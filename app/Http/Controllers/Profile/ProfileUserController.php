@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\LoggerService as Logger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -66,29 +68,29 @@ class ProfileUserController extends Controller
     //  */
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_unless(
-            $user->is($request->user()) || $request->user()->can('access admin'),
-            403
-        );
+        Gate::authorize('update', $user);
+        $isSelf = $request->user()->is($user);
 
         if ($user->ldap) {
             $validated = $request->validate([
-                'profile_icon' => 'required|url',
+                'profile_icon' => ['required', 'url:http,https'],
             ]);
         } else {
-            $validated = $request->validate([
-                'email' => "required|email|unique:users,email,{$user->id}",
-                'profile_icon' => 'required|url',
-                'password' => 'nullable|min:8',
-                'name' => 'required|string|max:255',
-            ]);
+            $rules = [
+                'email' => ['required', 'email', 'max:255', "unique:users,email,{$user->id}"],
+                'profile_icon' => ['required', 'url:http,https'],
+                'name' => ['required', 'string', 'max:255'],
+            ];
+
+            if ($isSelf) {
+                $rules['password'] = ['nullable', Password::min(8)];
+            }
+
+            $validated = $request->validate($rules);
 
             if (blank($validated['password'] ?? null)) {
                 unset($validated['password']);
-            } else {
-                $validated['password'] = bcrypt($validated['password']);
             }
-
         }
 
         $user->update($validated);
