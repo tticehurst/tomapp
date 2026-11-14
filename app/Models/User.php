@@ -81,9 +81,8 @@ class User extends Authenticatable implements MustVerifyEmail
                 $user->forceFill(['ldap_identifier' => (string) $user->id])->saveQuietly();
             }
 
-            if (! $user->ldap) {
-                event(new Registered($user));
-            }
+            event(new Registered($user));
+
         });
         static::updating(function (User $user) {
             $user->updated_by = Auth::user()?->id;
