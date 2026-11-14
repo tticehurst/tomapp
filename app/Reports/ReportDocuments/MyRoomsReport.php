@@ -25,7 +25,7 @@ class MyRoomsReport implements Report
             ])
             ->table(
                 "Rooms ({$rooms->count()})",
-                [['Name', 30], ['Description', 50], ['Endpoints', 20], ['Room active', 5]],
+                [['Name', 55], ['Description', 35], ['Room active', 10]],
                 $rows,
                 'No rooms assigned.',
             );

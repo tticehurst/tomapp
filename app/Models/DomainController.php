@@ -67,6 +67,7 @@ class DomainController extends Model
         return strtolower($raw);
     }
 
+    /** @return Collection<int, array<string, mixed>> */
     private function getComputersInOU(string $ou): Collection
     {
         $connection = Container::getConnection($this->domain_name);
@@ -87,6 +88,7 @@ class DomainController extends Model
         return $computers;
     }
 
+    /** @return Collection<int, non-empty-string> */
     public function getComputerNamesInOU(string $ou): Collection
     {
         return $this->getComputersInOU($ou)
@@ -97,7 +99,7 @@ class DomainController extends Model
             ->values();
     }
 
-    /** @return Collection<int, array{dn: string, objectClass: list<string>, name: string, description: string, computer_count: int}> */
+    /** @return Collection<int, array{dn: string, objectClass: list<string>, guid: string, name: string, description: string, computer_count: int}> */
     public function getRooms(): Collection
     {
         $baseOu = 'OU='.(Setting::get('rooms_ou') ?? 'rooms').','.$this->domain_name;

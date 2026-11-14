@@ -67,6 +67,7 @@ class ReportsController extends Controller
         $user = $request->user();
 
         $reports = collect($this->reports())
+            ->only(array_keys(self::GENERATORS))
             ->filter(fn ($report) => $this->canView($user, $report))
             ->all();
 
@@ -86,13 +87,8 @@ class ReportsController extends Controller
             abort(403);
         }
 
+        $generator = self::GENERATORS[$report] ?? abort(404);
         LoggerService::reportGenerate($user, $report);
-
-        $generator = self::GENERATORS[$report] ?? null;
-
-        if ($generator === null) {
-            return back()->withErrors(['report' => 'Report not implemented yet.']);
-        }
 
         return $renderer->response(app($generator)->build($user));
     }

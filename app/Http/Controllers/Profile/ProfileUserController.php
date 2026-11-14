@@ -66,8 +66,12 @@ class ProfileUserController extends Controller
     //  */
     public function update(Request $request, User $user): RedirectResponse
     {
+        abort_unless(
+            $user->is($request->user()) || $request->user()->can('access admin'),
+            403
+        );
 
-        if ($request->ldap) {
+        if ($user->ldap) {
             $validated = $request->validate([
                 'profile_icon' => 'required|url',
             ]);
@@ -79,7 +83,7 @@ class ProfileUserController extends Controller
                 'name' => 'required|string|max:255',
             ]);
 
-            if (empty($validated['password'] ?? null) && ! is_numeric($validated['password'] ?? null)) {
+            if (blank($validated['password'] ?? null)) {
                 unset($validated['password']);
             } else {
                 $validated['password'] = bcrypt($validated['password']);

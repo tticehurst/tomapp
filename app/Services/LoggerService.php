@@ -17,7 +17,7 @@ class LoggerService
         ]);
     }
 
-    public static function reportGenerate(User $user, string $report): string
+    public static function reportGenerate(User $user, string $report): Log
     {
 
         return Log::create([
@@ -28,7 +28,7 @@ class LoggerService
         ]);
     }
 
-    public static function reportGenerateFail(User $user, string $report): string
+    public static function reportGenerateFail(User $user, string $report): Log
     {
 
         return Log::create([
@@ -61,8 +61,6 @@ class LoggerService
 
     public static function updatedProfile(User $updatedByUser, User $targetUser): Log
     {
-        $isTargetLdap = $targetUser->ldap ? 'LDAP' : 'Local';
-
         return Log::create([
             'log_content' => 'User updated profile',
             'action' => 'update_profile',

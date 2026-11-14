@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Ldap\LdapUser;
 use App\Models\DomainController;
 use App\Models\Setting;
 use App\Models\User;
@@ -27,7 +28,9 @@ class AdminSettingController extends Controller
                 : ['sometimes', 'string'];
         })->mapWithKeys(fn ($rule, $key) => ["settings.$key" => $rule])->all();
 
-        foreach ($request->validate($rules)['settings'] as $key => $value) {
+        $validated = $request->validate($rules);
+
+        foreach ($validated['settings'] ?? [] as $key => $value) {
             Setting::set($key, $value);
         }
 
@@ -141,6 +144,7 @@ class AdminSettingController extends Controller
 
         LdapConnectionManager::registerFromDatabase();
         LdapConnectionManager::clearCachedStatus();
+        LdapUser::clearBootedModels();
 
         return response()->redirectToRoute('admin')->with('success', 'LDAP settings updated.');
     }
