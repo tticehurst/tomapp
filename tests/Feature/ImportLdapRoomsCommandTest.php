@@ -8,7 +8,6 @@ use Tests\TestCase;
 
 class ImportLdapRoomsCommandTest extends TestCase
 {
-
     protected function setUp(): void
     {
         parent::setUp();

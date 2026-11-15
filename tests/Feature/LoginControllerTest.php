@@ -65,7 +65,7 @@ class LoginControllerTest extends TestCase
     }
 
     /** @param array<string, string|null> $overrides
-     *  @param array<int|string, string> $expectedErrors
+     * @param  array<int|string, string>  $expectedErrors
      */
     #[DataProvider('invalidLoginPayloadProvider')]
     public function test_post_login_with_invalid_payload_returns_validation_errors(array $overrides, array $expectedErrors): void

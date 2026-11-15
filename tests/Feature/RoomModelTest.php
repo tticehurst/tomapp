@@ -12,7 +12,6 @@ class RoomModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_room_managed_by_many_room_managers(): void
     {
         $user = User::factory()->create();

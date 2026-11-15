@@ -11,7 +11,6 @@ class SettingModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_settings_can_be_set(): void
     {
         Setting::set('testkey', 'testvalue');

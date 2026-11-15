@@ -11,7 +11,6 @@ class LogModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_actual_ip_address_added_to_log_when_x_forwarded_for_is_present(): void
     {
         $password = fake()->unique()->password();

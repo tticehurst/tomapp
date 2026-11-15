@@ -10,7 +10,6 @@ class AccessLevelModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_new_user_has_no_roles_or_permissions(): void
     {
         $user = User::factory()->create();

@@ -10,7 +10,6 @@ class SetupMiddlewareTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_redirects_to_setup_when_not_complete(): void
     {
         Cache::put('setup_complete', 0);

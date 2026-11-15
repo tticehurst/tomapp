@@ -10,7 +10,6 @@ class AdminActionsTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     private function loginAsAdmin(): User
     {
         $user = User::factory()->createOne()->assignRole('admin');

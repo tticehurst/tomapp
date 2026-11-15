@@ -13,7 +13,6 @@ class UserModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_casts_return_expected_data_types(): void
     {
         $user = User::factory()->create([

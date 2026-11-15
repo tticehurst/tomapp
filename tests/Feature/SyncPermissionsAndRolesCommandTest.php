@@ -10,7 +10,6 @@ use Tests\TestCase;
 
 class SyncPermissionsAndRolesCommandTest extends TestCase
 {
-
     /**
      * A basic feature test example.
      */

@@ -8,7 +8,6 @@ use Tests\TestCase;
 
 class CheckLdapConnectionCommandTest extends TestCase
 {
-
     public function test_it_reports_a_successful_ldap_connection(): void
     {
         Cache::forget('ldap_connection_status');

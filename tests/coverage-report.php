@@ -200,7 +200,7 @@ function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0)
 
 /** Best coverage first, worst last; ties broken alphabetically. */
 /** @param FileCoverage[] $files
- *  @return FileCoverage[]
+ * @return FileCoverage[]
  */
 function sortBestToWorst(array $files): array
 {
@@ -215,7 +215,7 @@ function sortBestToWorst(array $files): array
 
 /** [3, 4, 5, 9] => ['3-5', '9'] */
 /** @param list<int> $lineNumbers
- *  @return list<string>
+ * @return list<string>
  */
 function collapseToRanges(array $lineNumbers): array
 {
@@ -358,7 +358,7 @@ function renderTestsWithoutAssertions(array $labels, int $terminalWidth): void
  * ---------------------------------------------------------------------- */
 
 /**
- * @param list<string> $args
+ * @param  list<string>  $args
  * @return array{0: string, 1: float, 2: ?string, 3: int}
  */
 function parseArguments(array $args): array

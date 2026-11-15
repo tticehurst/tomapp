@@ -11,7 +11,6 @@ class AdminUserControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_update_function_with_valid_entries(): void
     {
         $userAdmin = User::factory()->create()->assignRole('admin');

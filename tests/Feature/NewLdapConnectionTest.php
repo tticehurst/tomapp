@@ -10,7 +10,6 @@ use Tests\TestCase;
 
 class NewLdapConnectionTest extends TestCase
 {
-
     public function test_exception_raised_when_no_dc_in_database(): void
     {
         DomainController::query()->delete();

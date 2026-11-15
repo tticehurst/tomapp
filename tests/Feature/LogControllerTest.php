@@ -12,7 +12,6 @@ class LogControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     private function make_user(): User
     {
         $user = User::factory()->create();
