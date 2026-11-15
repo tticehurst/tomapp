@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -11,7 +10,6 @@ class SetupMiddlewareTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
 
     public function test_redirects_to_setup_when_not_complete(): void
     {

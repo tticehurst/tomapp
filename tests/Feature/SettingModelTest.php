@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SettingModelTest extends TestCase
@@ -12,7 +11,6 @@ class SettingModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
 
     public function test_settings_can_be_set(): void
     {

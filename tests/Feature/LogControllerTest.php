@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Log;
 use App\Models\Room;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LogControllerTest extends TestCase
@@ -13,7 +12,6 @@ class LogControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
 
     private function make_user(): User
     {

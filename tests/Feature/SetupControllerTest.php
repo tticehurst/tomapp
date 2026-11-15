@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\DomainController;
 use App\Models\Meta;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use LdapRecord\Connection;
 use LdapRecord\Query\Builder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class SetupControllerTest extends TestCase
@@ -15,8 +15,6 @@ class SetupControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -238,6 +236,60 @@ class SetupControllerTest extends TestCase
         $response->assertJson([
             'success' => false,
             'message' => 'Bind failed: ldap_bind_ext(): Unable to bind to server: Can\'t contact LDAP server (-1).',
+        ]);
+    }
+
+    public static function invalidLdapFieldProvider(): array
+    {
+        return [
+            'port missing' => ['port', null],
+            'port not an integer' => ['port', 'abc'],
+            'port is a float' => ['port', '13.89'],
+            'domain_name missing' => ['domain_name', null],
+            'username missing' => ['username', null],
+            'ldap_password missing' => ['ldap_password', null],
+        ];
+    }
+
+    #[DataProvider('invalidLdapFieldProvider')]
+    public function test_test_ldap_validates_required_connection_fields(string $field, mixed $value): void
+    {
+        $payload = [
+            'ip_address' => '127.0.0.1',
+            'port' => 1389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_starttls' => false,
+            'use_tls' => false,
+            'skip_certificate_verification' => true,
+        ];
+
+        if ($value === null) {
+            unset($payload[$field]);
+        } else {
+            $payload[$field] = $value;
+        }
+
+        $response = $this->postJson('/setup/test-ldap', $payload);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors([$field]);
+        $response->assertJsonMissingPath('success');
+    }
+
+    public function test_test_ldap_reports_all_missing_connection_fields_at_once(): void
+    {
+        $response = $this->postJson('/setup/test-ldap', [
+            'ip_address' => '127.0.0.1',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors([
+            'port',
+            'domain_name',
+            'username',
+            'ldap_password',
         ]);
     }
 

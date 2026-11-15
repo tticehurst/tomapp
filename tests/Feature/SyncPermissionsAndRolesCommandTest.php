@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Console\Commands\SyncPermissionsAndRoles;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\Console\Command\Command;
@@ -11,7 +10,6 @@ use Tests\TestCase;
 
 class SyncPermissionsAndRolesCommandTest extends TestCase
 {
-    use RefreshDatabase;
 
     /**
      * A basic feature test example.

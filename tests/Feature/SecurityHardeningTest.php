@@ -3,13 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 class SecurityHardeningTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_ldap_user_cannot_become_local_by_spoofing_the_ldap_field(): void
     {

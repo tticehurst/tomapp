@@ -6,12 +6,15 @@ use App\Ldap\LdapUser;
 use App\Models\DomainController;
 use App\Models\Meta;
 use App\Support\LdapConnectionManager;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Cache;
 use LdapRecord\Container;
 
 abstract class TestCase extends BaseTestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();

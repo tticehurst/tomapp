@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AdminActionsTest extends TestCase
@@ -11,7 +10,6 @@ class AdminActionsTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
 
     private function loginAsAdmin(): User
     {

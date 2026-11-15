@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -12,7 +11,6 @@ class AdminUserControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
 
     public function test_update_function_with_valid_entries(): void
     {

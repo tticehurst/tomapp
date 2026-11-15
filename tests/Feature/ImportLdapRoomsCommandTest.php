@@ -4,12 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\DomainController;
 use App\Models\Meta;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ImportLdapRoomsCommandTest extends TestCase
 {
-    use RefreshDatabase;
 
     protected function setUp(): void
     {

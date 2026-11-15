@@ -4,14 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\DomainController;
 use App\Services\NewLdapConnection;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use LdapRecord\Connection;
 use LdapRecord\Query\Builder;
 use Tests\TestCase;
 
 class NewLdapConnectionTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_exception_raised_when_no_dc_in_database(): void
     {

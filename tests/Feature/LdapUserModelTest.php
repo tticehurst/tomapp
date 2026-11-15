@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use LdapRecord\Models\Concerns\CanAuthenticate;
 use LdapRecord\Query\Model\Builder;
 use Tests\TestCase;
@@ -14,7 +13,6 @@ class LdapUserModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
 
     public function test_object_classes_are_openldap_when_meta_key_set(): void
     {

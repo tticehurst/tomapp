@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\LoggerService as Logger;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LoggerServiceTest extends TestCase
@@ -12,7 +11,6 @@ class LoggerServiceTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
 
     public function test_login_log_is_created_with_correct_fields(): void
     {

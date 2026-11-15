@@ -3,13 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\DomainController;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class CheckLdapConnectionCommandTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_it_reports_a_successful_ldap_connection(): void
     {

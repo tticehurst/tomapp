@@ -6,14 +6,12 @@ use App\Models\DomainController;
 use App\Models\User;
 use App\Services\LdapConnectionService;
 use App\Services\NewLdapConnection;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use LdapRecord\Connection;
 use LdapRecord\ConnectionException;
 use Tests\TestCase;
 
 class AdminSettingControllerTest extends TestCase
 {
-    use RefreshDatabase;
 
     private function actAsAdminUser(): User
     {

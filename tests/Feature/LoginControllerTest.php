@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Ldap\LdapUser;
 use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use LdapRecord\Auth\BindException;
 use LdapRecord\Container;
 use LdapRecord\Laravel\Auth\NoDatabaseUserProvider;
@@ -16,7 +15,6 @@ class LoginControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-    use RefreshDatabase;
 
     public function test_get_login_page(): void
     {
