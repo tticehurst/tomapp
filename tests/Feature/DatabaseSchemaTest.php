@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class DatabaseSchemaTest extends TestCase
@@ -10,179 +11,102 @@ class DatabaseSchemaTest extends TestCase
     /**
      * A basic feature test example.
      */
-
-    public function test_users_table_exists(): void
+    public static function tableProvider(): array
     {
-        $this->assertTrue(Schema::hasTable('users'));
-    }
-
-    public function test_logs_table_exists(): void
-    {
-        $this->assertTrue(Schema::hasTable('logs'));
-    }
-
-    public function test_metas_table_exists(): void
-    {
-        $this->assertTrue(Schema::hasTable('metas'));
-    }
-
-    public function test_rooms_table_exists(): void
-    {
-        $this->assertTrue(Schema::hasTable('rooms'));
-    }
-
-    public function test_room_managers_table_exists(): void
-    {
-        $this->assertTrue(Schema::hasTable('room_managers'));
-    }
-
-    public function test_domain_controllers_table_exists(): void
-    {
-        $this->assertTrue(Schema::hasTable('domain_controllers'));
-    }
-
-    public function test_users_table_has_correct_columns(): void
-    {
-        $expectedColumns = [
-            'id',
-            'name',
-            'email',
-            'email_verified_at',
-            'password',
-            'remember_token',
-            'created_at',
-            'updated_at',
-            // custom ones below
-            'profile_icon',
-            'logged_in_at',
-            'updated_by',
-            'ldap',
-            'ldap_identifier',
+        return [
+            'users' => ['users'],
+            'logs' => ['logs'],
+            'metas' => ['metas'],
+            'rooms' => ['rooms'],
+            'room_managers' => ['room_managers'],
+            'domain_controllers' => ['domain_controllers'],
         ];
+    }
 
+    public static function tableColumnsProvider(): array
+    {
+        return [
+            'users' => ['users', [
+                'id',
+                'name',
+                'email',
+                'email_verified_at',
+                'password',
+                'remember_token',
+                'created_at',
+                'updated_at',
+                // custom ones below
+                'profile_icon',
+                'logged_in_at',
+                'updated_by',
+                'ldap',
+                'ldap_identifier',
+            ]],
+            'rooms' => ['rooms', [
+                'id',
+                'created_at',
+                'room_dn',
+                'room_name',
+                'room_description',
+                'room_active',
+                'updated_at',
+                'ldap_identifier',
+            ]],
+            'room_managers' => ['room_managers', [
+                'id',
+                'created_at',
+                'updated_at',
+                'created_by',
+                'room_id',
+                'user_id',
+            ]],
+            'domain_controllers' => ['domain_controllers', [
+                'id',
+                'created_at',
+                'updated_at',
+                'domain_name',
+                'ip_address',
+                'username',
+                'password',
+                'updated_by',
+                'port',
+                'skip_certificate_verification',
+                'use_starttls',
+                'use_tls',
+                'directory_type',
+            ]],
+            'logs' => ['logs', [
+                'id',
+                'created_at',
+                'updated_at',
+                'log_content',
+                'actor_id',
+                'target_room_id',
+                'target_user_id',
+                'action',
+                'ldap',
+                'ip_address',
+            ]],
+            'metas' => ['metas', [
+                'key',
+                'value',
+            ]],
+        ];
+    }
+
+    #[DataProvider('tableProvider')]
+    public function test_table_exists(string $table): void
+    {
+        $this->assertTrue(Schema::hasTable($table));
+    }
+
+    #[DataProvider('tableColumnsProvider')]
+    public function test_table_has_correct_columns(string $table, array $expectedColumns): void
+    {
         // Get the actual columns from the database
-        $actualColumns = Schema::getColumnListing('users');
+        $actualColumns = Schema::getColumnListing($table);
 
         // Sort both so the order doesn't cause a false failure
-        sort($expectedColumns);
-        sort($actualColumns);
-
-        $this->assertEquals(
-            $expectedColumns,
-            $actualColumns
-        );
-    }
-
-    public function test_rooms_table_has_correct_columns(): void
-    {
-        $expectedColumns = [
-            'id',
-            'created_at',
-            'room_dn',
-            'room_name',
-            'room_description',
-            'room_active',
-            'updated_at',
-            'ldap_identifier',
-        ];
-
-        $actualColumns = Schema::getColumnListing('rooms');
-
-        sort($expectedColumns);
-        sort($actualColumns);
-
-        $this->assertEquals(
-            $expectedColumns,
-            $actualColumns
-        );
-    }
-
-    public function test_room_managers_table_has_correct_columns(): void
-    {
-        $expectedColumns = [
-            'id',
-            'created_at',
-            'updated_at',
-            'created_by',
-            'room_id',
-            'user_id',
-        ];
-
-        $actualColumns = Schema::getColumnListing('room_managers');
-
-        sort($expectedColumns);
-        sort($actualColumns);
-
-        $this->assertEquals(
-            $expectedColumns,
-            $actualColumns
-        );
-    }
-
-    public function test_domain_controllers_table_has_correct_columns(): void
-    {
-        $expectedColumns = [
-            'id',
-            'created_at',
-            'updated_at',
-            'domain_name',
-            'ip_address',
-            'username',
-            'password',
-            'updated_by',
-            'port',
-            'skip_certificate_verification',
-            'use_starttls',
-            'use_tls',
-            'directory_type',
-        ];
-
-        $actualColumns = Schema::getColumnListing('domain_controllers');
-
-        sort($expectedColumns);
-        sort($actualColumns);
-
-        $this->assertEquals(
-            $expectedColumns,
-            $actualColumns
-        );
-    }
-
-    public function test_logs_table_has_correct_columns(): void
-    {
-        $expectedColumns = [
-            'id',
-            'created_at',
-            'updated_at',
-            'log_content',
-            'actor_id',
-            'target_room_id',
-            'target_user_id',
-            'action',
-            'ldap',
-            'ip_address',
-        ];
-
-        $actualColumns = Schema::getColumnListing('logs');
-
-        sort($expectedColumns);
-        sort($actualColumns);
-
-        $this->assertEquals(
-            $expectedColumns,
-            $actualColumns
-        );
-    }
-
-    public function test_metas_table_has_correct_columns(): void
-    {
-        $expectedColumns = [
-            'key',
-            'value',
-        ];
-
-        $actualColumns = Schema::getColumnListing('metas');
-
         sort($expectedColumns);
         sort($actualColumns);
 

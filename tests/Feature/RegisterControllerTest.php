@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RegisterControllerTest extends TestCase
@@ -10,7 +11,6 @@ class RegisterControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     private function actAsAdminUser(): User
     {
         $user = User::factory()->create();
@@ -55,17 +55,31 @@ class RegisterControllerTest extends TestCase
         ]);
     }
 
-    public function test_creating_user_with_invalid_entries_returns_errors(): void
+    public static function invalidRegistrationProvider(): array
+    {
+        return [
+            'empty name' => [['name' => ''], 'name'],
+            'invalid email' => [['email' => 'invalid-email'], 'email'],
+            'password too short' => [['password' => 'short', 'password_confirmation' => 'short'], 'password'],
+            'password confirmation does not match' => [['password_confirmation' => 'not-matching'], 'password'],
+        ];
+    }
+
+    #[DataProvider('invalidRegistrationProvider')]
+    public function test_creating_user_with_invalid_entries_returns_errors(array $overrides, string $invalidField): void
     {
         $this->actAsAdminUser();
 
-        $response = $this->post(route('register'), [
-            'name' => '',
-            'email' => 'invalid-email',
-            'password' => 'short',
-            'password_confirmation' => 'not-matching',
-        ]);
+        $password = fake()->unique()->password(8);
 
-        $response->assertSessionHasErrors(['name', 'email', 'password']);
+        $payload = ['name' => fake()->unique()->name(),
+            'email' => fake()->unique()->safeEmail(),
+            'password' => $password,
+            'password_confirmation' => $password, ...$overrides];
+
+        $response = $this->post(route('register'), $payload);
+
+        $response->assertSessionHasErrors([$invalidField]);
+        $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
     }
 }

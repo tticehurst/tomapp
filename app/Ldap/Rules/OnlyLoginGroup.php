@@ -47,6 +47,8 @@ class OnlyLoginGroup implements Rule
         $dn = ldap_escape($user->getDn(), '', LDAP_ESCAPE_FILTER);
 
         $filter = $this->isActiveDirectory()
+        // matches in chain , aka looks under every child group to see if the user is a child anywhere
+        // idk why they chose random numbers
             ? "(member:1.2.840.113556.1.4.1941:=$dn)"
             : "(|(member=$dn)(uniqueMember=$dn))";
 

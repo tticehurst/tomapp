@@ -6,6 +6,8 @@ use App\Models\DomainController;
 use App\Models\Meta;
 use Illuminate\Support\Facades\Cache;
 use LdapRecord\Connection;
+use LdapRecord\ConnectionException;
+use LdapRecord\LdapRecordException;
 use LdapRecord\Query\Builder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -90,36 +92,48 @@ class SetupControllerTest extends TestCase
             ]);
     }
 
-    public function test_failed_ldap_connection_invalid_username(): void
+    public function test_connection_exception_returns_connection_error(): void
     {
-        $formData = [
-            'ip_address' => '127.0.0.1',
-            'port' => 1389,
-            'domain_name' => 'dc=test,dc=local',
-            'username' => 'cn=bob,dc=test,dc=local',
-            'ldap_password' => 'Passw0rd',
-            'use_starttls' => 0, // Using integer 0 for 'false' in form data
-            'use_tls' => 0,
-            'skip_certificate_verification' => 1,
-        ];
+        $mockConnection = $this->createStub(Connection::class);
+        $mockConnection->method('connect')->willThrowException(new ConnectionException('Connection failed'));
 
-        $response = $this->post('/setup/test-ldap', $formData);
+        $this->app->bind(Connection::class, fn () => $mockConnection);
 
-        $response->assertStatus(422)
-            ->assertJson([
-                'success' => false,
-                'message' => 'Bind failed: Invalid credentials.',
-            ]);
-    }
-
-    public function test_failed_ldap_connection_invalid_password(): void
-    {
-        $formData = [
+        $response = $this->postJson('/setup/test-ldap', [
             'ip_address' => '127.0.0.1',
             'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
-            'ldap_password' => 'WrongPassword',
+            'ldap_password' => 'Passw0rd',
+            'use_starttls' => false,
+            'use_tls' => false,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Could not connect to the LDAP server. Check the address, port, and TLS settings.',
+            ]);
+    }
+
+    public static function invalidLdapCredentialsProvider(): array
+    {
+        return [
+            'unknown username' => ['cn=bob,dc=test,dc=local', 'Passw0rd'],
+            'wrong password' => ['cn=administrator,dc=test,dc=local', 'WrongPassword'],
+        ];
+    }
+
+    #[DataProvider('invalidLdapCredentialsProvider')]
+    public function test_failed_ldap_connection_invalid_credentials(string $username, string $password): void
+    {
+        $formData = [
+            'ip_address' => '127.0.0.1',
+            'port' => 1389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => $username,
+            'ldap_password' => $password,
             'use_starttls' => 0, // Using integer 0 for 'false' in form data
             'use_tls' => 0,
             'skip_certificate_verification' => 1,
@@ -347,6 +361,30 @@ class SetupControllerTest extends TestCase
             'success' => false,
             'message' => 'Choose either LDAPS or StartTLS, not both.',
         ]);
+    }
 
+    public function test_error_json_response_if_directory_type_is_invalid(): void
+    {
+        $mockConnection = $this->createStub(Connection::class);
+        $mockConnection->method('connect')->willThrowException(new LdapRecordException);
+
+        $this->app->bind(Connection::class, fn () => $mockConnection);
+
+        $response = $this->postJson('/setup/test-ldap', [
+            'ip_address' => '127.0.0.1',
+            'port' => 1389,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_starttls' => false,
+            'use_tls' => false,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Could not read the LDAP directory or detect its type.',
+            ]);
     }
 }

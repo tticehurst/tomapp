@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\LoggerService as Logger;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class LoggerServiceTest extends TestCase
@@ -11,25 +12,22 @@ class LoggerServiceTest extends TestCase
     /**
      * A basic feature test example.
      */
-
-    public function test_login_log_is_created_with_correct_fields(): void
+    public static function userActionProvider(): array
     {
-        $user = User::factory()->create(['ldap' => 1]);
-        Logger::login($user);
-        $this->assertDatabaseHas('logs', [
-            'actor_id' => $user->id,
-            'action' => 'login',
-            'ldap' => 1,
-        ]);
+        return [
+            'login' => ['login'],
+            'logout' => ['logout'],
+        ];
     }
 
-    public function test_logout_log_is_created_with_correct_fields(): void
+    #[DataProvider('userActionProvider')]
+    public function test_user_action_log_is_created_with_correct_fields(string $action): void
     {
         $user = User::factory()->create(['ldap' => 1]);
-        Logger::logout($user);
+        Logger::$action($user);
         $this->assertDatabaseHas('logs', [
             'actor_id' => $user->id,
-            'action' => 'logout',
+            'action' => $action,
             'ldap' => 1,
         ]);
     }

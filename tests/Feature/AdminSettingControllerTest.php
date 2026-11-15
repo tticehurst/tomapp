@@ -8,11 +8,11 @@ use App\Services\LdapConnectionService;
 use App\Services\NewLdapConnection;
 use LdapRecord\Connection;
 use LdapRecord\ConnectionException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AdminSettingControllerTest extends TestCase
 {
-
     private function actAsAdminUser(): User
     {
         $user = User::factory()->create();
@@ -100,18 +100,29 @@ class AdminSettingControllerTest extends TestCase
         $this->assertSame($existingPassword, DomainController::firstOrFail()->password);
     }
 
-    public function test_invalid_ldap_credentials_are_rejected_before_persistence(): void
+    public static function bindFailureProvider(): array
+    {
+        return [
+            'wrong password' => ['cn=administrator,dc=test,dc=local', 'invalid-password'],
+            // A bind DN that does not exist on the real server makes the bind fail.
+            'bind DN that does not exist' => ['cn=nobody,dc=test,dc=local', 'Passw0rd'],
+        ];
+    }
+
+    #[DataProvider('bindFailureProvider')]
+    public function test_failed_ldap_bind_is_rejected_before_persistence(string $username, string $password): void
     {
         $this->actAsAdminUser();
         $domainController = DomainController::firstOrFail();
         $existingAddress = $domainController->ip_address;
+        $existingUsername = $domainController->username;
 
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => '127.0.0.1',
             'port' => 1636,
-            'domain_name' => 'dc=test,dc=local',
-            'username' => 'cn=administrator,dc=test,dc=local',
-            'ldap_password' => 'invalid-password',
+            'domain_name' => $domainController->domain_name,
+            'username' => $username,
+            'ldap_password' => $password,
             'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
@@ -120,44 +131,41 @@ class AdminSettingControllerTest extends TestCase
             'ldap_password' => 'LDAP bind failed. Check the username and password.',
         ]);
 
-        $this->assertSame($existingAddress, DomainController::firstOrFail()->ip_address);
+        $unchanged = DomainController::firstOrFail();
+        $this->assertSame($existingAddress, $unchanged->ip_address);
+        $this->assertSame($existingUsername, $unchanged->username);
     }
 
-    public function test_ldaps_and_starttls_cannot_both_be_enabled(): void
+    public static function invalidTransportProvider(): array
+    {
+        return [
+            'LDAPS and StartTLS both enabled' => [
+                ['use_tls' => true, 'use_starttls' => true],
+                'Choose either LDAPS or StartTLS, not both.',
+            ],
+            'no transport selected' => [
+                [],
+                'Select either LDAPS or StartTLS.',
+            ],
+        ];
+    }
+
+    #[DataProvider('invalidTransportProvider')]
+    public function test_exactly_one_transport_must_be_selected(array $transport, string $message): void
     {
         $this->actAsAdminUser();
         $domainController = DomainController::firstOrFail();
 
-        $response = $this->patch(route('admin.ldap.update'), [
+        $response = $this->patch(route('admin.ldap.update'), array_merge([
             'ip_address' => $domainController->ip_address,
             'port' => $domainController->port,
             'domain_name' => $domainController->domain_name,
             'username' => $domainController->username,
             'ldap_password' => $domainController->password,
-            'use_tls' => true,
-            'use_starttls' => true,
-        ]);
+        ], $transport));
 
         $response->assertSessionHasErrors([
-            'use_tls' => 'Choose either LDAPS or StartTLS, not both.',
-        ]);
-    }
-
-    public function test_a_transport_must_be_selected(): void
-    {
-        $this->actAsAdminUser();
-        $domainController = DomainController::firstOrFail();
-
-        $response = $this->patch(route('admin.ldap.update'), [
-            'ip_address' => $domainController->ip_address,
-            'port' => $domainController->port,
-            'domain_name' => $domainController->domain_name,
-            'username' => $domainController->username,
-            'ldap_password' => $domainController->password,
-        ]);
-
-        $response->assertSessionHasErrors([
-            'use_tls' => 'Select either LDAPS or StartTLS.',
+            'use_tls' => $message,
         ]);
     }
 
@@ -183,30 +191,6 @@ class AdminSettingControllerTest extends TestCase
 
         $response->assertRedirect(route('admin'));
         $this->assertDatabaseMissing('users', ['id' => $oldUser->id]);
-    }
-
-    public function test_bind_exception_returns_an_exception(): void
-    {
-        $this->actAsAdminUser();
-        $domainController = DomainController::firstOrFail();
-        $existingUsername = $domainController->username;
-
-        // A bind DN that does not exist on the real server makes the bind fail.
-        $response = $this->patch(route('admin.ldap.update'), [
-            'ip_address' => '127.0.0.1',
-            'port' => 1636,
-            'domain_name' => $domainController->domain_name,
-            'username' => 'cn=nobody,dc=test,dc=local',
-            'ldap_password' => 'Passw0rd',
-            'use_tls' => true,
-            'skip_certificate_verification' => true,
-        ]);
-
-        $response->assertSessionHasErrors([
-            'ldap_password' => 'LDAP bind failed. Check the username and password.',
-        ]);
-
-        $this->assertSame($existingUsername, DomainController::firstOrFail()->username);
     }
 
     public function test_connection_exception_returns_an_exception(): void

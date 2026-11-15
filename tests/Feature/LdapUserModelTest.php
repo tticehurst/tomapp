@@ -6,6 +6,7 @@ use App\Ldap\LdapUser;
 use App\Models\DomainController;
 use LdapRecord\Models\Concerns\CanAuthenticate;
 use LdapRecord\Query\Model\Builder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class LdapUserModelTest extends TestCase
@@ -13,37 +14,46 @@ class LdapUserModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-
-    public function test_object_classes_are_openldap_when_meta_key_set(): void
+    public static function objectClassesProvider(): array
     {
-        LdapUser::clearBootedModels();
-        new LdapUser;
-        $this->assertEquals(['inetOrgPerson'], LdapUser::$objectClasses);
+        return [
+            'openldap' => ['openldap', ['inetOrgPerson']],
+            'activedirectory' => ['activedirectory', ['top', 'person', 'organizationalPerson', 'user']],
+        ];
     }
 
-    public function test_object_classes_are_activedirectory_when_meta_key_set(): void
+    public static function globalScopeProvider(): array
     {
-        DomainController::query()->update(['directory_type' => 'activedirectory']);
-        LdapUser::clearBootedModels();
-        new LdapUser;
-        $this->assertEquals(['top', 'person', 'organizationalPerson', 'user'], LdapUser::$objectClasses);
+        return [
+            'openldap has no scope' => ['openldap', false],
+            'activedirectory has the scope' => ['activedirectory', true],
+        ];
     }
 
-    public function test_global_scope_is_applied_for_non_openldap(): void
+    #[DataProvider('objectClassesProvider')]
+    public function test_object_classes_match_directory_type(string $directoryType, array $expectedClasses): void
     {
-        DomainController::query()->update(['directory_type' => 'activedirectory']);
+        DomainController::query()->update(['directory_type' => $directoryType]);
         LdapUser::clearBootedModels();
         new LdapUser;
+
+        $this->assertEquals($expectedClasses, LdapUser::$objectClasses);
+    }
+
+    #[DataProvider('globalScopeProvider')]
+    public function test_global_scope_is_only_applied_for_non_openldap(string $directoryType, bool $expectScope): void
+    {
+        DomainController::query()->update(['directory_type' => $directoryType]);
+        LdapUser::clearBootedModels();
+        new LdapUser;
+
         $scopes = (new LdapUser)->newQueryWithoutScopes()->getModel()->getGlobalScopes();
-        $this->assertArrayHasKey('is_person', $scopes);
-    }
 
-    public function test_global_scope_is_not_applied_for_openldap(): void
-    {
-        LdapUser::clearBootedModels();
-        new LdapUser;
-        $scopes = (new LdapUser)->newQueryWithoutScopes()->getModel()->getGlobalScopes();
-        $this->assertArrayNotHasKey('is_person', $scopes);
+        if ($expectScope) {
+            $this->assertArrayHasKey('is_person', $scopes);
+        } else {
+            $this->assertArrayNotHasKey('is_person', $scopes);
+        }
     }
 
     public function test_can_authenticate_trait_is_used(): void

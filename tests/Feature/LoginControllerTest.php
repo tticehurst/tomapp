@@ -8,6 +8,7 @@ use App\Models\User;
 use LdapRecord\Auth\BindException;
 use LdapRecord\Container;
 use LdapRecord\Laravel\Auth\NoDatabaseUserProvider;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class LoginControllerTest extends TestCase
@@ -15,7 +16,6 @@ class LoginControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_get_login_page(): void
     {
         $response = $this->get('/login');
@@ -53,31 +53,34 @@ class LoginControllerTest extends TestCase
         $response->assertSessionHasErrors(['email' => __('auth.failed')]);
     }
 
-    public function test_post_login_no_password_provided(): void
+    public static function invalidLoginPayloadProvider(): array
     {
-        $user = User::factory()->create();
-
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => '',
-            'auth_type' => 'local',
-
-        ]);
-
-        $response->assertSessionHasErrors(['password']);
+        return [
+            'no password' => [['password' => ''], ['password']],
+            'no email' => [['email' => ''], ['email']],
+            'no auth type' => [['auth_type' => null], ['auth_type' => 'The auth type field is required.']],
+            'invalid auth type' => [['auth_type' => 'invalid'], ['auth_type' => 'The selected auth type is invalid.']],
+        ];
     }
 
-    public function test_post_login_no_email_provided(): void
+    #[DataProvider('invalidLoginPayloadProvider')]
+    public function test_post_login_with_invalid_payload_returns_validation_errors(array $overrides, array $expectedErrors): void
     {
         $user = User::factory()->create();
 
-        $response = $this->post('/login', [
-            'email' => '',
+        $payload = array_merge([
+            'email' => $user->email,
             'password' => $user->password,
             'auth_type' => 'local',
-        ]);
+        ], $overrides);
 
-        $response->assertSessionHasErrors(['email']);
+        // A null override means the field is missing from the request entirely.
+        $payload = array_filter($payload, fn ($value) => $value !== null);
+
+        $response = $this->post('/login', $payload);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors($expectedErrors);
     }
 
     public function test_logout(): void
@@ -93,33 +96,6 @@ class LoginControllerTest extends TestCase
         $this->assertGuest();
         $response->assertRedirectToRoute('welcome');
         $response->assertSessionHas('success', 'You have been logged out!');
-    }
-
-    public function test_login_with_no_auth_type(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => $user->password,
-        ]);
-
-        $this->assertGuest();
-        $response->assertSessionHasErrors(['auth_type' => 'The auth type field is required.']);
-    }
-
-    public function test_login_with_invalid_auth_type(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => $user->password,
-            'auth_type' => 'invalid',
-        ]);
-
-        $this->assertGuest();
-        $response->assertSessionHasErrors(['auth_type' => 'The selected auth type is invalid.']);
     }
 
     // LDAP

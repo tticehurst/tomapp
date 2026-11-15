@@ -11,7 +11,6 @@ class ProfileUserControllerTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_updating_non_ldap_user_all_fields(): void
     {
         $user = User::factory()->create([
@@ -106,6 +105,9 @@ class ProfileUserControllerTest extends TestCase
             $this->actingAs($user);
         }
 
+        $originalName = $user->name;
+        $originalEmail = $user->email;
+
         $response = $this->patch(route('profile.update', $user), [
             'name' => 'New Name',
             'email' => fake()->unique()->safeEmail(),
@@ -116,8 +118,8 @@ class ProfileUserControllerTest extends TestCase
         $response->assertRedirectBackWithoutErrors();
         $response->assertSessionHas('success', 'Profile updated successfully!');
         $user->refresh();
-        $this->assertNotEquals('New Name', $user->name);
-        $this->assertNotEquals(fake()->unique()->safeEmail(), $user->email);
+        $this->assertSame($originalName, $user->name);
+        $this->assertSame($originalEmail, $user->email);
         $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
     }
 

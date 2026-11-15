@@ -10,6 +10,7 @@ use LdapRecord\Container;
 use LdapRecord\Query\Builder;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class DomainControllerModelTest extends TestCase
@@ -17,7 +18,6 @@ class DomainControllerModelTest extends TestCase
     /**
      * A basic feature test example.
      */
-
     public function test_casts_return_expected_data_types(): void
     {
         $dc = DomainController::factory()->create(['password' => 'abcd']);
@@ -80,30 +80,30 @@ class DomainControllerModelTest extends TestCase
         $this->assertCount(0, $dc->getRooms());
     }
 
-    public function test_normalise_guid_returns_expected_value(): void
+    public static function normaliseGuidProvider(): array
+    {
+        return [
+            '16 raw bytes are converted to a GUID string' => [
+                hex2bin('00112233445566778899aabbccddeeff'),
+                '33221100-5544-7766-8899-aabbccddeeff',
+            ],
+            'already-formatted values are lower-cased' => [
+                'ABCDEF01-2345-6789-ABCD-EF0123456789',
+                'abcdef01-2345-6789-abcd-ef0123456789',
+            ],
+            'null becomes an empty string' => [null, ''],
+            'an empty string stays empty' => ['', ''],
+        ];
+    }
+
+    #[DataProvider('normaliseGuidProvider')]
+    public function test_normalise_guid_returns_expected_value(?string $value, string $expected): void
     {
         // OpenLDAP can't return a binary objectGUID, so exercise the helper directly.
         $dc = new DomainController;
         $normalise = new \ReflectionMethod($dc, 'normaliseGuid');
 
-        $binaryGuid = hex2bin('00112233445566778899aabbccddeeff');
-        $this->assertSame(16, \strlen($binaryGuid));
-
-        // 16 raw bytes are converted to a GUID string.
-        $this->assertSame(
-            '33221100-5544-7766-8899-aabbccddeeff',
-            $normalise->invoke($dc, $binaryGuid)
-        );
-
-        // Already-formatted values (e.g. OpenLDAP entryUUID) are lower-cased.
-        $this->assertSame(
-            'abcdef01-2345-6789-abcd-ef0123456789',
-            $normalise->invoke($dc, 'ABCDEF01-2345-6789-ABCD-EF0123456789')
-        );
-
-        // Missing or empty values become an empty string.
-        $this->assertSame('', $normalise->invoke($dc, null));
-        $this->assertSame('', $normalise->invoke($dc, ''));
+        $this->assertSame($expected, $normalise->invoke($dc, $value));
     }
 
     public function test_expected_computers_are_returned_from_ou(): void
