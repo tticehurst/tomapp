@@ -70,10 +70,10 @@ class SetupControllerTest extends TestCase
             ]);
     }
 
-    public function test_failed_ldap_connection_invalid_ip(): void
+    public function test_failed_ldap_connection_when_ip_has_no_dc(): void
     {
         $formData = [
-            'ip_address' => '1.1.1.1',
+            'ip_address' => '1.1.1.1', // Invalid IP for testing
             'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
@@ -236,7 +236,7 @@ class SetupControllerTest extends TestCase
     public function test_ldap_response_when_can_not_meet_domain_controller(): void
     {
         $response = $this->postJson('/setup/test-ldap', [
-            'ip_address' => '100.70.100.70',
+            'ip_address' => '127.0.0.2', // Invalid IP for testing
             'port' => 1389,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
