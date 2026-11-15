@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Str;
+use Pest\Browser\Api\Webpage;
 
 // Dusk's `@name` selectors were dusk="name" attributes, so target them directly.
 function dusk(string $name): string
@@ -9,7 +10,7 @@ function dusk(string $name): string
     return "[dusk=\"{$name}\"]";
 }
 
-function loginAs(User $user)
+function loginAs(User $user): Webpage
 {
     return visit('/')
         ->click(dusk('login-navbar'))

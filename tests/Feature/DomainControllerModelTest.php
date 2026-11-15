@@ -80,6 +80,7 @@ class DomainControllerModelTest extends TestCase
         $this->assertCount(0, $dc->getRooms());
     }
 
+    /** @return array<string, array{string|null, string}> */
     public static function normaliseGuidProvider(): array
     {
         return [

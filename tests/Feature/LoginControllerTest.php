@@ -53,6 +53,7 @@ class LoginControllerTest extends TestCase
         $response->assertSessionHasErrors(['email' => __('auth.failed')]);
     }
 
+    /** @return array<string, array{array<string, string|null>, array<int|string, string>}> */
     public static function invalidLoginPayloadProvider(): array
     {
         return [
@@ -63,6 +64,9 @@ class LoginControllerTest extends TestCase
         ];
     }
 
+    /** @param array<string, string|null> $overrides
+     *  @param array<int|string, string> $expectedErrors
+     */
     #[DataProvider('invalidLoginPayloadProvider')]
     public function test_post_login_with_invalid_payload_returns_validation_errors(array $overrides, array $expectedErrors): void
     {

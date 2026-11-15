@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__).'/vendor/autoload.php';
+
+use Tests\Support\FileCoverage;
+use Tests\Support\Layout;
+
 /**
  * Prints a readable coverage summary from a Clover XML report.
  *
@@ -38,29 +43,6 @@ const RED_BELOW = 75.0;
 /* -------------------------------------------------------------------------
  | Data
  * ---------------------------------------------------------------------- */
-
-final class FileCoverage
-{
-    /**
-     * @param  int[]  $missingLines  Line numbers of statements that never ran.
-     */
-    public function __construct(
-        public readonly string $name,
-        public readonly int $covered,
-        public readonly int $total,
-        public readonly array $missingLines,
-    ) {}
-
-    public function percent(): float
-    {
-        return $this->covered / $this->total * 100;
-    }
-
-    public function isFullyCovered(): bool
-    {
-        return $this->covered === $this->total;
-    }
-}
 
 /* -------------------------------------------------------------------------
  | Terminal helpers
@@ -104,6 +86,9 @@ function padLeft(string $text, int $width): string
 }
 
 /** Width of the longest string, but never narrower than $minimum. */
+/**
+ * @param  array<string>  $strings
+ */
 function widest(array $strings, int $minimum = 0): int
 {
     return max($minimum, ...array_map('strlen', $strings));
@@ -214,6 +199,9 @@ function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0)
 }
 
 /** Best coverage first, worst last; ties broken alphabetically. */
+/** @param FileCoverage[] $files
+ *  @return FileCoverage[]
+ */
 function sortBestToWorst(array $files): array
 {
     usort($files, fn (FileCoverage $a, FileCoverage $b) => [$b->percent(), $a->name] <=> [$a->percent(), $b->name]);
@@ -226,6 +214,9 @@ function sortBestToWorst(array $files): array
  * ---------------------------------------------------------------------- */
 
 /** [3, 4, 5, 9] => ['3-5', '9'] */
+/** @param list<int> $lineNumbers
+ *  @return list<string>
+ */
 function collapseToRanges(array $lineNumbers): array
 {
     $ranges = [];
@@ -287,46 +278,6 @@ function wrapRanges(array $ranges, int $maxWidth): array
 /* -------------------------------------------------------------------------
  | Rendering
  * ---------------------------------------------------------------------- */
-
-/** Column widths, worked out once so the table and the TOTAL row line up. */
-final class Layout
-{
-    public function __construct(
-        public readonly int $nameWidth,
-        public readonly int $coveredWidth,
-        public readonly int $totalWidth,
-        public readonly int $linesWidth,
-        public readonly int $leftColumnsWidth,
-        public readonly int $missingWidth,
-        public readonly int $ruleWidth,
-    ) {}
-
-    /** @param  FileCoverage[]  $files  The files that will be listed. */
-    public static function for(array $files, int $terminalWidth): self
-    {
-        $nameWidth = widest(array_map(fn (FileCoverage $f) => $f->name, $files), strlen('File'));
-        $coveredWidth = widest(array_map(fn (FileCoverage $f) => (string) $f->covered, $files), 1);
-        $totalWidth = widest(array_map(fn (FileCoverage $f) => (string) $f->total, $files), 1);
-        $linesWidth = max(strlen('Lines'), $coveredWidth + strlen(' / ') + $totalWidth);
-
-        // Everything to the left of the "Missing lines" column.
-        $leftColumnsWidth = PERCENT_COLUMN_WIDTH + strlen(GAP)
-            + $nameWidth + strlen(GAP)
-            + $linesWidth + strlen(GAP);
-
-        $missingWidth = max(MIN_MISSING_COLUMN_WIDTH, $terminalWidth - $leftColumnsWidth);
-
-        return new self(
-            nameWidth: $nameWidth,
-            coveredWidth: $coveredWidth,
-            totalWidth: $totalWidth,
-            linesWidth: $linesWidth,
-            leftColumnsWidth: $leftColumnsWidth,
-            missingWidth: $missingWidth,
-            ruleWidth: min($terminalWidth, $leftColumnsWidth + $missingWidth),
-        );
-    }
-}
 
 function renderRule(Layout $layout): void
 {
@@ -406,7 +357,10 @@ function renderTestsWithoutAssertions(array $labels, int $terminalWidth): void
  | Main
  * ---------------------------------------------------------------------- */
 
-/** @return array{0: string, 1: float, 2: ?string, 3: int}  [coverage path, minimum %, junit path, setUp assertions] */
+/**
+ * @param list<string> $args
+ * @return array{0: string, 1: float, 2: ?string, 3: int}
+ */
 function parseArguments(array $args): array
 {
     $positional = [];
@@ -431,7 +385,7 @@ function parseArguments(array $args): array
     return [$positional[0], (float) ($positional[1] ?? DEFAULT_MINIMUM_PERCENT), $junitPath, $setupAssertions];
 }
 
-[$xmlPath, $minimumPercent, $junitPath, $setupAssertions] = parseArguments(array_slice($argv, 1));
+[$xmlPath, $minimumPercent, $junitPath, $setupAssertions] = parseArguments(array_slice($_SERVER['argv'] ?? [], 1));
 
 $files = sortBestToWorst(readCoverage($xmlPath, getcwd().'/'));
 

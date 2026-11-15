@@ -41,5 +41,5 @@ class Room extends Model
             ->withTimestamps();
     }
 
-    public function endpoints() {}
+    public function endpoints(): void {}
 }

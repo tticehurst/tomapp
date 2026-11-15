@@ -12,6 +12,7 @@ class LoggerServiceTest extends TestCase
     /**
      * A basic feature test example.
      */
+    /** @return array<string, array{string}> */
     public static function userActionProvider(): array
     {
         return [

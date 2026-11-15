@@ -14,6 +14,7 @@ class LdapUserModelTest extends TestCase
     /**
      * A basic feature test example.
      */
+    /** @return array<string, array{string, list<string>}> */
     public static function objectClassesProvider(): array
     {
         return [
@@ -22,6 +23,7 @@ class LdapUserModelTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{string, bool}> */
     public static function globalScopeProvider(): array
     {
         return [
@@ -30,6 +32,7 @@ class LdapUserModelTest extends TestCase
         ];
     }
 
+    /** @param list<string> $expectedClasses */
     #[DataProvider('objectClassesProvider')]
     public function test_object_classes_match_directory_type(string $directoryType, array $expectedClasses): void
     {

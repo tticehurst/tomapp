@@ -11,6 +11,7 @@ class DatabaseSchemaTest extends TestCase
     /**
      * A basic feature test example.
      */
+    /** @return array<string, array{string}> */
     public static function tableProvider(): array
     {
         return [
@@ -23,6 +24,7 @@ class DatabaseSchemaTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{string, list<string>}> */
     public static function tableColumnsProvider(): array
     {
         return [
@@ -100,6 +102,7 @@ class DatabaseSchemaTest extends TestCase
         $this->assertTrue(Schema::hasTable($table));
     }
 
+    /** @param list<string> $expectedColumns */
     #[DataProvider('tableColumnsProvider')]
     public function test_table_has_correct_columns(string $table, array $expectedColumns): void
     {

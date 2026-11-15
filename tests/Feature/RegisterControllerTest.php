@@ -55,6 +55,7 @@ class RegisterControllerTest extends TestCase
         ]);
     }
 
+    /** @return array<string, array{array<string, string>, string}> */
     public static function invalidRegistrationProvider(): array
     {
         return [
@@ -65,6 +66,7 @@ class RegisterControllerTest extends TestCase
         ];
     }
 
+    /** @param array<string, string> $overrides */
     #[DataProvider('invalidRegistrationProvider')]
     public function test_creating_user_with_invalid_entries_returns_errors(array $overrides, string $invalidField): void
     {

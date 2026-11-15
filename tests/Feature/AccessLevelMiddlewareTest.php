@@ -38,6 +38,7 @@ class AccessLevelMiddlewareTest extends TestCase
 
     // data providers
 
+    /** @return array<string, array{string}> */
     public static function protectedUrisProvider(): array
     {
         return [
@@ -48,6 +49,7 @@ class AccessLevelMiddlewareTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{string, string, int}> */
     public static function accessLevelProvider(): array
     {
         return [

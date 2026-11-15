@@ -33,6 +33,7 @@ class SecurityHardeningTest extends TestCase
         $this->assertNull($ldapUser->password);
     }
 
+    /** @return array<string, array{string}> */
     public static function invalidProfileIconProvider(): array
     {
         return [

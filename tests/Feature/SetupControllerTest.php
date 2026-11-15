@@ -117,6 +117,7 @@ class SetupControllerTest extends TestCase
             ]);
     }
 
+    /** @return array<string, array{string, string}> */
     public static function invalidLdapCredentialsProvider(): array
     {
         return [
@@ -253,6 +254,7 @@ class SetupControllerTest extends TestCase
         ]);
     }
 
+    /** @return array<string, array{string, mixed}> */
     public static function invalidLdapFieldProvider(): array
     {
         return [

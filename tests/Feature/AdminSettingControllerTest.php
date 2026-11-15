@@ -100,6 +100,7 @@ class AdminSettingControllerTest extends TestCase
         $this->assertSame($existingPassword, DomainController::firstOrFail()->password);
     }
 
+    /** @return array<string, array{string, string}> */
     public static function bindFailureProvider(): array
     {
         return [
@@ -136,6 +137,7 @@ class AdminSettingControllerTest extends TestCase
         $this->assertSame($existingUsername, $unchanged->username);
     }
 
+    /** @return array<string, array{array<string, bool>, string}> */
     public static function invalidTransportProvider(): array
     {
         return [
@@ -150,6 +152,7 @@ class AdminSettingControllerTest extends TestCase
         ];
     }
 
+    /** @param array<string, bool> $transport */
     #[DataProvider('invalidTransportProvider')]
     public function test_exactly_one_transport_must_be_selected(array $transport, string $message): void
     {
@@ -202,6 +205,7 @@ class AdminSettingControllerTest extends TestCase
         // hand-written fake service instead of a Mockery mock.
         $this->app->instance(LdapConnectionService::class, new class extends LdapConnectionService
         {
+            /** @param array{ip_address: string, port: int, domain_name: string, username: string, password: string, use_starttls: bool, use_tls: bool, skip_certificate_verification: bool} $configuration */
             public function fromConfiguration(array $configuration): Connection
             {
                 throw new ConnectionException('Connection failed');

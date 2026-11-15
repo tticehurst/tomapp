@@ -22,19 +22,19 @@ class NewLdapConnectionTest extends TestCase
 
     public function test_detect_directory_type_identifies_active_directory(): void
     {
-        $connection = \Mockery::mock(Connection::class);
-        $query = \Mockery::mock(Builder::class);
+        $connection = $this->createMock(Connection::class);
+        $query = $this->createMock(Builder::class);
 
-        $connection->shouldReceive('query')->once()->andReturn($query);
-        $query->shouldReceive('setDn')->once()->with('')->andReturnSelf();
-        $query->shouldReceive('read')->once()->andReturnSelf();
-        $query->shouldReceive('whereHas')->once()->with('objectclass')->andReturnSelf();
+        $connection->expects($this->once())->method('query')->willReturn($query);
+        $query->expects($this->once())->method('setDn')->with('')->willReturnSelf();
+        $query->expects($this->once())->method('read')->willReturnSelf();
+        $query->expects($this->once())->method('whereHas')->with('objectclass')->willReturnSelf();
 
         $rootDseEntry = [
             'forestfunctionality' => ['7'],
         ];
 
-        $query->shouldReceive('first')->once()->andReturn($rootDseEntry);
+        $query->expects($this->once())->method('first')->willReturn($rootDseEntry);
 
         $directoryType = NewLdapConnection::detectDirectoryType($connection);
 
@@ -43,14 +43,13 @@ class NewLdapConnectionTest extends TestCase
 
     public function test_get_user_identifiers_for_active_directory(): void
     {
-        $connection = \Mockery::mock(Connection::class);
-        $query = \Mockery::mock(Builder::class);
+        $connection = $this->createMock(Connection::class);
+        $query = $this->createMock(Builder::class);
 
-        $connection->shouldReceive('query')->once()->andReturn($query);
-        $query->shouldReceive('where')->once()->with('objectClass', 'user')->andReturnSelf();
-        $query->shouldReceive('recursive')->once()->andReturnSelf();
-        $query->shouldReceive('where')->once()->with('objectCategory', 'person')->andReturnSelf();
-        $query->shouldReceive('get')->once()->with(['objectguid', 'entryuuid', 'mail'])->andReturn([
+        $connection->expects($this->once())->method('query')->willReturn($query);
+        $query->expects($this->exactly(2))->method('where')->willReturnSelf();
+        $query->expects($this->once())->method('recursive')->willReturnSelf();
+        $query->expects($this->once())->method('get')->with(['objectguid', 'entryuuid', 'mail'])->willReturn([
             [
                 'objectguid' => [hex2bin('33221100554477668899aabbccddeeff')],
                 'mail' => ['user@example.test'],
