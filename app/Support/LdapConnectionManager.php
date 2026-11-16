@@ -115,21 +115,13 @@ class LdapConnectionManager
 
         static::registerFromDatabase();
 
-        try {
-            Container::getDefaultConnection()->connect();
+        Container::getDefaultConnection()->connect();
 
-            $result = [
-                'connected' => true,
-                'error' => null,
-                'checked_at' => now()->toIso8601String(),
-            ];
-        } catch (\Exception $e) {
-            $result = [
-                'connected' => false,
-                'error' => "Could not connect to LDAP Server {$dc->ip_address}!",
-                'checked_at' => now()->toIso8601String(),
-            ];
-        }
+        $result = [
+            'connected' => true,
+            'error' => null,
+            'checked_at' => now()->toIso8601String(),
+        ];
 
         Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
 
