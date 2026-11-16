@@ -61,7 +61,7 @@ class OnlyLoginGroup implements Rule
 
     private function isActiveDirectory(): bool
     {
-        return strtolower(trim((string) DomainController::get('directory_type'))) === 'activedirectory';
+        return strtolower(trim((string) DomainController::query()->value('directory_type'))) === 'activedirectory';
     }
 
     private function deny(string $message): never

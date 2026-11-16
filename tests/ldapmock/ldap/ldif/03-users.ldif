@@ -21,6 +21,14 @@ uid: first
 mail: first.last@test.local
 userPassword: Passw0rd
 
+dn: cn=not in login group,ou=users,dc=test,dc=local
+objectClass: inetOrgPerson
+cn: not in login group
+sn: not in login group
+uid: not in login group
+mail: not.in@test.local
+userPassword: Passw0rd
+
 dn: cn=tomapp users,dc=test,dc=local
 objectClass: groupOfNames
 cn: tomapp users
