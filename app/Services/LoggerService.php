@@ -17,7 +17,7 @@ class LoggerService
         ]);
     }
 
-    public static function reportGenerate(User $user, string $report): string
+    public static function reportGenerate(User $user, string $report): Log
     {
 
         return Log::create([
@@ -28,7 +28,7 @@ class LoggerService
         ]);
     }
 
-    public static function reportGenerateFail(User $user, string $report): string
+    public static function reportGenerateFail(User $user, string $report): Log
     {
 
         return Log::create([

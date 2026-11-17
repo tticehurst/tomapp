@@ -12,24 +12,45 @@ class LoggerServiceTest extends TestCase
     /**
      * A basic feature test example.
      */
-    /** @return array<string, array{string}> */
+    /** @return array<string, array{string, string}> */
     public static function userActionProvider(): array
     {
         return [
-            'login' => ['login'],
-            'logout' => ['logout'],
+            'login' => ['login', 'login'],
+            'logout' => ['logout', 'logout'],
+        ];
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function reportActionProvider(): array
+    {
+        return [
+            'report_generate_success' => ['reportGenerate', 'report_generate_success'],
+            'report_generate_fail' => ['reportGenerateFail', 'report_generate_fail'],
         ];
     }
 
     #[DataProvider('userActionProvider')]
-    public function test_user_action_log_is_created_with_correct_fields(string $action): void
+    public function test_user_action_log_is_created_with_correct_fields(string $method, string $action): void
     {
         $user = User::factory()->create(['ldap' => 1]);
-        Logger::$action($user);
+        Logger::$method($user);
         $this->assertDatabaseHas('logs', [
             'actor_id' => $user->id,
             'action' => $action,
             'ldap' => 1,
+        ]);
+    }
+
+    #[DataProvider('reportActionProvider')]
+    public function test_report_action_log_is_created_with_correct_fields(string $method, string $action): void
+    {
+        $user = User::factory()->create(['ldap' => 0]);
+        Logger::$method($user, fake()->word());
+        $this->assertDatabaseHas('logs', [
+            'actor_id' => $user->id,
+            'action' => $action,
+            'ldap' => 0,
         ]);
     }
 
