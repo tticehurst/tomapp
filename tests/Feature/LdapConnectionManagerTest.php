@@ -13,16 +13,26 @@ class LdapConnectionManagerTest extends TestCase
     /**
      * A basic feature test example.
      */
-    public function test_register_from_database_returns_void_if_no_dc_in_db(): void
+    public function test_register_from_database_does_nothing_if_no_dc_in_db(): void
     {
-        DomainController::first()->delete();
-        $this->assertNull(LdapConnectionManager::registerFromDatabase());
+        DomainController::query()->delete();
+
+        $this->assertDatabaseCount('domain_controllers', 0);
+
+        LdapConnectionManager::registerFromDatabase();
+
+        $this->assertDatabaseCount('domain_controllers', 0);
     }
 
-    public function test_register_and_connect_returns_null_if_no_dc_in_db(): void
+    public function test_register_and_connect_does_nothing_if_no_dc_in_db(): void
     {
-        DomainController::first()->delete();
-        $this->assertNull(LdapConnectionManager::registerAndConnectFromDatabase());
+        DomainController::query()->delete();
+
+        $this->assertDatabaseCount('domain_controllers', 0);
+
+        LdapConnectionManager::registerAndConnectFromDatabase();
+
+        $this->assertDatabaseCount('domain_controllers', 0);
     }
 
     public function test_exception_raised_if_no_dc_exists_when_register_and_connect_called(): void

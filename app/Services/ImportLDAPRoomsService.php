@@ -13,6 +13,8 @@ class ImportLDAPRoomsService
      *     success: bool,
      *     message: string,
      *     imported?: int,
+     *     imported_string?: string,
+     *     updated?: int,
      *     skipped?: int
      * }
      */

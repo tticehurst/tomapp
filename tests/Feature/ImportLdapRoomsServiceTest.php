@@ -12,8 +12,12 @@ use Tests\TestCase;
 
 class ImportLdapRoomsServiceTest extends TestCase
 {
+    /**
+     * @param array<int, array{guid: string, name: string, dn: string, description?: string}> $rooms
+     */
     private function fakeDcWithRooms(array $rooms): DomainController
     {
+        /** @var DomainController&MockInterface $dc */
         $dc = Mockery::mock(DomainController::class);
         $dc->shouldReceive('getRooms')->once()->andReturn(collect($rooms));
 
