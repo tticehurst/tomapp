@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\DomainController;
+use App\Models\Room;
 use App\Models\User;
 use App\Services\LdapConnectionService;
 use App\Services\NewLdapConnection;
@@ -417,5 +418,50 @@ class AdminSettingControllerTest extends TestCase
         $this->assertDatabaseHas('users', [
             'email' => 'local.user@example.test',
         ]);
+    }
+
+    public function test_update_rooms_validates_data_correctly(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $target = User::factory()->create();
+        $rooms = Room::factory()->count(2)->create();
+
+        $url = route('admin.user.rooms', $target); // adjust route name
+
+        $this->actingAs($admin)->from('/back');
+
+        // Valid: existing room IDs
+        $this->patch($url, ['rooms' => $rooms->pluck('id')->all()])
+            ->assertRedirect('/back')
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
+
+        // Empty array: custom error, not a validator error
+        $this->patch($url, ['rooms' => []])
+            ->assertRedirect('/back')
+            ->assertSessionHasErrors('error');
+
+        // Missing key: same custom error
+        $this->patch($url, [])
+            ->assertSessionHasErrors('error');
+
+        // Not an array
+        $this->patch($url, ['rooms' => 'not-an-array'])
+            ->assertSessionHasErrors('rooms');
+
+        // Non-integer item
+        $this->patch($url, ['rooms' => ['abc']])
+            ->assertSessionHasErrors('rooms.0');
+
+        // Nonexistent room ID
+        $this->patch($url, ['rooms' => [999999]])
+            ->assertSessionHasErrors('rooms.0');
+
+        // Mixed: only the bad index errors
+        $this->patch($url, ['rooms' => [$rooms->first()->id, 999999]])
+            ->assertSessionHasErrors('rooms.1')
+            ->assertSessionDoesntHaveErrors('rooms.0');
     }
 }

@@ -27,7 +27,7 @@ class ImportLDAPRoomsService
             ];
         }
 
-        $dc = DomainController::first();
+        $dc = $this->getDomainController();
 
         if (! $dc) {
             return [
@@ -103,5 +103,10 @@ class ImportLDAPRoomsService
             'updated' => $updated,
             'skipped' => $skipped,
         ];
+    }
+
+    protected function getDomainController(): ?DomainController
+    {
+        return DomainController::first();
     }
 }
