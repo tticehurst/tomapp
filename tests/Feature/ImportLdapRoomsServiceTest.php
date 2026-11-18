@@ -13,7 +13,7 @@ use Tests\TestCase;
 class ImportLdapRoomsServiceTest extends TestCase
 {
     /**
-     * @param array<int, array{guid: string, name: string, dn: string, description?: string}> $rooms
+     * @param  array<int, array{guid: string, name: string, dn: string, description?: string}>  $rooms
      */
     private function fakeDcWithRooms(array $rooms): DomainController
     {
