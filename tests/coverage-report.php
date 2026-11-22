@@ -15,7 +15,7 @@ use Tests\Support\Layout;
  *
  * Options:
  *   --junit=<junit.xml>        Also list tests that ran without a single assertion.
- *   --setup-assertions=<n>     Assertions every test gets from setUp() (default: SETUP_ASSERTIONS).
+ *   --setup-assertions=<n>     Assertions every non-unit test gets from setUp() (default: SETUP_ASSERTIONS).
  *   --strict                   Exit 1 if any test ran without assertions (needs --junit).
  *   --history=<file>           Where the previous total is kept for the trend (default: storage/coverage-last.txt).
  *   --no-trend                 Don't show or save the trend.
@@ -27,6 +27,7 @@ use Tests\Support\Layout;
  * With --junit, tests that ran without making a single assertion are listed too.
  * If setUp() itself asserts (e.g. ->assertSuccessful() on an artisan call), every test
  * starts with that many assertions: they are subtracted automatically (see SETUP_ASSERTIONS).
+ * Tests in the Tests\Unit namespace are exempt from that subtraction (see UNIT_TEST_NAMESPACE).
  *
  * Colour is switched off when NO_COLOR is set or output is not a terminal.
  * Set FORCE_COLOR to keep colour when piping (e.g. into `less -R`).
@@ -38,8 +39,15 @@ const DEFAULT_MINIMUM_PERCENT = 80.0;
 const DEFAULT_HISTORY_FILE = 'storage/coverage-last.txt';
 
 // tomapp's tests/TestCase.php setUp() runs two ->assertSuccessful() artisan calls,
-// so every test starts with 2 assertions. Update this if setUp() changes.
+// so every test extending it starts with 2 assertions. Update this if setUp() changes.
+// This does NOT apply to tests under Tests\Unit, which extend PHPUnit's own TestCase
+// and get no free assertions (see UNIT_TEST_NAMESPACE). If a unit test ever extends
+// Tests\TestCase, it will need to be moved out of tests/Unit or this exemption removed.
 const SETUP_ASSERTIONS = 2;
+
+// Tests in this namespace don't inherit the app TestCase's setUp(), so nothing is subtracted.
+// Matched anywhere in the class name, with a leading backslash, so Pest's "P\Tests\Unit\..." works too.
+const UNIT_TEST_NAMESPACE = '\\Tests\\Unit\\';
 
 // Column sizes live in Layout, which needs them to work out the table width.
 const PERCENT_COLUMN_WIDTH = Layout::PERCENT_COLUMN_WIDTH;
@@ -183,13 +191,22 @@ function readCoverage(string $xmlPath, string $projectRoot): array
 }
 
 /**
+ * True for tests that extend PHPUnit's own TestCase rather than the app's, so setUp() adds no assertions.
+ */
+function isUnitTest(string $class): bool
+{
+    return \str_contains('\\'.$class, UNIT_TEST_NAMESPACE);
+}
+
+/**
  * Tests that made zero assertions, from a PHPUnit/Pest JUnit log.
  *
  * PHPUnit marks these as "risky", and the JUnit log records a risky test as a
  * failure/error/warning child, so those children can't simply be treated as "did not pass".
  * Skipped tests, and tests that failed for any other reason, are ignored.
  *
- * @param  int  $setupAssertions  Assertions every test gets for free from setUp().
+ * @param  int  $setupAssertions  Assertions every feature test gets for free from setUp().
+ *                                Not subtracted for tests in the Tests\Unit namespace.
  * @return string[] "Class::test name" labels, sorted.
  */
 function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0): array
@@ -204,8 +221,13 @@ function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0)
     $labels = [];
 
     foreach ($xml->xpath('//testcase') as $test) {
-        // Assertions made in setUp()/tearDown() don't count as the test checking anything.
-        if ((int) $test['assertions'] > $setupAssertions) {
+        $class = (string) ($test['class'] ?? $test['classname'] ?? '');
+
+        // Assertions made in setUp()/tearDown() don't count as the test checking anything,
+        // but unit tests don't run the app's setUp(), so they get no such allowance.
+        $freeAssertions = isUnitTest($class) ? 0 : $setupAssertions;
+
+        if ((int) $test['assertions'] > $freeAssertions) {
             continue;
         }
 
@@ -224,7 +246,7 @@ function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0)
         }
 
         if (! $ranForOtherReasons) {
-            $labels[] = ((string) ($test['class'] ?? $test['classname'] ?? '')).'::'.((string) $test['name']);
+            $labels[] = $class.'::'.((string) $test['name']);
         }
     }
 
