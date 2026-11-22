@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 vendor/bin/phpunit \
-  --colors=never \
+  --colors=always \
   --testdox \
   --display-warnings \
   --display-deprecations \
