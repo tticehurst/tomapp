@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__).'/vendor/autoload.php';
+require_once \dirname(__DIR__).'/vendor/autoload.php';
 
 use Tests\Support\FileCoverage;
 use Tests\Support\Layout;
@@ -10,8 +10,15 @@ use Tests\Support\Layout;
 /**
  * Prints a readable coverage summary from a Clover XML report.
  *
- * Usage:   php tests/coverage-report.php <coverage.xml> [min%] [--junit=<junit.xml>] [--setup-assertions=<n>]
- * Example: php tests/coverage-report.php storage/coverage.xml 80 --junit=storage/junit.xml --setup-assertions=2
+ * Usage:   php tests/coverage-report.php <coverage.xml> [min%] [options]
+ * Example: php tests/coverage-report.php storage/coverage.xml 80 --junit=storage/junit.xml --strict
+ *
+ * Options:
+ *   --junit=<junit.xml>        Also list tests that ran without a single assertion.
+ *   --setup-assertions=<n>     Assertions every test gets from setUp() (default: SETUP_ASSERTIONS).
+ *   --strict                   Exit 1 if any test ran without assertions (needs --junit).
+ *   --history=<file>           Where the previous total is kept for the trend (default: storage/coverage-last.txt).
+ *   --no-trend                 Don't show or save the trend.
  *
  * Generate both files in one run:
  *   vendor/bin/phpunit --coverage-clover storage/coverage.xml --log-junit storage/junit.xml
@@ -19,39 +26,54 @@ use Tests\Support\Layout;
  * Coverage only records which lines *ran*, not whether a test checked anything.
  * With --junit, tests that ran without making a single assertion are listed too.
  * If setUp() itself asserts (e.g. ->assertSuccessful() on an artisan call), every test
- * starts with that many assertions: they are subtracted automatically (see SETUP_ASSERTIONS); pass --setup-assertions=<n> to override.
+ * starts with that many assertions: they are subtracted automatically (see SETUP_ASSERTIONS).
  *
- * Exit code is 0 when total coverage meets the minimum, 1 otherwise.
+ * Colour is switched off when NO_COLOR is set or output is not a terminal.
+ * Set FORCE_COLOR to keep colour when piping (e.g. into `less -R`).
+ *
+ * Exit code is 0 when total coverage meets the minimum (and, with --strict, no
+ * test lacks assertions), 1 otherwise.
  */
 const DEFAULT_MINIMUM_PERCENT = 80.0;
+const DEFAULT_HISTORY_FILE = 'storage/coverage-last.txt';
 
 // tomapp's tests/TestCase.php setUp() runs two ->assertSuccessful() artisan calls,
 // so every test starts with 2 assertions. Update this if setUp() changes.
 const SETUP_ASSERTIONS = 2;
+
+// Column sizes live in Layout, which needs them to work out the table width.
+const PERCENT_COLUMN_WIDTH = Layout::PERCENT_COLUMN_WIDTH;
+const ICON_WIDTH = Layout::ICON_WIDTH;
+const BAR_WIDTH = Layout::BAR_WIDTH;
+const GAP = Layout::GAP;
+
 const FALLBACK_TERMINAL_WIDTH = 120;
-const MIN_MISSING_COLUMN_WIDTH = 30;
-const PERCENT_COLUMN_WIDTH = 7;
-const GAP = '  ';
 
 // Text PHPUnit puts on a test that made no assertions.
 const NO_ASSERTIONS_MESSAGE = 'did not perform any assertions';
 
-// Colour thresholds: green only at 100%, red below 75%, yellow in between.
+// 100% is green; at or above the minimum is yellow; below the minimum is red.
 const GREEN_AT = 100.0;
-const RED_BELOW = 75.0;
 
-/* -------------------------------------------------------------------------
- | Data
- * ---------------------------------------------------------------------- */
+// Changes smaller than this (in percentage points) are shown as "no change".
+const TREND_EPSILON = 0.005;
 
 /* -------------------------------------------------------------------------
  | Terminal helpers
  * ---------------------------------------------------------------------- */
 
+function useColour(): bool
+{
+    static $enabled = null;
+
+    return $enabled ??= (\getenv('NO_COLOR') ?: '') === ''
+        && (\getenv('FORCE_COLOR') !== false || \stream_isatty(\STDOUT));
+}
+
 /** Wrap text in an ANSI style, e.g. paint('1', 'bold') or paint('1;31', 'bold red'). */
 function paint(string $ansiCode, string $text): string
 {
-    return "\e[{$ansiCode}m{$text}\e[0m";
+    return useColour() ? "\e[{$ansiCode}m{$text}\e[0m" : $text;
 }
 
 function bold(string $text): string
@@ -64,34 +86,45 @@ function dim(string $text): string
     return paint('2', $text);
 }
 
-function colourFor(float $percent): string
+function colourFor(float $percent, float $minimum): string
 {
     return match (true) {
         $percent >= GREEN_AT => '32',  // green
-        $percent < RED_BELOW => '31',  // red
-        default => '33',               // yellow
+        $percent >= $minimum => '33',  // yellow: passes, but not complete
+        default => '31',               // red: below the minimum
     };
+}
+
+function statusIcon(float $percent, float $minimum): string
+{
+    return match (true) {
+        $percent >= GREEN_AT => paint('32', '✓'),
+        $percent >= $minimum => paint('33', '!'),
+        default => paint('31', '✗'),
+    };
+}
+
+/** A small fixed-width bar. Only a truly complete value fills it completely. */
+function bar(float $percent, float $minimum, int $width = BAR_WIDTH): string
+{
+    $filled = $percent >= GREEN_AT
+        ? $width
+        : \max(0, \min($width, (int) \floor($percent / 100 * $width)));
+
+    return paint(colourFor($percent, $minimum), \str_repeat('█', $filled))
+        .dim(\str_repeat('░', $width - $filled));
 }
 
 function terminalWidth(): int
 {
-    $width = (int) (getenv('COLUMNS') ?: @exec('tput cols 2>/dev/null'));
+    $width = (int) (\getenv('COLUMNS') ?: @\exec('tput cols 2>/dev/null'));
 
     return $width > 0 ? $width : FALLBACK_TERMINAL_WIDTH;
 }
 
 function padLeft(string $text, int $width): string
 {
-    return str_pad($text, $width, ' ', STR_PAD_LEFT);
-}
-
-/** Width of the longest string, but never narrower than $minimum. */
-/**
- * @param  array<string>  $strings
- */
-function widest(array $strings, int $minimum = 0): int
-{
-    return max($minimum, ...array_map('strlen', $strings));
+    return \str_pad($text, $width, ' ', \STR_PAD_LEFT);
 }
 
 /* -------------------------------------------------------------------------
@@ -103,10 +136,10 @@ function widest(array $strings, int $minimum = 0): int
  */
 function readCoverage(string $xmlPath, string $projectRoot): array
 {
-    $xml = @simplexml_load_file($xmlPath);
+    $xml = @\simplexml_load_file($xmlPath);
 
     if ($xml === false) {
-        fwrite(STDERR, "Could not read coverage file: {$xmlPath}\n");
+        \fwrite(\STDERR, "Could not read coverage file: {$xmlPath}\n");
         exit(1);
     }
 
@@ -136,8 +169,10 @@ function readCoverage(string $xmlPath, string $projectRoot): array
             continue;
         }
 
+        $path = (string) $fileNode['name'];
+
         $files[] = new FileCoverage(
-            name: str_replace($projectRoot, '', (string) $fileNode['name']),
+            name: \str_starts_with($path, $projectRoot) ? \substr($path, \strlen($projectRoot)) : $path,
             covered: $covered,
             total: $total,
             missingLines: $missingLines,
@@ -159,10 +194,10 @@ function readCoverage(string $xmlPath, string $projectRoot): array
  */
 function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0): array
 {
-    $xml = @simplexml_load_file($junitPath);
+    $xml = @\simplexml_load_file($junitPath);
 
     if ($xml === false) {
-        fwrite(STDERR, "Could not read JUnit file: {$junitPath}\n");
+        \fwrite(\STDERR, "Could not read JUnit file: {$junitPath}\n");
         exit(1);
     }
 
@@ -181,8 +216,8 @@ function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0)
 
             if ($kind === 'skipped') {
                 $ranForOtherReasons = true;
-            } elseif (in_array($kind, ['failure', 'error', 'warning'], true)
-                && ! str_contains((string) $child, NO_ASSERTIONS_MESSAGE)) {
+            } elseif (\in_array($kind, ['failure', 'error', 'warning'], true)
+                && ! \str_contains((string) $child, NO_ASSERTIONS_MESSAGE)) {
                 // A real failure, not just the "risky: no assertions" flag.
                 $ranForOtherReasons = true;
             }
@@ -193,28 +228,78 @@ function readTestsWithoutAssertions(string $junitPath, int $setupAssertions = 0)
         }
     }
 
-    sort($labels);
+    \sort($labels);
 
-    return array_values(array_unique($labels));
+    return \array_values(\array_unique($labels));
 }
 
-/** Best coverage first, worst last; ties broken alphabetically. */
-/** @param FileCoverage[] $files
+/**
+ * Best coverage first, worst last; ties broken alphabetically.
+ *
+ * @param  FileCoverage[]  $files
  * @return FileCoverage[]
  */
 function sortBestToWorst(array $files): array
 {
-    usort($files, fn (FileCoverage $a, FileCoverage $b) => [$b->percent(), $a->name] <=> [$a->percent(), $b->name]);
+    \usort($files, fn (FileCoverage $a, FileCoverage $b) => [$b->percent(), $a->name] <=> [$a->percent(), $b->name]);
 
     return $files;
+}
+
+/* -------------------------------------------------------------------------
+ | Trend (compares the total with the previous run)
+ * ---------------------------------------------------------------------- */
+
+function readPreviousPercent(string $path): ?float
+{
+    if (! \is_file($path)) {
+        return null;
+    }
+
+    $raw = \trim((string) @\file_get_contents($path));
+
+    return \is_numeric($raw) ? (float) $raw : null;
+}
+
+function savePercent(string $path, float $percent): void
+{
+    $directory = \dirname($path);
+
+    if (! \is_dir($directory)) {
+        @\mkdir($directory, 0775, true);
+    }
+
+    // %F is locale-independent, so the file always uses a "." decimal point.
+    @\file_put_contents($path, \sprintf('%.4F', $percent)."\n");
+}
+
+function formatTrend(?float $previous, float $current): string
+{
+    if ($previous === null) {
+        return dim('(first run: nothing to compare with)');
+    }
+
+    $delta = $current - $previous;
+
+    if (\abs($delta) < TREND_EPSILON) {
+        return dim(\sprintf('= no change (%.2f%%)', $previous));
+    }
+
+    $change = $delta > 0
+        ? paint('32', \sprintf('▲ %+.2f%%', $delta))
+        : paint('31', \sprintf('▼ %+.2f%%', $delta));
+
+    return $change.dim(\sprintf(' since last run (%.2f%%)', $previous));
 }
 
 /* -------------------------------------------------------------------------
  | Formatting missing lines
  * ---------------------------------------------------------------------- */
 
-/** [3, 4, 5, 9] => ['3-5', '9'] */
-/** @param list<int> $lineNumbers
+/**
+ * [3, 4, 5, 9] => ['3-5', '9']
+ *
+ * @param  list<int>  $lineNumbers
  * @return list<string>
  */
 function collapseToRanges(array $lineNumbers): array
@@ -260,7 +345,7 @@ function wrapRanges(array $ranges, int $maxWidth): array
     foreach ($ranges as $range) {
         $candidate = $current === '' ? $range : "{$current}, {$range}";
 
-        if ($current !== '' && strlen($candidate) > $maxWidth) {
+        if ($current !== '' && \strlen($candidate) > $maxWidth) {
             $lines[] = $current.',';
             $current = $range;
         } else {
@@ -281,22 +366,25 @@ function wrapRanges(array $ranges, int $maxWidth): array
 
 function renderRule(Layout $layout): void
 {
-    echo dim(str_repeat('─', $layout->ruleWidth))."\n";
+    echo dim(\str_repeat('─', $layout->ruleWidth))."\n";
 }
 
 function renderHeader(Layout $layout): void
 {
-    echo bold(padLeft('Cover', PERCENT_COLUMN_WIDTH)).GAP
-        .bold(str_pad('File', $layout->nameWidth)).GAP
+    echo \str_repeat(' ', ICON_WIDTH).GAP
+        .bold(padLeft('Cover', PERCENT_COLUMN_WIDTH)).GAP
+        .\str_repeat(' ', BAR_WIDTH).GAP
+        .bold(\str_pad('File', $layout->nameWidth)).GAP
         .bold(padLeft('Lines', $layout->linesWidth)).GAP
         .bold('Missing lines')."\n";
 }
 
-function renderFileRow(FileCoverage $file, Layout $layout): void
+function renderFileRow(FileCoverage $file, float $minimum, Layout $layout): void
 {
-    $colour = colourFor($file->percent());
+    $percent = $file->percent();
+    $colour = colourFor($percent, $minimum);
 
-    $percent = paint($colour, padLeft(sprintf('%.2f%%', $file->percent()), PERCENT_COLUMN_WIDTH));
+    $percentText = paint($colour, padLeft(\sprintf('%.2f%%', $percent), PERCENT_COLUMN_WIDTH));
     $lines = padLeft(
         padLeft((string) $file->covered, $layout->coveredWidth).' / '.padLeft((string) $file->total, $layout->totalWidth),
         $layout->linesWidth,
@@ -304,37 +392,43 @@ function renderFileRow(FileCoverage $file, Layout $layout): void
 
     // Long lists of missing lines wrap underneath their own column.
     $missing = wrapRanges(collapseToRanges($file->missingLines), $layout->missingWidth);
-    $firstMissing = array_shift($missing);
+    $firstMissing = \array_shift($missing);
 
-    echo $percent.GAP
-        .str_pad($file->name, $layout->nameWidth).GAP
+    echo statusIcon($percent, $minimum).GAP
+        .$percentText.GAP
+        .bar($percent, $minimum).GAP
+        .\str_pad($file->name, $layout->nameWidth).GAP
         .dim($lines).GAP
         .($firstMissing !== null ? paint($colour, $firstMissing) : '')."\n";
 
     foreach ($missing as $continuation) {
-        echo str_repeat(' ', $layout->leftColumnsWidth).paint($colour, $continuation)."\n";
+        echo \str_repeat(' ', $layout->leftColumnsWidth).paint($colour, $continuation)."\n";
     }
 }
 
-function renderTotalRow(int $covered, int $total, float $minimum, Layout $layout): bool
+function renderTotalRow(float $percent, int $covered, int $total, float $minimum, string $trend, Layout $layout): bool
 {
-    $percent = $total > 0 ? $covered / $total * 100 : 0.0;
     $passed = $percent >= $minimum;
 
     $verdict = $passed
         ? paint('32', "PASS (minimum {$minimum}%)")
         : paint('1;31', "FAIL (minimum {$minimum}%)");
 
-    echo paint('1;'.colourFor($percent), padLeft(sprintf('%.2f%%', $percent), PERCENT_COLUMN_WIDTH)).GAP
-        .bold(str_pad('TOTAL', $layout->nameWidth)).GAP
+    $icon = $passed ? paint('32', '✓') : paint('31', '✗');
+
+    echo $icon.GAP
+        .paint('1;'.colourFor($percent, $minimum), padLeft(\sprintf('%.2f%%', $percent), PERCENT_COLUMN_WIDTH)).GAP
+        .bar($percent, $minimum).GAP
+        .bold(\str_pad('TOTAL', $layout->nameWidth)).GAP
         .dim(padLeft("{$covered} / {$total}", $layout->linesWidth)).GAP
-        .$verdict."\n\n";
+        .$verdict
+        .($trend !== '' ? GAP.$trend : '')."\n\n";
 
     return $passed;
 }
 
 /** @param  string[]  $labels */
-function renderTestsWithoutAssertions(array $labels, int $terminalWidth): void
+function renderTestsWithoutAssertions(array $labels, int $terminalWidth, bool $strict): void
 {
     if ($labels === []) {
         echo paint('32', '✓ Every passing test makes at least one assertion.')."\n\n";
@@ -342,15 +436,49 @@ function renderTestsWithoutAssertions(array $labels, int $terminalWidth): void
         return;
     }
 
-    $count = count($labels);
-    echo paint('33', sprintf('%d test%s ran without any assertions:', $count, $count === 1 ? '' : 's'))."\n";
+    $count = \count($labels);
+    $colour = $strict ? '31' : '33';
+
+    echo paint($colour, \sprintf('✗ %d test%s ran without any assertions:', $count, $count === 1 ? '' : 's'))."\n";
     echo dim('Their lines still count as covered above, but nothing checks the result.')."\n\n";
 
+    // "  ✗ " takes 4 columns, so truncate the plain label before adding any colour.
+    $maxLabelWidth = $terminalWidth - 4;
+
     foreach ($labels as $label) {
-        echo '  '.(strlen($label) > $terminalWidth - 2 ? substr($label, 0, $terminalWidth - 5).'...' : $label)."\n";
+        if (\strlen($label) > $maxLabelWidth) {
+            $label = \substr($label, 0, $maxLabelWidth - 3).'...';
+        }
+
+        $separator = \strpos($label, '::');
+        $styled = $separator === false
+            ? $label
+            : dim(\substr($label, 0, $separator + 2)).\substr($label, $separator + 2);
+
+        echo '  '.paint($colour, '✗').' '.$styled."\n";
     }
 
     echo "\n";
+}
+
+/** Two final lines that can be read at a glance in CI logs. */
+function renderSummary(bool $coveragePassed, float $percent, float $minimum, ?int $riskyCount, bool $strict): void
+{
+    echo ($coveragePassed ? paint('32', '✓') : paint('31', '✗'))
+        .\sprintf(' Coverage %.2f%% (minimum %s%%)', $percent, $minimum)."\n";
+
+    if ($riskyCount === null) {
+        return;
+    }
+
+    $icon = match (true) {
+        $riskyCount === 0 => paint('32', '✓'),
+        $strict => paint('31', '✗'),
+        default => paint('33', '!'),
+    };
+
+    echo $icon.\sprintf(' %d test%s without assertions', $riskyCount, $riskyCount === 1 ? '' : 's')
+        .($riskyCount > 0 && ! $strict ? dim(' (not enforced, use --strict)') : '')."\n";
 }
 
 /* -------------------------------------------------------------------------
@@ -359,44 +487,71 @@ function renderTestsWithoutAssertions(array $labels, int $terminalWidth): void
 
 /**
  * @param  list<string>  $args
- * @return array{0: string, 1: float, 2: ?string, 3: int}
+ * @return array{xml: string, minimum: float, junit: ?string, setupAssertions: int, strict: bool, trend: bool, history: string}
  */
 function parseArguments(array $args): array
 {
     $positional = [];
-    $junitPath = null;
-    $setupAssertions = SETUP_ASSERTIONS;
+    $options = [
+        'junit' => null,
+        'setupAssertions' => SETUP_ASSERTIONS,
+        'strict' => false,
+        'trend' => true,
+        'history' => (\getcwd() ?: '.').'/'.DEFAULT_HISTORY_FILE,
+    ];
 
     foreach ($args as $arg) {
-        if (str_starts_with($arg, '--junit=')) {
-            $junitPath = substr($arg, strlen('--junit='));
-        } elseif (str_starts_with($arg, '--setup-assertions=')) {
-            $setupAssertions = max(0, (int) substr($arg, strlen('--setup-assertions=')));
+        if (\str_starts_with($arg, '--junit=')) {
+            $options['junit'] = \substr($arg, \strlen('--junit='));
+        } elseif (\str_starts_with($arg, '--setup-assertions=')) {
+            $options['setupAssertions'] = \max(0, (int) \substr($arg, \strlen('--setup-assertions=')));
+        } elseif (\str_starts_with($arg, '--history=')) {
+            $options['history'] = \substr($arg, \strlen('--history='));
+        } elseif ($arg === '--strict') {
+            $options['strict'] = true;
+        } elseif ($arg === '--no-trend') {
+            $options['trend'] = false;
         } else {
             $positional[] = $arg;
         }
     }
 
     if ($positional === []) {
-        fwrite(STDERR, "Usage: php tests/coverage-report.php <coverage.xml> [min%] [--junit=<junit.xml>] [--setup-assertions=<n>]\n");
+        \fwrite(\STDERR, "Usage: php tests/coverage-report.php <coverage.xml> [min%] [--junit=<junit.xml>] [--setup-assertions=<n>] [--strict] [--history=<file>] [--no-trend]\n");
         exit(1);
     }
 
-    return [$positional[0], (float) ($positional[1] ?? DEFAULT_MINIMUM_PERCENT), $junitPath, $setupAssertions];
+    if ($options['strict'] && $options['junit'] === null) {
+        \fwrite(\STDERR, "--strict needs --junit=<junit.xml> to know which tests lack assertions.\n");
+        exit(1);
+    }
+
+    return [
+        'xml' => $positional[0],
+        'minimum' => (float) ($positional[1] ?? DEFAULT_MINIMUM_PERCENT),
+        'junit' => $options['junit'],
+        'setupAssertions' => $options['setupAssertions'],
+        'strict' => $options['strict'],
+        'trend' => $options['trend'],
+        'history' => $options['history'],
+    ];
 }
 
-[$xmlPath, $minimumPercent, $junitPath, $setupAssertions] = parseArguments(array_slice($_SERVER['argv'] ?? [], 1));
+$options = parseArguments(\array_slice($_SERVER['argv'] ?? [], 1));
+$minimumPercent = $options['minimum'];
+$terminalWidth = terminalWidth();
 
-$files = sortBestToWorst(readCoverage($xmlPath, getcwd().'/'));
+$files = sortBestToWorst(readCoverage($options['xml'], (\getcwd() ?: '').'/'));
 
 // Fully covered files are hidden; only files that still need work are listed.
-$fullyCovered = array_filter($files, fn (FileCoverage $f) => $f->isFullyCovered());
-$needWork = array_values(array_filter($files, fn (FileCoverage $f) => ! $f->isFullyCovered()));
+$fullyCovered = \array_filter($files, fn (FileCoverage $f) => $f->isFullyCovered());
+$needWork = \array_values(\array_filter($files, fn (FileCoverage $f) => ! $f->isFullyCovered()));
 
-$totalStatements = array_sum(array_map(fn (FileCoverage $f) => $f->total, $files));
-$coveredStatements = array_sum(array_map(fn (FileCoverage $f) => $f->covered, $files));
+$totalStatements = \array_sum(\array_map(fn (FileCoverage $f) => $f->total, $files));
+$coveredStatements = \array_sum(\array_map(fn (FileCoverage $f) => $f->covered, $files));
+$totalPercent = $totalStatements > 0 ? $coveredStatements / $totalStatements * 100 : 0.0;
 
-$layout = Layout::for($needWork, terminalWidth());
+$layout = Layout::for($needWork, $terminalWidth);
 
 echo "\n".bold('Code coverage')."\n\n";
 
@@ -404,12 +559,12 @@ renderHeader($layout);
 renderRule($layout);
 
 foreach ($needWork as $file) {
-    renderFileRow($file, $layout);
+    renderFileRow($file, $minimumPercent, $layout);
 }
 
-if (count($fullyCovered) > 0) {
-    $count = count($fullyCovered);
-    echo paint('32', sprintf("\n✓ %d file%s at 100%% (hidden)", $count, $count === 1 ? '' : 's'))."\n";
+if (\count($fullyCovered) > 0) {
+    $count = \count($fullyCovered);
+    echo paint('32', \sprintf("\n✓ %d file%s at 100%% (hidden)", $count, $count === 1 ? '' : 's'))."\n";
 }
 
 if ($needWork === []) {
@@ -418,10 +573,26 @@ if ($needWork === []) {
 
 renderRule($layout);
 
-$passed = renderTotalRow($coveredStatements, $totalStatements, $minimumPercent, $layout);
+$trend = '';
 
-if ($junitPath !== null) {
-    renderTestsWithoutAssertions(readTestsWithoutAssertions($junitPath, $setupAssertions), terminalWidth());
+if ($options['trend']) {
+    $trend = formatTrend(readPreviousPercent($options['history']), $totalPercent);
+    savePercent($options['history'], $totalPercent);
 }
 
-exit($passed ? 0 : 1);
+$passed = renderTotalRow($totalPercent, $coveredStatements, $totalStatements, $minimumPercent, $trend, $layout);
+
+$riskyCount = null;
+
+if ($options['junit'] !== null) {
+    $risky = readTestsWithoutAssertions($options['junit'], $options['setupAssertions']);
+    $riskyCount = \count($risky);
+
+    renderTestsWithoutAssertions($risky, $terminalWidth, $options['strict']);
+}
+
+renderSummary($passed, $totalPercent, $minimumPercent, $riskyCount, $options['strict']);
+
+echo "\n";
+
+exit($passed && (! $options['strict'] || $riskyCount === 0) ? 0 : 1);
