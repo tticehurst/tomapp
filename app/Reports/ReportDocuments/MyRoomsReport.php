@@ -16,7 +16,7 @@ class MyRoomsReport implements Report
             $room->room_name,
             $room->room_description,
             $room->room_active ? 'Yes' : 'No',
-        ]);
+        ])->all();
 
         return ReportDocument::make('My Rooms Report')
             ->keyValue('User', [
