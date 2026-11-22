@@ -98,9 +98,9 @@ function colourFor(float $percent, float $minimum): string
 function statusIcon(float $percent, float $minimum): string
 {
     return match (true) {
-        $percent >= GREEN_AT => paint('32', '✓'),
+        $percent >= GREEN_AT => paint('32', '√'),
         $percent >= $minimum => paint('33', '!'),
-        default => paint('31', '✗'),
+        default => paint('31', '🗴'),
     };
 }
 

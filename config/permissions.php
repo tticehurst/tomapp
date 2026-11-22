@@ -17,5 +17,6 @@ return [
     'roles' => [
         'admin' => ['*'],
         'lecturer' => ['access reports', 'reports:my students', 'reports:my rooms'],
+        'public reports' => ['access reports'],
     ],
 ];
