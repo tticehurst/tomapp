@@ -10,9 +10,6 @@ use LdapRecord\Query\Model\Builder;
 
 class LdapUser extends Model implements Authenticatable
 {
-    /**
-     * The object classes of the LDAP model.
-     */
     use CanAuthenticate;
 
     /** @var string[] */
@@ -28,7 +25,11 @@ class LdapUser extends Model implements Authenticatable
             ? ['inetOrgPerson']
             : ['top', 'person', 'organizationalPerson', 'user'];
 
-        if ($type !== 'openldap') {
+        if ($type === 'openldap') {
+            static::addGlobalScope('operational_attributes', function (Builder $query) {
+                $query->addSelect(['*', 'entryuuid']);
+            });
+        } else {
             static::addGlobalScope('is_person', function (Builder $query) {
                 $query->where('objectCategory', '=', 'person');
             });
