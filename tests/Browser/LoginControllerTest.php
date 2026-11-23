@@ -4,6 +4,7 @@ namespace Tests\Browser;
 
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +50,26 @@ describe('local login', function () {
 
         loginLocal('testuser@example.com', 'password')
             ->assertSee('Welcome back testuser!')
+            ->assertNoJavaScriptErrors();
+    });
+
+    it('shows error when local auth is disabled', function () {
+        User::factory()->create([
+            'email' => 'testuser@test.local',
+            'password' => bcrypt('password'),
+        ]);
+
+        Setting::set('local_auth_enabled', true);
+
+        $page = visit('/login')
+            ->fill('email', 'testuser@test.local')
+            ->fill('password', 'password');
+
+        Setting::set('local_auth_enabled', false);
+
+        $page
+            ->click(LOGIN_SUBMIT)
+            ->assertSee('Local authentication is currently disabled.')
             ->assertNoJavaScriptErrors();
     });
 });
@@ -153,7 +174,7 @@ describe('ldap login', function () {
             ]);
     });
 
-})->group('ldap');
+});
 
 describe('unverified user', function () {
     beforeEach(function () {
