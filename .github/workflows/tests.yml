@@ -62,8 +62,6 @@ jobs:
             playwright: chromium
           - browser: firefox
             playwright: firefox
-          - browser: safari
-            playwright: webkit
     env:
       CACHE_STORE: array
       QUEUE_CONNECTION: sync

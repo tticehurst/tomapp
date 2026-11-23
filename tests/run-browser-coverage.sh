@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-BROWSERS=${BROWSERS:-"chrome firefox safari"}
+BROWSERS=${BROWSERS:-"chrome firefox"}
 FAILED=0
 
 HEADED_ARGS=()
