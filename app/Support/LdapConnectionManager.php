@@ -6,6 +6,7 @@ use App\Models\DomainController;
 use App\Services\NewLdapConnection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
+use LdapRecord\Auth\BindException;
 use LdapRecord\Container;
 
 class LdapConnectionManager
@@ -100,12 +101,37 @@ class LdapConnectionManager
      */
     public static function checkConnection(): array
     {
-        $dc = DomainController::first();
+        try {
+            $dc = DomainController::first();
 
-        if (! $dc) {
+            if (! $dc) {
+                $result = [
+                    'connected' => false,
+                    'error' => 'No domain controller configured.',
+                    'checked_at' => now()->toIso8601String(),
+                ];
+                Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
+
+                return $result;
+            }
+
+            static::registerFromDatabase();
+
+            Container::getDefaultConnection()->connect();
+
+            $result = [
+                'connected' => true,
+                'error' => null,
+                'checked_at' => now()->toIso8601String(),
+            ];
+
+            Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
+
+            return $result;
+        } catch (BindException $e) {
             $result = [
                 'connected' => false,
-                'error' => 'No domain controller configured.',
+                'error' => "Could not connect to LDAP Server {$dc->ip_address}: {$e->getMessage()}.",
                 'checked_at' => now()->toIso8601String(),
             ];
             Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
@@ -113,18 +139,5 @@ class LdapConnectionManager
             return $result;
         }
 
-        static::registerFromDatabase();
-
-        Container::getDefaultConnection()->connect();
-
-        $result = [
-            'connected' => true,
-            'error' => null,
-            'checked_at' => now()->toIso8601String(),
-        ];
-
-        Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
-
-        return $result;
     }
 }
