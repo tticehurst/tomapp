@@ -22,27 +22,27 @@
         @auth
             <div class="text-xs text-primary-content/80 flex flex-row items-center">
                 <img src="{{ Auth::user()->profile_icon }}" alt="Profile Icon" class="size-6 rounded-box mr-2">
-                <p dusk='username-navbar'>
+                <p data-pest='username-navbar'>
                     {{ Str::before(Auth::user()->name ?? 'Guest', ' ') }} -
                     <span x-data="loginTimer({{ Auth::user()->logged_in_at?->timestamp ?? 0 }})">
                         Logged in <span x-text="diff"></span>
                     </span>
                 </p>
                 @if (Auth::user()?->ldap)
-                    <span dusk="ldap-badge" class="badge badge-xs badge-secondary ml-2">LDAP</span>
+                    <span data-pest="ldap-badge" class="badge badge-xs badge-secondary ml-2">LDAP</span>
                 @endif
                 </p>
             </div>
 
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button dusk="logout-navbar" type="submit"
+                <button data-pest="logout-navbar" type="submit"
                     class="btn btn-ghost btn-sm text-primary-content/80 hover:text-primary-content hover:bg-primary-content/10 text-xs font-normal">
                     Logout
                 </button>
             </form>
         @else
-            <a dusk="login-navbar" href="{{ route('login') }}"
+            <a href="{{ route('login') }}"
                 class="btn btn-ghost btn-sm text-primary-content/80 hover:text-primary-content hover:bg-primary-content/10 text-xs font-normal">
                 Sign In
             </a>

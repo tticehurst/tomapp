@@ -51,7 +51,7 @@
                             class="input input-bordered input-sm w-full" />
                     </div>
 
-                    <button dusk="register-submit" type="submit" class="btn btn-primary btn-sm w-full mt-1">
+                    <button data-pest="register-submit" type="submit" class="btn btn-primary btn-sm w-full mt-1">
                         Create account
                     </button>
                 </form>
