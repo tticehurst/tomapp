@@ -51,7 +51,7 @@ final class ReportDocument
      * A striped table.
      *
      * @param  list<array{0: string, 1: int}>  $columns  [label, width %] - widths should total 100
-     * @param  iterable<list<scalar|null>>  $rows
+     * @param  iterable<array<int|string, scalar|null>>  $rows
      */
     public function table(string $heading, array $columns, iterable $rows, string $empty = 'No data.'): self
     {

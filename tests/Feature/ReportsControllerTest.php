@@ -10,6 +10,7 @@ use Tests\TestCase;
 
 class ReportsControllerTest extends TestCase
 {
+    /** @var array<string, array{name: string, description: string, roles?: list<string>}> */
     private array $reports;
 
     protected function setUp(): void
@@ -40,6 +41,9 @@ class ReportsControllerTest extends TestCase
         Config::set('reports', $this->reports);
     }
 
+    /**
+     * @param  list<string>  $roles
+     */
     private function createUser(array $roles = []): User
     {
         $user = User::factory()->create();
@@ -53,6 +57,7 @@ class ReportsControllerTest extends TestCase
         return $user;
     }
 
+    /** @return array<string, array{list<string>, null|list<string>}> */
     public static function userRoleProvider(): array
     {
         return [
@@ -88,6 +93,10 @@ class ReportsControllerTest extends TestCase
         ];
     }
 
+    /**
+     * @param  list<string>  $roles
+     * @param  null|list<string>  $expectedKeys
+     */
     #[DataProvider('userRoleProvider')]
     public function test_index_returns_reports_allowed_for_user(
         array $roles,
@@ -118,6 +127,7 @@ class ReportsControllerTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    /** @return array<string, array{string, list<string>, int}> */
     public static function generatePermissionProvider(): array
     {
         return [
@@ -149,6 +159,9 @@ class ReportsControllerTest extends TestCase
         ];
     }
 
+    /**
+     * @param  list<string>  $roles
+     */
     #[DataProvider('generatePermissionProvider')]
     public function test_generate_checks_report_permissions(
         string $report,
@@ -192,6 +205,7 @@ class ReportsControllerTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    /** @return array<string, array{string}> */
     public static function implementedReportProvider(): array
     {
         return [

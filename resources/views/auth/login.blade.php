@@ -7,7 +7,8 @@
                     <label class="label {{ (bool) $localAuthEnabled === true ? 'cursor-pointer' : '' }} gap-2 p-0">
                         @if ((bool) $localAuthEnabled === true)
                             <span class="label-text text-xs font-medium">Local</span>
-                            <input type="checkbox" class="toggle toggle-primary toggle-sm" :checked="isLdap"
+                            <input type="checkbox" data-pest="auth_type" value="local"
+                                class="toggle toggle-primary toggle-sm" :checked="isLdap"
                                 @change="isLdap = $event.target.checked" />
                         @endif
 
@@ -62,7 +63,7 @@
                         <span class="label-text text-xs">Remember me</span>
                     </label>
 
-                    <button type="submit" dusk="login-submit" class="btn btn-primary btn-sm w-full mt-1">
+                    <button type="submit" data-pest='login-submit' class="btn btn-primary btn-sm w-full mt-1">
                         Sign in
                     </button>
                 </form>
