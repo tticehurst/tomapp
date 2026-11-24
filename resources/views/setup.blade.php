@@ -372,16 +372,18 @@
 
                     {{-- Navigation --}}
                     <div class="flex justify-between mt-4">
-                        <button type="button" @click="prev" class="btn btn-ghost btn-sm" x-show="step > 1">
+                        <button type="button" @click="prev" data-pest="setup-back" class="btn btn-ghost btn-sm"
+                            x-show="step > 1">
                             ← Back
                         </button>
 
-                        <button type="button" @click="next" class="btn btn-primary btn-sm"
+                        <button type="button" data-pest="setup-next" @click="next" class="btn btn-primary btn-sm"
                             x-show="step < totalSteps">
                             Next →
                         </button>
 
-                        <button type="submit" class="btn btn-success btn-sm" x-show="step === totalSteps">
+                        <button type="submit" data-pest="setup-complete" class="btn btn-success btn-sm"
+                            x-show="step === totalSteps">
                             Complete Setup ✓
                         </button>
                     </div>
