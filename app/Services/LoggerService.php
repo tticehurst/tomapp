@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Log;
+use App\Models\Room;
 use App\Models\User;
 
 class LoggerService
@@ -56,6 +57,18 @@ class LoggerService
             'action' => 'failed_login',
             'actor_id' => null,
             'ldap' => $ldap,
+        ]);
+    }
+
+    /** Something sent through Foghorn: an alert, a lock or an unlock. No room means every computer. */
+    public static function foghorn(User $user, ?Room $room, string $action, string $content): Log
+    {
+        return Log::create([
+            'log_content' => $content,
+            'action' => $action,
+            'actor_id' => $user->id,
+            'ldap' => $user->ldap ?? false,
+            'target_room_id' => $room?->id,
         ]);
     }
 

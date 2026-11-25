@@ -1,12 +1,20 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminFoghornController;
 use App\Http\Controllers\Admin\AdminLogController;
+use App\Http\Controllers\Admin\AdminRoomController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\AlertController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\ComputerController;
+use App\Http\Controllers\LockController;
 use App\Http\Controllers\Profile\ProfileUserController;
 use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\RoomController;
+use App\Http\Controllers\RoomFoghornController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SetupController;
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
@@ -15,7 +23,42 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'))->name('welcome')->middleware(['auth', 'verified']);
+Route::get('/', [RoomController::class, 'index'])->name('welcome')->middleware(['auth', 'verified']);
+// Rooms and their computers. Who may alert or lock is checked by RoomPolicy.
+Route::middleware(['auth', 'verified'])->group(fn () => [
+    Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show'),
+    Route::get('/rooms/{room}/computers/{computer}', [ComputerController::class, 'show'])->name('rooms.computer'),
+
+    Route::post('/rooms/{room}/foghorn/alert', [RoomFoghornController::class, 'alert'])
+        ->middleware('throttle:20,1')->name('rooms.foghorn.alert'),
+    Route::post('/rooms/{room}/foghorn/lock', [RoomFoghornController::class, 'lock'])
+        ->middleware('throttle:20,1')->name('rooms.foghorn.lock'),
+    Route::post('/rooms/{room}/computers/{computer}/alert', [RoomFoghornController::class, 'alert'])
+        ->middleware('throttle:20,1')->name('rooms.computer.alert'),
+    Route::post('/rooms/{room}/computers/{computer}/lock', [RoomFoghornController::class, 'lock'])
+        ->middleware('throttle:20,1')->name('rooms.computer.lock'),
+]);
+
+// Foghorn: send, history, locks, schedules.
+Route::middleware(['auth', 'verified', 'permission:access alerts'])->group(fn () => [
+    Route::get('/alerts', [AlertController::class, 'create'])->name('alerts.create'),
+    Route::post('/alerts', [AlertController::class, 'store'])->middleware('throttle:20,1')->name('alerts.store'),
+    Route::post('/alerts/lock', [AlertController::class, 'lock'])->middleware('throttle:20,1')->name('alerts.lock'),
+    Route::get('/alerts/history', [AlertController::class, 'index'])->name('alerts.index'),
+    Route::get('/alerts/history/{action}', [AlertController::class, 'show'])->name('alerts.show'),
+    Route::post('/alerts/history/{action}/recall', [AlertController::class, 'recall'])->name('alerts.recall'),
+
+    Route::get('/locks', [LockController::class, 'index'])->name('locks.index'),
+    Route::post('/locks/{action}/unlock', [LockController::class, 'unlock'])->middleware('throttle:20,1')->name('locks.unlock'),
+]);
+
+Route::middleware(['auth', 'verified', 'permission:alerts:schedule'])->group(fn () => [
+    Route::get('/alerts/schedules', [ScheduleController::class, 'index'])->name('schedules.index'),
+    Route::post('/alerts/schedules', [ScheduleController::class, 'store'])->middleware('throttle:20,1')->name('schedules.store'),
+    Route::post('/alerts/schedules/{action}/toggle', [ScheduleController::class, 'toggle'])->name('schedules.toggle'),
+    Route::post('/alerts/schedules/{action}/run', [ScheduleController::class, 'run'])->middleware('throttle:20,1')->name('schedules.run'),
+    Route::delete('/alerts/schedules/{action}', [ScheduleController::class, 'destroy'])->name('schedules.destroy'),
+]);
 
 Route::get('/setup', [SetupController::class, 'index'])->name('setup');
 Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
@@ -52,6 +95,18 @@ Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])
 
     Route::patch('admin/ldap', [AdminSettingController::class, 'updateLdap'])
         ->name('admin.ldap.update'),
+
+    Route::post('admin/rooms/import', [AdminRoomController::class, 'import'])
+        ->name('admin.rooms.import'),
+    Route::patch('admin/rooms/{room}/active', [AdminRoomController::class, 'updateActive'])
+        ->name('admin.rooms.active'),
+    Route::patch('admin/rooms/{room}/managers', [AdminRoomController::class, 'updateManagers'])
+        ->name('admin.rooms.managers'),
+
+    Route::patch('admin/foghorn', [AdminFoghornController::class, 'update'])
+        ->name('admin.foghorn.update'),
+    Route::delete('admin/foghorn', [AdminFoghornController::class, 'destroy'])
+        ->name('admin.foghorn.destroy'),
 
     Route::resource('admin/user', AdminUserController::class)
         ->only(['edit', 'destroy'])
