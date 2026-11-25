@@ -7,18 +7,51 @@ use Illuminate\Support\Facades\Cache;
 
 function fillSetupFormFirstPage(array $overrides = [])
 {
-    $data = array_merge([
-        'name' => 'testuser',
+    $data = ['name' => 'testuser',
         'email' => 'testuser@example.com',
         'password' => 'password',
-        'password_confirmation' => 'password',
-    ], $overrides);
+        'password_confirmation' => 'password', ...$overrides];
 
     return visit('/setup')
         ->fill('name', $data['name'])
         ->fill('email', $data['email'])
         ->fill('password', $data['password'])
         ->fill('password_confirmation', $data['password_confirmation']);
+}
+
+function fillSetupFormLastPage(array $overrides = [])
+{
+    $data = [
+        'ip_address' => '127.0.0.1',
+        'port' => '1389',
+        'domain_name' => 'DC=test,DC=local',
+        'username' => 'cn=administrator,dc=test,dc=local',
+        'ldap_password' => 'Passw0rd',
+        'use_tls' => false,
+        'use_starttls' => true,
+        'skip_certificate_verification' => true,
+        ...$overrides,
+    ];
+
+    $page = fillSetupFormFirstPage()
+        ->press('button[data-pest="setup-next"]')
+        ->fill('ip_address', $data['ip_address'])
+        ->fill('domain_name', $data['domain_name'])
+        ->fill('username', $data['username'])
+        ->fill('ldap_password', $data['ldap_password']);
+
+    foreach (['use_tls', 'use_starttls', 'skip_certificate_verification'] as $checkbox) {
+        $page = $data[$checkbox]
+            ? $page->check($checkbox)
+            : $page->uncheck($checkbox);
+    }
+
+    $page->fill('port', $data['port'])
+        ->press('button[data-pest="setup-testldap"]');
+
+    return $page
+        ->assertPresent('span[data-pest="toast-message"]')
+        ->assertPresent('select[name="directory_type"]');
 }
 
 beforeEach(function () {
@@ -70,5 +103,17 @@ describe('setup form second page', function () {
         fillSetupFormFirstPage()
             ->press('button[data-pest="setup-next"]')
             ->assertSee('Domain controller settings');
+    });
+
+    it('allows a valid domain controller to be added', function () {
+        fillSetupFormLastPage()
+            ->assertSeeIn('span[data-pest="toast-message"]', 'Successfully connected to the LDAP server.')
+            ->press('button[data-pest="setup-next"]')
+            ->assertAttribute('xpath=/html/body/div/div[2]/div/ul/li[3]', 'class', 'step step-primary');
+    });
+
+    it('does not allow an invalid ip address that has no domain controller', function () {
+        fillSetupFormLastPage(['ip_address' => '1.1.1.1'])
+            ->assertSeeIn('span[data-pest="toast-message"]', 'Could not connect to the LDAP server. Check the address, port, and TLS settings.');
     });
 });
