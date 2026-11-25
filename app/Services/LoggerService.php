@@ -72,6 +72,18 @@ class LoggerService
         ]);
     }
 
+    /** About to ask Foghorn to do something. Logged as "{action}_attempt". */
+    public static function foghornAttempt(User $user, ?Room $room, string $action, string $content): Log
+    {
+        return self::foghorn($user, $room, "{$action}_attempt", $content);
+    }
+
+    /** Foghorn (or tomapp, before asking it) could not do it. Logged as "{action}_fail". */
+    public static function foghornFail(User $user, ?Room $room, string $action, string $content): Log
+    {
+        return self::foghorn($user, $room, "{$action}_fail", $content);
+    }
+
     public static function updatedProfile(User $updatedByUser, User $targetUser): Log
     {
         $isTargetLdap = $targetUser->ldap ? 'LDAP' : 'Local';

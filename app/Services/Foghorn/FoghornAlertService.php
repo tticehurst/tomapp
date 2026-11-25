@@ -197,15 +197,18 @@ class FoghornAlertService
     public function sendAlert(User $user, FoghornAudience $audience, array $fields): array
     {
         $spec = $this->alertSpec($fields, $audience->bandLabel());
-        $target = $this->target($audience);
+        $title = (string) $spec['title'];
+        unset($spec['title']);
 
-        try {
-            $title = (string) $spec['title'];
-            unset($spec['title']);
-            $result = $this->client()->send($title, $target, $spec, idempotencyKey: (string) str()->uuid());
-        } catch (FoghornException $e) {
-            $this->fail("Foghorn did not send the alert: {$e->getMessage()}");
-        }
+        /** @var array<string, mixed> $result */
+        $result = $this->attempt($user, $audience, 'foghorn_alert', "send Foghorn alert \"{$title}\" to {$audience->label()}", function () use ($audience, $title, $spec): array {
+            $target = $this->target($audience);
+            try {
+                return $this->client()->send($title, $target, $spec, idempotencyKey: (string) str()->uuid());
+            } catch (FoghornException $e) {
+                $this->fail("Foghorn did not send the alert: {$e->getMessage()}");
+            }
+        });
 
         $action = FoghornAction::create([
             'kind' => FoghornAction::ALERT,
@@ -221,16 +224,19 @@ class FoghornAlertService
 
     public function recall(User $user, FoghornAction $action): void
     {
-        try {
-            $this->client()->recall($action->foghorn_id);
-        } catch (FoghornException $e) {
-            if ($e->status !== 404) {
-                $this->fail("Foghorn did not recall the alert: {$e->getMessage()}");
+        $audience = FoghornAudience::fromAction($action);
+        $this->attempt($user, $audience, 'foghorn_recall', "recall Foghorn alert \"{$action->title}\" from {$action->target_label}", function () use ($action): void {
+            try {
+                $this->client()->recall($action->foghorn_id);
+            } catch (FoghornException $e) {
+                if ($e->status !== 404) {
+                    $this->fail("Foghorn did not recall the alert: {$e->getMessage()}");
+                }
             }
-        }
+        });
 
         $action->update(['finished_at' => now()]);
-        $this->log($user, FoghornAudience::fromAction($action), 'foghorn_recall', "Recalled Foghorn alert \"{$action->title}\" from {$action->target_label}");
+        $this->log($user, $audience, 'foghorn_recall', "Recalled Foghorn alert \"{$action->title}\" from {$action->target_label}");
     }
 
     // ---- locks -------------------------------------------------------------------------
@@ -238,13 +244,15 @@ class FoghornAlertService
     /** @return array{action: FoghornAction, reach: int} */
     public function lock(User $user, FoghornAudience $audience, string $message, int $minutes, string $mode): array
     {
-        $target = $this->target($audience);
-
-        try {
-            $result = $this->client()->lock($target, $message, $minutes, $mode);
-        } catch (FoghornException $e) {
-            $this->fail("Foghorn did not lock the screens: {$e->getMessage()}");
-        }
+        /** @var array<string, mixed> $result */
+        $result = $this->attempt($user, $audience, 'foghorn_lock', "lock the screens of {$audience->label()} for {$minutes} minutes", function () use ($audience, $message, $minutes, $mode): array {
+            $target = $this->target($audience);
+            try {
+                return $this->client()->lock($target, $message, $minutes, $mode);
+            } catch (FoghornException $e) {
+                $this->fail("Foghorn did not lock the screens: {$e->getMessage()}");
+            }
+        });
 
         $action = FoghornAction::create([
             'kind' => FoghornAction::LOCK,
@@ -261,17 +269,20 @@ class FoghornAlertService
 
     public function unlock(User $user, FoghornAction $action): void
     {
-        try {
-            $this->client()->unlock($action->foghorn_id);
-        } catch (FoghornException $e) {
-            // 404: it already ended, or was lifted in Foghorn itself.
-            if ($e->status !== 404) {
-                $this->fail("Foghorn did not unlock the screens: {$e->getMessage()}");
+        $audience = FoghornAudience::fromAction($action);
+        $this->attempt($user, $audience, 'foghorn_unlock', "unlock the screens of {$action->target_label}", function () use ($action): void {
+            try {
+                $this->client()->unlock($action->foghorn_id);
+            } catch (FoghornException $e) {
+                // 404: it already ended, or was lifted in Foghorn itself.
+                if ($e->status !== 404) {
+                    $this->fail("Foghorn did not unlock the screens: {$e->getMessage()}");
+                }
             }
-        }
+        });
 
         $action->update(['finished_at' => now()]);
-        $this->log($user, FoghornAudience::fromAction($action), 'foghorn_unlock', "Unlocked the screens of {$action->target_label}");
+        $this->log($user, $audience, 'foghorn_unlock', "Unlocked the screens of {$action->target_label}");
     }
 
     /**
@@ -363,15 +374,43 @@ class FoghornAlertService
 
     // ---- plumbing -------------------------------------------------------------------------
 
-    private function log(User $user, FoghornAudience $audience, string $action, string $content): void
+    /**
+     * Runs something that asks Foghorn to act, logging the attempt first and,
+     * if it fails, the failure and why. The caller logs the success.
+     *
+     * @template T
+     *
+     * @param  string  $what  what is being tried, e.g. 'lock the screens of Room 1'
+     * @param  callable(): T  $run
+     * @return T
+     */
+    public function attempt(User $user, FoghornAudience $audience, string $action, string $what, callable $run): mixed
     {
-        if ($audience->isEveryone() || $audience->rooms->isEmpty()) {
-            Logger::foghorn($user, null, $action, $content);
+        $this->log($user, $audience, $action, "Trying to {$what}", 'attempt');
 
-            return;
+        try {
+            return $run();
+        } catch (\Throwable $e) {
+            $reason = $e instanceof ValidationException
+                ? (string) collect($e->errors())->flatten()->first()
+                : $e->getMessage();
+            $this->log($user, $audience, $action, "Failed to {$what}: {$reason}", 'fail');
+
+            throw $e;
         }
-        foreach ($audience->rooms as $room) {
-            Logger::foghorn($user, $room, $action, $content);
+    }
+
+    /** @param  'attempt'|'fail'|'success'  $stage */
+    public function log(User $user, FoghornAudience $audience, string $action, string $content, string $stage = 'success'): void
+    {
+        $rooms = $audience->isEveryone() || $audience->rooms->isEmpty() ? [null] : $audience->rooms->all();
+
+        foreach ($rooms as $room) {
+            match ($stage) {
+                'attempt' => Logger::foghornAttempt($user, $room, $action, $content),
+                'fail' => Logger::foghornFail($user, $room, $action, $content),
+                default => Logger::foghorn($user, $room, $action, $content),
+            };
         }
     }
 

@@ -69,18 +69,6 @@ class FoghornClient
     }
 
     /**
-     * How many computers a target reaches now, without sending anything:
-     * {"online": n, "known": n, "sample": [...]}. Needs the "read" scope.
-     *
-     * @param  array<string, mixed>  $target
-     * @return array<string, mixed>
-     */
-    public function reach(array $target): array
-    {
-        return $this->call(fn (): Response => $this->http()->post('/api/reach', $target));
-    }
-
-    /**
      * Locks screens. Returns {"lock": {...}, "online_reach": n}. Needs the "lock" scope.
      *
      * @param  array<string, mixed>  $target
@@ -97,16 +85,6 @@ class FoghornClient
     public function unlock(string $lockId): array
     {
         return $this->call(fn (): Response => $this->http()->post('/api/locks/'.rawurlencode($lockId).'/unlock'));
-    }
-
-    /**
-     * One lock, with each computer's locked_at and released_at. "read" scope.
-     *
-     * @return array<string, mixed>
-     */
-    public function lockDetail(string $lockId): array
-    {
-        return $this->call(fn (): Response => $this->http()->get('/api/locks/'.rawurlencode($lockId)));
     }
 
     // ---- alerts after sending ("read" to look, "send" to recall) ---------------
