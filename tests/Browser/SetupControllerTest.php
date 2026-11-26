@@ -107,13 +107,13 @@ describe('setup form second page', function () {
 
     it('allows a valid domain controller to be added', function () {
         fillSetupFormLastPage()
-            ->assertSeeIn('span[data-pest="toast-message"]', 'Successfully connected to the LDAP server.')
+            ->assertSeeIn('span[data-pest="toast-message"]', 'Connection successful. Detected: OpenLDAP.')
             ->press('button[data-pest="setup-next"]')
             ->assertAttribute('xpath=/html/body/div/div[2]/div/ul/li[3]', 'class', 'step step-primary');
     });
 
     it('does not allow an invalid ip address that has no domain controller', function () {
-        fillSetupFormLastPage(['ip_address' => '1.1.1.1'])
-            ->assertSeeIn('span[data-pest="toast-message"]', 'Could not connect to the LDAP server. Check the address, port, and TLS settings.');
+        fillSetupFormLastPage(['ip_address' => '1.1.1.1', 'port' => '389'])
+            ->assertSeeIn('span[data-pest="toast-message"]', 'Could not read the LDAP directory or detect its type.');
     });
 });

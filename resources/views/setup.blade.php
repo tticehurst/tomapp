@@ -308,7 +308,8 @@
                                 :disabled="ldapTesting">
                                 <span x-show="ldapTesting" class="loading loading-spinner loading-xs"></span>
                                 <span x-show="!ldapTesting && !ldapSuccess">Test Connection</span>
-                                <span x-show="!ldapTesting && ldapSuccess">✓ Connected</span>
+                                <span data-pest="ldap-connected" x-show="!ldapTesting && ldapSuccess">✓
+                                    Connected</span>
                             </button>
 
                             {{-- Directory type --}}
