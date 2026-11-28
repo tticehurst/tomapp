@@ -69,7 +69,10 @@
             try {
                 const res = await fetch('{{ route('setup.test-ldap') }}', {
                     method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                    },
                     body,
                 });
                 const data = await res.json();
@@ -264,7 +267,7 @@
                                             class="checkbox checkbox-sm" checked
                                             @change="ldapSuccess = false;
                                                 if ($event.target.checked) {
-                                                    document.querySelector('[name=use_starttls').checked = false;
+                                                    document.querySelector('[name=use_starttls]').checked = false;
                                                     document.querySelector('[name=port]').value = 636;
                                                 } else {
                                                     document.querySelector('[name=port]').value = 389;
@@ -361,10 +364,10 @@
                                     id="review-port"></span></p>
                             <p><span class="font-medium">Username:</span> <span class="text-base-content/70"
                                     id="review-username"></span></p>
-                            <p><span class="font-medium">Use SSL:</span> <span class="text-base-content/70"
-                                    id="review-ssl"></span></p>
-                            <p><span class="font-medium">Use TLS:</span> <span class="text-base-content/70"
+                            <p><span class="font-medium">Use LDAPS:</span> <span class="text-base-content/70"
                                     id="review-tls"></span></p>
+                            <p><span class="font-medium">Use StartTLS:</span> <span class="text-base-content/70"
+                                    id="review-starttls"></span></p>
                             <p><span class="font-medium">Skip Certificate Verification:</span> <span
                                     class="text-base-content/70" id="review-skip-cert"></span></p>
                             <p><span class="font-medium">Directory Type:</span> <span class="text-base-content/70"

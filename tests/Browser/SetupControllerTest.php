@@ -2,8 +2,14 @@
 
 namespace Tests\Browser;
 
+use App\Models\DomainController;
 use App\Models\Meta;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use LdapRecord\Connection;
+use LdapRecord\ConnectionException;
+use LdapRecord\LdapRecordException;
+use Mockery\Exception\RuntimeException;
 
 function fillSetupFormFirstPage(array $overrides = [])
 {
@@ -99,7 +105,7 @@ describe('setup form first page', function () {
 });
 
 describe('setup form second page', function () {
-    it('displays the second page of the setup form if the first is filed out correctly', function () {
+    it('displays the second page of the setup form if the first is filled out correctly', function () {
         fillSetupFormFirstPage()
             ->press('button[data-pest="setup-next"]')
             ->assertSee('Domain controller settings');
@@ -112,8 +118,74 @@ describe('setup form second page', function () {
             ->assertAttribute('xpath=/html/body/div/div[2]/div/ul/li[3]', 'class', 'step step-primary');
     });
 
-    it('does not allow an invalid ip address that has no domain controller', function () {
-        fillSetupFormLastPage(['ip_address' => '1.1.1.1', 'port' => '389'])
-            ->assertSeeIn('span[data-pest="toast-message"]', 'Could not read the LDAP directory or detect its type.');
+    it('shows inline errors when next is pressed with empty directory fields', function () {
+        fillSetupFormFirstPage()
+            ->press('button[data-pest="setup-next"]')
+            ->press('button[data-pest="setup-next"]')
+            ->assertSee('IP address is required.')
+            ->assertSee('Domain name is required.')
+            ->assertSee('Username is required.')
+            ->assertSee('You must test and confirm the connection before continuing.');
     });
+
+    it('shows a toast for problems found when testing the connection', function (array $input, string $message) {
+        fillSetupFormLastPage($input)
+            ->assertSeeIn('span[data-pest="toast-message"]', $message);
+    })->with([
+        // needs the Accept: application/json header in the blade fetch
+        'empty ldap password' => [['ldap_password' => ''], 'The ldap password field is required.'],
+        'neither use_tls nor use_starttls' => [['use_tls' => false, 'use_starttls' => false], 'Choose either LDAPS or StartTLS.'],
+        'ip address with no domain controller' => [['ip_address' => '1.1.1.1', 'port' => '389'], 'Could not read the LDAP directory or detect its type.'],
+        'bind failure' => [['username' => 'cn=invalid,dc=test,dc=local'], 'Bind failed: Invalid credentials.'],
+    ]);
+
+    it('returns a friendly response when the connection throws', function (string $exception, string $message) {
+        $this->mock(Connection::class, function ($mock) use ($exception) {
+            $mock->shouldIgnoreMissing();
+            $mock->shouldReceive('connect')->andThrow(new $exception('boom'));
+        });
+
+        fillSetupFormLastPage()
+            ->assertSeeIn('span[data-pest="toast-message"]', $message);
+    })->with([
+        'connection exception' => [ConnectionException::class, 'Could not connect to the LDAP server. Check the address, port, and TLS settings.'],
+        'ldap record exception' => [LdapRecordException::class, 'Could not read the LDAP directory or detect its type.'],
+        'unexpected throwable' => [RuntimeException::class, 'Could not verify the LDAP directory.'],
+    ]);
+});
+
+describe('setup form third page', function () {
+    it('shows the review details page without javascript errors', function () {
+        fillSetupFormLastPage()
+            ->press('button[data-pest="setup-next"]')
+            ->assertSee('Review & confirm')
+            ->assertSee('testuser@example.com')
+            ->assertSee('127.0.0.1')
+            ->assertNoJavaScriptErrors();
+    });
+
+    it('allows me to submit the form from the third page and have the relevant database entries created', function () {
+        DomainController::truncate();
+        fillSetupFormLastPage()
+            ->press('button[data-pest="setup-next"]')
+            ->press('button[data-pest="setup-complete"]')
+            ->assertRoute('verification.notice')
+            ->assertNoJavaScriptErrors();
+
+        $this->assertDatabaseHas('users', [
+            'name' => 'testuser',
+            'email' => 'testuser@example.com',
+        ]);
+        $this->assertDatabaseHas('domain_controllers', [
+            'domain_name' => 'DC=test,DC=local',
+            'ip_address' => '127.0.0.1',
+            'port' => 1389,
+            'directory_type' => 'openldap',
+        ]);
+
+        expect(User::where('email', 'testuser@example.com')->first()->hasRole('admin'))->toBeTrue()
+            ->and(DomainController::count())->toBe(1)
+            ->and((int) Meta::get('setup_complete'))->toBe(1);
+    });
+
 });

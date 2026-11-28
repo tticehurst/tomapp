@@ -39,10 +39,10 @@ class SetupController extends Controller
             'skip_certificate_verification' => ['boolean'],
         ]);
 
-        if (($validated['use_tls'] ?? false) && ($validated['use_starttls'] ?? false)) {
+        if (($validated['use_tls'] ?? false) && ($validated['use_starttls'] ?? false) || (! ($validated['use_tls'] ?? false) && ! ($validated['use_starttls'] ?? false))) {
             return response()->json([
                 'success' => false,
-                'message' => 'Choose either LDAPS or StartTLS, not both.',
+                'message' => 'Choose either LDAPS or StartTLS.',
             ], 422);
         }
 
