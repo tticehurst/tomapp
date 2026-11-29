@@ -8,13 +8,13 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
         </button>
-        <a href="/"
+        <a data-pest="navbar-site-title" href="/"
             class="font-semibold text-base tracking-tight text-primary-content hover:text-primary-content/80 transition-colors ml-1">
             {{ config('app.name') }}
         </a>
     </div>
     <div class="navbar-center">
-        <p class="text-base text-primary-content/70">
+        <p data-pest="navbar-page-title" class="text-base text-primary-content/70">
             {{ request()->routeIs('welcome') ? 'Welcome' : Str::replace('.', ' / ', Str::headline(Route::currentRouteName())) }}
         </p>
     </div>
@@ -23,8 +23,8 @@
             <div class="text-xs text-primary-content/80 flex flex-row items-center">
                 <img src="{{ Auth::user()->profile_icon }}" alt="Profile Icon" class="size-6 rounded-box mr-2">
                 <p data-pest='username-navbar'>
-                    {{ Str::before(Auth::user()->name ?? 'Guest', ' ') }} -
-                    <span x-data="loginTimer({{ Auth::user()->logged_in_at?->timestamp ?? 0 }})">
+                    {{ Str::ucfirst(Str::before(Auth::user()->name ?? 'Guest', ' ')) }} -
+                    <span data-pest="navbar-login-timer" x-data="loginTimer({{ Auth::user()->logged_in_at?->timestamp ?? 0 }})">
                         Logged in <span x-text="diff"></span>
                     </span>
                 </p>
