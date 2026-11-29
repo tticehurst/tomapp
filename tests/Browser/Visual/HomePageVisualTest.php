@@ -10,7 +10,7 @@ beforeEach(function () {
 });
 
 describe('navbar visuals', function () {
-    it('it shows the site title in the header and the correct page title text', function () {
+    it('shows the site title in the header and the correct page title text', function () {
         visit('/')
             ->assertSeeIn('a[data-pest="navbar-site-title"]', 'tomapp')
             ->assertSeeIn('p[data-pest="navbar-page-title"]', 'Welcome');
@@ -35,4 +35,17 @@ describe('navbar visuals', function () {
         visit('/')
             ->assertSeeIn('span[data-pest="navbar-login-timer"]', ' Logged in 0s ago');
     });
+
+    it('shows a profile picture in the header with the correct src', function () {
+        visit('/')
+            ->assertPresent('img[data-pest="profile-picture-navbar"]')
+            ->assertAttribute('img[data-pest="profile-picture-navbar"]', 'src', auth()->user()->profile_icon);
+    });
+
+    it('has a button on the header for the sidebar', function () {
+        visit('/')
+            ->assertPresent('button[data-pest="sidebar-button"]');
+    });
 });
+
+describe('sidebar visuals', function () {});
