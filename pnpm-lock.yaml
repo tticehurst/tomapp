@@ -39,8 +39,8 @@ importers:
         specifier: ^4.0.0
         version: 4.2.2
       theme-change:
-        specifier: ^2.5.0
-        version: 2.5.0
+        specifier: ^3.0.4
+        version: 3.0.4
       vite:
         specifier: ^8.3.6
         version: 8.3.6(jiti@2.7.0)
@@ -617,8 +617,8 @@ packages:
     resolution: {integrity: sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==}
     engines: {node: '>=6'}
 
-  theme-change@2.5.0:
-    resolution: {integrity: sha512-B/UdsgdHAGhSKHTAQnxg/etN0RaMDpehuJmZIjLMDVJ6DGIliRHGD6pODi1CXLQAN9GV0GSyB3G6yCuK05PkPQ==}
+  theme-change@3.0.4:
+    resolution: {integrity: sha512-tPknw142u0yX7M63rXOU1gc2N3cw61iLUtuvh5OKxXTA4/B5SOXxOeS+JT8Ig14SCjs5T2rY41aLFDeTRclV5w==}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
@@ -1142,7 +1142,7 @@ snapshots:
 
   tapable@2.3.4: {}
 
-  theme-change@2.5.0: {}
+  theme-change@3.0.4: {}
 
   tinyglobby@0.2.17:
     dependencies:
