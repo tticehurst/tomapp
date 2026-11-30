@@ -2,6 +2,8 @@ name: Docker Smoke Test
 
 on:
   pull_request:
+    branches:
+      - caprover
   workflow_dispatch:
 
 permissions:
