@@ -10,8 +10,10 @@ use LdapRecord\Connection;
 use LdapRecord\ConnectionException;
 use LdapRecord\LdapRecordException;
 use Mockery\Exception\RuntimeException;
+use Pest\Browser\Api\Webpage;
 
-function fillSetupFormFirstPage(array $overrides = [])
+/** @param array{name?: string, email?: string, password?: string, password_confirmation?: string} $overrides */
+function fillSetupFormFirstPage(array $overrides = []): Webpage
 {
     $data = ['name' => 'testuser',
         'email' => 'testuser@example.com',
@@ -25,7 +27,8 @@ function fillSetupFormFirstPage(array $overrides = [])
         ->fill('password_confirmation', $data['password_confirmation']);
 }
 
-function fillSetupFormLastPage(array $overrides = [])
+/** @param array{ip_address?: string, port?: string, domain_name?: string, username?: string, ldap_password?: string, use_tls?: bool, use_starttls?: bool, skip_certificate_verification?: bool} $overrides */
+function fillSetupFormLastPage(array $overrides = []): Webpage
 {
     $data = [
         'ip_address' => '127.0.0.1',

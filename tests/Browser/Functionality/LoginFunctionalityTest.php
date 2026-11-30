@@ -80,7 +80,19 @@ function ldapIdentifierFor(string $username): string
         ? 'samaccountname'
         : 'uid';
 
-    return LdapUser::findByOrFail($attr, $username)->getStableIdentifier();
+    $user = LdapUser::findByOrFail($attr, $username);
+
+    if (! $user instanceof LdapUser) {
+        throw new \LogicException('Expected an LDAP user.');
+    }
+
+    $identifier = $user->getStableIdentifier();
+
+    if ($identifier === null) {
+        throw new \LogicException('LDAP user has no stable identifier.');
+    }
+
+    return $identifier;
 }
 
 describe('ldap login', function () {
