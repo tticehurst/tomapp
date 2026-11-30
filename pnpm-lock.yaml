@@ -21,11 +21,11 @@ importers:
         specifier: ^10.0.7
         version: 10.0.7
       daisyui:
-        specifier: ^5.8.3
+        specifier: ^5.7.50
         version: 5.8.3
       laravel-vite-plugin:
-        specifier: ^3.2.1
-        version: 3.2.1(vite@8.3.6(jiti@2.6.1))
+        specifier: ^3.0.0
+        version: 3.2.1(vite@8.3.6(jiti@2.7.0))
       nanoid:
         specifier: '>=6.0.2'
         version: 6.0.2
@@ -39,8 +39,8 @@ importers:
         specifier: ^4.0.0
         version: 4.2.2
       theme-change:
-        specifier: ^2.5.0
-        version: 2.5.0
+        specifier: ^3.0.4
+        version: 3.0.4
       vite:
         specifier: ^8.3.6
         version: 8.3.6(jiti@2.7.0)
@@ -622,8 +622,8 @@ packages:
     resolution: {integrity: sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==}
     engines: {node: '>=6'}
 
-  theme-change@2.5.0:
-    resolution: {integrity: sha512-B/UdsgdHAGhSKHTAQnxg/etN0RaMDpehuJmZIjLMDVJ6DGIliRHGD6pODi1CXLQAN9GV0GSyB3G6yCuK05PkPQ==}
+  theme-change@3.0.4:
+    resolution: {integrity: sha512-tPknw142u0yX7M63rXOU1gc2N3cw61iLUtuvh5OKxXTA4/B5SOXxOeS+JT8Ig14SCjs5T2rY41aLFDeTRclV5w==}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
@@ -1004,11 +1004,11 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  laravel-vite-plugin@3.2.1(vite@8.3.6(jiti@2.6.1)):
+  laravel-vite-plugin@3.2.1(vite@8.3.6(jiti@2.7.0)):
     dependencies:
       picocolors: 1.1.1
       tinyglobby: 0.2.17
-      vite: 8.3.6(jiti@2.6.1)
+      vite: 8.3.6(jiti@2.7.0)
       vite-plugin-full-reload: 1.2.0
 
   lightningcss-android-arm64@1.33.0:
@@ -1153,7 +1153,7 @@ snapshots:
 
   tapable@2.3.4: {}
 
-  theme-change@2.5.0: {}
+  theme-change@3.0.4: {}
 
   tinyglobby@0.2.17:
     dependencies:
