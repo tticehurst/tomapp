@@ -12,13 +12,19 @@ use LdapRecord\LdapRecordException;
 use Mockery\Exception\RuntimeException;
 use Pest\Browser\Api\Webpage;
 
-/** @param array{name?: string, email?: string, password?: string, password_confirmation?: string} $overrides */
-function fillSetupFormFirstPage(array $overrides = []): Webpage
+/**
+ * @param  array{name?: string, email?: string, password?: string, password_confirmation?: string}  $overrides
+ * @return Webpage
+ */
+function fillSetupFormFirstPage(array $overrides = [])
 {
-    $data = ['name' => 'testuser',
+    $data = [
+        'name' => 'testuser',
         'email' => 'testuser@example.com',
         'password' => 'password',
-        'password_confirmation' => 'password', ...$overrides];
+        'password_confirmation' => 'password',
+        ...$overrides
+    ];
 
     return visit('/setup')
         ->fill('name', $data['name'])
@@ -27,8 +33,11 @@ function fillSetupFormFirstPage(array $overrides = []): Webpage
         ->fill('password_confirmation', $data['password_confirmation']);
 }
 
-/** @param array{ip_address?: string, port?: string, domain_name?: string, username?: string, ldap_password?: string, use_tls?: bool, use_starttls?: bool, skip_certificate_verification?: bool} $overrides */
-function fillSetupFormLastPage(array $overrides = []): Webpage
+/**
+ * @param  array{ip_address?: string, port?: string, domain_name?: string, username?: string, ldap_password?: string, use_tls?: bool, use_starttls?: bool, skip_certificate_verification?: bool}  $overrides
+ * @return Webpage
+ */
+function fillSetupFormLastPage(array $overrides = [])
 {
     $data = [
         'ip_address' => '127.0.0.1',

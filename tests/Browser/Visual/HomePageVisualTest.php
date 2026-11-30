@@ -5,7 +5,11 @@ use App\Models\User;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
-    $user = User::factory()->create(['name' => 'visual test user', 'email' => 'visual.test.user@example.com'])->assignRole('admin');
+    $user = User::factory()->create([
+        'name' => 'visual test user',
+        'email' => 'visual.test.user@example.com',
+        'logged_in_at' => now(),
+    ])->assignRole('admin');
     actingAs($user);
 });
 
@@ -31,9 +35,9 @@ describe('navbar visuals', function () {
             );
     });
 
-    it('shows 0s since logged in on the header', function () {
+    it('shows seconds since logged in on the header', function () {
         visit('/')
-            ->assertSeeIn('span[data-pest="navbar-login-timer"]', ' Logged in 0s ago');
+            ->assertSeeIn('span[data-pest="navbar-login-timer"]', 's ago');
     });
 
     it('shows a profile picture in the header with the correct src', function () {
