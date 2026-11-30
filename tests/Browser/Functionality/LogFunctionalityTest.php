@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Log;
 use App\Models\User;
 
 use function Pest\Laravel\actingAs;
@@ -35,7 +36,40 @@ describe('log creation test', function () {
             ->click('[data-pest="register-submit"]')
             ->assertPathIsNot('/register')
             ->navigate('/admin/logs')
-            ->assertSee('Local user created')
+            ->assertSee('User registered')
+            ->assertNoJavaScriptErrors();
+    });
+
+    it('allows me to search for a log by name and have it return the expected log', function () {
+        actingAs($this->user);
+
+        Log::factory()->count(10)->create();
+
+        $log = Log::factory()->create(['log_content' => 'This is a unique log content for testing search functionality.']);
+
+        expect($log->log_content)->toBe('This is a unique log content for testing search functionality.');
+
+        visit('/admin/logs')
+            ->fill('q', 'unique log content')
+            ->keys('input[name="q"]', ['Enter'])
+            ->assertSee('This is a unique log content for testing search functionality.')
+            ->assertDontSee('This log should not show up in the search results.')
+            ->assertNoJavaScriptErrors();
+    });
+
+    it('allows me to filter logs by action and only get the expected result back', function () {
+        // Adjust to however you authenticate as an admin in your suite
+        $this->actingAs($this->user);
+
+        Log::factory()->create(['action' => 'action_a', 'log_content' => 'Content for A']);
+        Log::factory()->create(['action' => 'action_b', 'log_content' => 'Content for B']);
+        visit('/admin/logs')
+            ->assertSeeIn('ul.list', 'Content for A')
+            ->assertSeeIn('ul.list', 'Content for B')
+            ->click('[data-pest="log-action-dropdown"] [role="button"]')
+            ->click('[data-pest="log-action-dropdown"] a[href*="action=action_a"]')
+            ->assertSeeIn('ul.list', 'Content for A')
+            ->assertDontSeeIn('ul.list', 'Content for B')
             ->assertNoJavaScriptErrors();
     });
 });
