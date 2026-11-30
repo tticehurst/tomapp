@@ -1,9 +1,18 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    # "/" covers .github/workflows; the glob covers the local composite actions
     directories:
       - "/"
       - "/.github/actions/*"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: npm
+    directory: "/"
     schedule:
       interval: weekly
