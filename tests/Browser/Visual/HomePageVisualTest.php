@@ -48,4 +48,59 @@ describe('navbar visuals', function () {
     });
 });
 
-describe('sidebar visuals', function () {});
+describe('sidebar visuals', function () {
+    it('shows buttons for the following pages when admin user', function (string $selector, string $text) {
+        visit('/')
+            ->assertPresent($selector)
+            ->assertSee($text);
+    })->with([
+        'Home' => ['selector' => 'a[data-pest="sidebar-home"]', 'text' => 'Home'],
+        'Profile' => ['selector' => 'a[data-pest="sidebar-profile"]', 'text' => 'Profile'],
+        'Admin' => ['selector' => 'a[data-pest="sidebar-admin"]', 'text' => 'Admin'],
+        'Reports' => ['selector' => 'a[data-pest="sidebar-reports"]', 'text' => 'Reports'],
+        'Inventory' => ['selector' => 'a[data-pest="sidebar-inventory"]', 'text' => 'Inventory'],
+        'Logs' => ['selector' => 'a[data-pest="sidebar-logs"]', 'text' => 'Logs'],
+        'Add local user' => ['selector' => 'a[data-pest="sidebar-register"]', 'text' => 'Add local user'],
+    ]);
+
+    it('does not show buttons for the following pages when non-admin user', function (string $selector, string $text) {
+        $user = User::factory()->create();
+        actingAs($user);
+        visit('/')
+            ->assertNotPresent($selector)
+            ->assertDontSee($text);
+    })->with([
+        'Admin' => ['selector' => 'a[data-pest="sidebar-admin"]', 'text' => 'Admin'],
+        'Reports' => ['selector' => 'a[data-pest="sidebar-reports"]', 'text' => 'Reports'],
+        'Inventory' => ['selector' => 'a[data-pest="sidebar-inventory"]', 'text' => 'Inventory'],
+        'Logs' => ['selector' => 'a[data-pest="sidebar-logs"]', 'text' => 'Logs'],
+        'Add local user' => ['selector' => 'a[data-pest="sidebar-register"]', 'text' => 'Add local user'],
+    ]);
+
+    it('has a button and text on the sidebar to change theme', function () {
+        visit('/')
+            ->assertPresent('span[data-pest="sidebar-theme-text"]')
+            ->assertPresent('input[data-pest="sidebar-theme-toggle"]');
+    });
+
+    it('shows the correct theme text on the sidebar based on the current theme', function () {
+        $page = visit('/');
+
+        $page->assertPathIs('/')
+            ->assertSeeIn('span[data-pest="sidebar-theme-text"]', 'Light Mode')
+            ->click('text=Allow cookies')
+            ->click('input[data-pest="sidebar-theme-toggle"]')
+            ->assertSeeIn('span[data-pest="sidebar-theme-text"]', 'Dark Mode');
+    });
+});
+
+describe('page body visuals', function () {
+    it('shows a card for the following sections when logged in', function (string $selector, string $text) {
+        visit('/')
+            ->assertPresent($selector)
+            ->assertSee($text);
+    })->with([
+        'My rooms' => ['selector' => 'div[data-pest="my-rooms-card"]', 'text' => 'My rooms'],
+        'My students' => ['selector' => 'div[data-pest="my-students-card"]', 'text' => 'My students'],
+    ]);
+});
