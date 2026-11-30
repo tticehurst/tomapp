@@ -2,8 +2,10 @@
 
 use App\Models\User;
 
+use function Pest\Laravel\actingAs;
+
 beforeEach(function () {
-    User::factory()->create([
+    $this->user = User::factory()->create([
         'name' => 'log functionality test user',
         'email' => 'log.functionality.test.user@example.com',
         'password' => bcrypt('password'),
@@ -23,9 +25,13 @@ describe('log creation test', function () {
     });
 
     it('shows a log for a local user being created by an admin', function () {
+        actingAs($this->user);
+
         visit('/register')
+            ->fill('name', 'local user')
             ->fill('email', 'local.user@example.com')
             ->fill('password', 'password')
+            ->fill('password_confirmation', 'password')
             ->click('[data-pest="register-submit"]')
             ->assertPathIsNot('/register')
             ->navigate('/admin/logs')
