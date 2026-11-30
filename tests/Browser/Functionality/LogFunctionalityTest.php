@@ -21,4 +21,15 @@ describe('log creation test', function () {
             ->assertSee('User logged in')
             ->assertNoJavaScriptErrors();
     });
+
+    it('shows a log for a local user being created by an admin', function () {
+        visit('/register')
+            ->fill('email', 'local.user@example.com')
+            ->fill('password', 'password')
+            ->click('[data-pest="register-submit"]')
+            ->assertPathIsNot('/register')
+            ->navigate('/admin/logs')
+            ->assertSee('Local user created')
+            ->assertNoJavaScriptErrors();
+    });
 });
