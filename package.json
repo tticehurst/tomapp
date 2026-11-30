@@ -19,8 +19,8 @@
         "laravel-vite-plugin": "^3.0.0",
         "nanoid": ">=6.0.2",
         "playwright": "^1.65.1",
+        "tailwindcss": "^4.3.5",
         "postcss": ">=8.5.34",
-        "tailwindcss": "^4.0.0",
         "theme-change": "^3.0.4",
         "vite": "^8.3.6"
     }
