@@ -68,30 +68,31 @@ class DomainController extends Model
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    private function getComputersInOU(string $ou): Collection
+    private function getComputersInOU(string $ou, bool $recursive = true): Collection
     {
         $connection = Container::getConnection($this->domain_name);
 
-        $computers = collect(
-            $connection->query()
-                ->in($ou)
-                ->where(
-                    'objectClass',
-                    $this->directory_type === 'activedirectory'
-                        ? 'computer'
-                        : 'device'
-                )
-                ->recursive()
-                ->get()
-        );
+        $query = $connection->query()
+            ->in($ou)
+            ->where(
+                'objectClass',
+                $this->directory_type === 'activedirectory'
+                    ? 'computer'
+                    : 'device'
+            );
+
+        // list() searches one level only: the computers directly in this
+        // OU, which is how the room import counts them. Recursive would also
+        // count the computers of any rooms nested inside it.
+        $computers = collect(($recursive ? $query->recursive() : $query->list())->get());
 
         return $computers;
     }
 
     /** @return Collection<int, non-empty-string> */
-    public function getComputerNamesInOU(string $ou): Collection
+    public function getComputerNamesInOU(string $ou, bool $recursive = true): Collection
     {
-        return $this->getComputersInOU($ou)
+        return $this->getComputersInOU($ou, $recursive)
             ->map(
                 fn (array $computer): string => (string) ($computer['cn'][0] ?? '')
             )
@@ -139,7 +140,10 @@ class DomainController extends Model
                 ->in($baseOu)
                 ->where('objectClass', 'organizationalUnit')
                 ->recursive()
-                ->get()
+                // entryUUID is an operational attribute: OpenLDAP only returns
+                // it when asked for by name, so without it every room has an
+                // empty guid and the import skips them all.
+                ->get(['*', 'entryuuid'])
         )
             // The base OU is a container, not a room.
             ->reject(
