@@ -5,10 +5,13 @@ use App\Models\User;
 
 use function Pest\Laravel\actingAs;
 
+const USER_NAME = 'log functionality test user';
+const USER_EMAIL = 'log.functionality.test.user@example.com';
+
 beforeEach(function () {
-    $this->user = User::factory()->create([
-        'name' => 'log functionality test user',
-        'email' => 'log.functionality.test.user@example.com',
+    User::factory()->create([
+        'name' => USER_NAME,
+        'email' => USER_EMAIL,
         'password' => bcrypt('password'),
     ])->assignRole('admin');
 });
@@ -16,7 +19,7 @@ beforeEach(function () {
 describe('log creation test', function () {
     it('shows a log for a user being logged in', function () {
         visit('/login')
-            ->fill('email', 'log.functionality.test.user@example.com')
+            ->fill('email', USER_EMAIL)
             ->fill('password', 'password')
             ->click('[data-pest="login-submit"]')
             ->assertPathIsNot('/login')
@@ -26,7 +29,7 @@ describe('log creation test', function () {
     });
 
     it('shows a log for a local user being created by an admin', function () {
-        actingAs($this->user);
+        actingAs(User::where('email', USER_EMAIL)->firstOrFail());
 
         visit('/register')
             ->fill('name', 'local user')
@@ -39,9 +42,12 @@ describe('log creation test', function () {
             ->assertSee('User registered')
             ->assertNoJavaScriptErrors();
     });
+});
+
+describe('log filter test', function () {
 
     it('allows me to search for a log by name and have it return the expected log', function () {
-        actingAs($this->user);
+        actingAs(User::where('email', USER_EMAIL)->firstOrFail());
 
         Log::factory()->count(10)->create();
 
@@ -58,8 +64,7 @@ describe('log creation test', function () {
     });
 
     it('allows me to filter logs by action and only get the expected result back', function () {
-        // Adjust to however you authenticate as an admin in your suite
-        $this->actingAs($this->user);
+        actingAs(User::where('email', USER_EMAIL)->firstOrFail());
 
         Log::factory()->create(['action' => 'action_a', 'log_content' => 'Content for A']);
         Log::factory()->create(['action' => 'action_b', 'log_content' => 'Content for B']);
