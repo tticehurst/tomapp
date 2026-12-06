@@ -92,7 +92,6 @@ describe('sidebar visuals', function () {
 
         $page->assertPathIs('/')
             ->assertSeeIn('span[data-pest="sidebar-theme-text"]', 'Light Mode')
-            ->click('text=Allow cookies')
             ->click('input[data-pest="sidebar-theme-toggle"]')
             ->assertSeeIn('span[data-pest="sidebar-theme-text"]', 'Dark Mode');
     });
