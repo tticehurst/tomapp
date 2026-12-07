@@ -246,7 +246,7 @@ describe('LDAP settings', function () {
         {
             public function fromConfiguration(array $configuration): Connection
             {
-                throw new \RuntimeException('Unexpected error');
+                throw new RuntimeException('Unexpected error');
             }
         });
 

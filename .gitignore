@@ -3,6 +3,7 @@
 .env
 .env.backup
 .env.dusk
+.pest/
 .phpactor.json
 .phpunit.result.cache
 /.fleet

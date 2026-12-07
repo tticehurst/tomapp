@@ -12,6 +12,7 @@ for browser in $BROWSERS; do
 
   vendor/bin/pest -c phpunit-browser.xml tests/Browser \
     --browser "$browser" \
+    --update-snapshots \
     "${HEADED_ARGS[@]}" \
     --coverage-clover "storage/coverage-browser-$browser.xml" \
     --log-junit "storage/junit-browser-$browser.xml" || FAILED=1

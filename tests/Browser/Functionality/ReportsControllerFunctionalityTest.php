@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Log;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Support\Facades\Config;
