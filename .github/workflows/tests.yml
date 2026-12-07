@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   unit-feature-tests:
@@ -31,20 +31,21 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup .env for testing
-        run: printf 'APP_NAME=tomapp\nAPP_ENV=testing\nAPP_DEBUG=true\nAPP_KEY=\n' > .env
+        run: |
+          printf 'APP_NAME=tomapp\nAPP_ENV=testing\nAPP_DEBUG=true\nAPP_KEY=\n' > .env
+          php artisan key:generate
+          chmod -R ug+rwX storage bootstrap/cache
+          mkdir -p database && touch database/test_database.sqlite
 
       - uses: ./.github/actions/setup-php-composer
         with:
           coverage: pcov
 
       - name: Install ldaputils
-        run: sudo apt-get install -y --no-install-recommends ldap-utils
-
-      - name: Bootstrap application
         run: |
-          php artisan key:generate
-          chmod -R 777 storage bootstrap/cache
-          mkdir -p database && touch database/test_database.sqlite
+          if ! command -v ldapsearch >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends ldap-utils
+          fi
 
       - name: Run Unit & Feature tests
         run: composer test
@@ -55,7 +56,6 @@ jobs:
 
   browser-tests:
     name: Browser Tests (${{ matrix.browser }})
-    needs: unit-feature-tests
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
@@ -74,15 +74,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup .env for testing
-        run: printf 'APP_NAME=tomapp\nAPP_ENV=testing\nAPP_DEBUG=true\nAPP_KEY=\n' > .env
+      - name: Setup .env and app directories
+        run: |
+          printf 'APP_NAME=tomapp\nAPP_ENV=testing\nAPP_DEBUG=true\nAPP_KEY=\n' > .env
+          php artisan key:generate
+          chmod -R ug+rwX storage bootstrap/cache
+          mkdir -p database && touch database/test_database.sqlite
 
       - uses: ./.github/actions/setup-php-composer
         with:
-          coverage: pcov
+          coverage: none
 
       - name: Install ldaputils
-        run: sudo apt-get install -y --no-install-recommends ldap-utils
+        run: |
+          if ! command -v ldapsearch >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends ldap-utils
+          fi
 
       - uses: pnpm/action-setup@v6
         with:
@@ -94,7 +101,7 @@ jobs:
           cache: pnpm
 
       - name: Install JS dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Get Playwright version
         id: playwright-version
@@ -115,12 +122,6 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps ${{ matrix.playwright }}
 
-      - name: Bootstrap application
-        run: |
-          php artisan key:generate
-          chmod -R 777 storage bootstrap/cache
-          mkdir -p database && touch database/test_database.sqlite
-
       - name: Find latest successful default-branch baseline
         if: github.ref != 'refs/heads/master'
         id: baseline
@@ -128,7 +129,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$VISUAL_ARTIFACT_NAME&per_page=100" \
-            --jq '[.artifacts[] | select(.expired == false) | select(.workflow_run.head_branch == "master")] | sort_by(.created_at) | last | .workflow_run.id // empty')
+            --jq '[.artifacts[] | select(.expired == false) | select(.workflow_run.head_branch == "master") | select(.workflow_run.conclusion == "success")] | sort_by(.created_at) | last | .workflow_run.id // empty')
           if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "::warning::No default-branch visual baseline exists yet. This run will create fresh snapshots; the next master run will publish the baseline."
