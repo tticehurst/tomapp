@@ -8,7 +8,7 @@
                         class="label {{ (bool) $localAuthEnabled === true ? 'cursor-pointer' : '' }} gap-2 p-0">
                         @if ((bool) $localAuthEnabled === true)
                             <span class="label-text text-xs font-medium">Local</span>
-                            <input type="checkbox" data-pest="auth_type" value="local"
+                            <input id="auth_type" type="checkbox" data-pest="auth_type" value="local"
                                 class="toggle toggle-primary toggle-sm" :checked="isLdap"
                                 @change="isLdap = $event.target.checked" />
                         @endif
@@ -26,7 +26,7 @@
                         <label for="email" class="label py-0">
                             <span class="label-text text-xs font-medium">Email</span>
                         </label>
-                        <input type="email" name="email" value="{{ old('email') }}" placeholder="you@example.com"
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="you@example.com"
                             class="input input-bordered input-sm w-full @error('email') input-error @enderror"
                             :disabled="isLdap" required autofocus />
                         @error('email')
@@ -39,7 +39,7 @@
                         <label for="username" class="label py-0">
                             <span class="label-text text-xs font-medium">Username</span>
                         </label>
-                        <input type="text" name="username" value="{{ old('username') }}" placeholder="jdoe"
+                        <input id="username" type="text" name="username" value="{{ old('username') }}" placeholder="jdoe"
                             class="input input-bordered input-sm w-full @error('username') input-error @enderror"
                             :disabled="!isLdap" required />
                         @error('username')
@@ -51,7 +51,7 @@
                         <label for="password" class="label py-0">
                             <span class="label-text text-xs font-medium">Password</span>
                         </label>
-                        <input type="password" name="password" placeholder="••••••••"
+                        <input id="password" type="password" name="password" placeholder="••••••••"
                             class="input input-bordered input-sm w-full @error('password') input-error @enderror"
                             required minlength="8" />
                         @error('password')
@@ -60,7 +60,7 @@
                     </div>
 
                     <label for="remember_me" class="label cursor-pointer gap-2 p-0 w-fit">
-                        <input type="checkbox" name="remember" class="checkbox checkbox-xs checkbox-primary" />
+                        <input id="remember_me" type="checkbox" name="remember" class="checkbox checkbox-xs checkbox-primary" />
                         <span class="label-text text-xs">Remember me</span>
                     </label>
 

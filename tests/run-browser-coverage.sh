@@ -16,7 +16,7 @@ for browser in $BROWSERS; do
     --coverage-clover "storage/coverage-browser-$browser.xml" \
     --log-junit "storage/junit-browser-$browser.xml" || FAILED=1
 
-  php tests/coverage-report.php "storage/coverage-browser-$browser.xml" 80 || FAILED=1
+  php tests/coverage-report.php "storage/coverage-browser-$browser.xml" 90 || FAILED=1
 done
 
 composer ldap:down
