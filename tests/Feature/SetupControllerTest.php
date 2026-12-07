@@ -52,12 +52,12 @@ class SetupControllerTest extends TestCase
     {
         $formData = [
             'ip_address' => '127.0.0.1',
-            'port' => 1389,
+            'port' => 1636,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_starttls' => 0, // Using integer 0 for 'false' in form data
-            'use_tls' => 0,
+            'use_starttls' => 0,
+            'use_tls' => 1,
             'skip_certificate_verification' => 1,
         ];
 
@@ -74,12 +74,12 @@ class SetupControllerTest extends TestCase
     {
         $formData = [
             'ip_address' => '1.1.1.1', // Invalid IP for testing
-            'port' => 1389,
+            'port' => 1636,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
-            'use_starttls' => 0, // Using integer 0 for 'false' in form data
-            'use_tls' => 0,
+            'use_starttls' => 0,
+            'use_tls' => 1,
             'skip_certificate_verification' => 1,
         ];
 
@@ -101,12 +101,12 @@ class SetupControllerTest extends TestCase
 
         $response = $this->postJson('/setup/test-ldap', [
             'ip_address' => '127.0.0.1',
-            'port' => 1389,
+            'port' => 1636,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
             'use_starttls' => false,
-            'use_tls' => false,
+            'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
 
@@ -131,12 +131,12 @@ class SetupControllerTest extends TestCase
     {
         $formData = [
             'ip_address' => '127.0.0.1',
-            'port' => 1389,
+            'port' => 1636,
             'domain_name' => 'dc=test,dc=local',
             'username' => $username,
             'ldap_password' => $password,
-            'use_starttls' => 0, // Using integer 0 for 'false' in form data
-            'use_tls' => 0,
+            'use_starttls' => 0,
+            'use_tls' => 1,
             'skip_certificate_verification' => 1,
         ];
 
@@ -153,12 +153,12 @@ class SetupControllerTest extends TestCase
     {
         $response = $this->postJson('/setup/test-ldap', [
             'ip_address' => '127.0.0.1',
-            'port' => 1389,
+            'port' => 1636,
             'domain_name' => 'dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
             'use_starttls' => false,
-            'use_tls' => false,
+            'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
 
@@ -361,7 +361,7 @@ class SetupControllerTest extends TestCase
 
         $response->assertJson([
             'success' => false,
-            'message' => 'Choose either LDAPS or StartTLS, not both.',
+            'message' => 'Choose either LDAPS or StartTLS.',
         ]);
     }
 
@@ -379,7 +379,7 @@ class SetupControllerTest extends TestCase
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
             'use_starttls' => false,
-            'use_tls' => false,
+            'use_tls' => true,
             'skip_certificate_verification' => true,
         ]);
 

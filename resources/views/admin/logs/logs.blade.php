@@ -29,7 +29,7 @@
 
             {{-- Action filters --}}
             <div class="px-4 pb-4">
-                <div class="dropdown">
+                <div data-pest="log-action-dropdown" class="dropdown">
                     <div tabindex="0" role="button" class="btn btn-sm btn-outline m-1">
                         {{ request('action') ? str(request('action'))->replace('_', ' ')->title() : 'All Actions' }}
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">

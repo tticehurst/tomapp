@@ -61,4 +61,45 @@ class LdapConnectionManagerTest extends TestCase
         $this->assertArrayNotHasKey('sentinel', $result);
         $this->assertNotSame($sentinel, Cache::get($key));
     }
+
+    public function test_bind_exception_returns_failed_status_and_caches_result(): void
+    {
+        Cache::flush();
+
+        $dc = DomainController::first();
+
+        $this->assertNotNull($dc, 'No domain controller configured.');
+
+        $dc->update([
+            'username' => 'invalid-test-user',
+            'password' => 'invalid-test-password',
+        ]);
+
+        LdapConnectionManager::registerFromDatabase();
+
+        $result = LdapConnectionManager::getCachedStatus(true);
+
+        $this->assertFalse($result['connected']);
+
+        $this->assertStringContainsString(
+            $dc->ip_address,
+            $result['error']
+        );
+
+        $this->assertNotEmpty($result['checked_at']);
+
+        $key = 'ldap_connection_status_'.hash('sha256', serialize([
+            $dc->fresh()->updated_at?->format('c'),
+            $dc->ip_address,
+            $dc->port,
+            $dc->domain_name,
+            $dc->username,
+            $dc->password,
+            $dc->use_tls,
+            $dc->use_starttls,
+            $dc->skip_certificate_verification,
+        ]));
+
+        $this->assertSame($result, Cache::get($key));
+    }
 }

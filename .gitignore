@@ -3,6 +3,7 @@
 .env
 .env.backup
 .env.dusk
+.pest/
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -28,7 +29,6 @@ bin/
 graph.png
 graph.txt
 /tests/Browser/Screenshots
-/storage/coverage-browser.xml
-/storage/junit.xml
-/storage/junit-browser.xml
+/storage/coverage-browser*
+/storage/junit*
 /storage/coverage-last.txt

@@ -112,7 +112,7 @@
             confirmAndSubmit() {
                 this.$refs.modal.close();
                 this.pendingSubmit = true;
-                this.$el.submit();
+                this.$el.closest('form').submit();
             },
 
             handleSubmit() {

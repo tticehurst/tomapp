@@ -15,6 +15,24 @@ services:
             - ./docker_data:/var/www/html/database/data
             - ./docker_data/.env:/var/www/html/.env
 
+    scheduler:
+        image: tomapp:latest
+        container_name: tomapp-scheduler
+        restart: unless-stopped
+        depends_on:
+            - app
+            - redis
+        environment:
+            - APP_URL=${APP_URL:-http://localhost:5444}
+            - APP_KEY=${APP_KEY:?Set APP_KEY in a .env file next to compose.yaml}
+        volumes:
+            - ./docker_data:/var/www/html/database/data
+            - ./docker_data/.env:/var/www/html/.env
+        entrypoint: ["/sbin/tini", "--"]
+        command: ["su-exec", "www-data", "php", "artisan", "schedule:work"]
+        healthcheck:
+            disable: true
+
     redis:
         image: redis:alpine
         container_name: tomapp-redis

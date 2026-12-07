@@ -1,5 +1,3 @@
-@include('cookie-consent::index')
-
 <!DOCTYPE html>
 <html lang="en" data-theme="{{ $theme }}">
 
