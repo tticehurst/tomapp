@@ -2,7 +2,7 @@
 
 use App\Models\Setting;
 
-describe('login form visual tests', function () {
+describe('visual regression tests - login form', function () {
     it('associates labels with their login fields', function (string $for, string $text, string $selector) {
         visit('/login')
             ->assertPresent("label[for=\"$for\"]")

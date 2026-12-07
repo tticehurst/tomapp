@@ -11,7 +11,7 @@ beforeEach(function () {
     $this->actingAs(User::where('email', 'admin.settings.visual@example.com')->firstOrFail());
 });
 
-describe('admin settings visuals', function () {
+describe('visual regression tests - admin settings', function () {
     it('renders the settings and LDAP forms at desktop size', function () {
         visit('/admin')
             ->assertSee('Settings')

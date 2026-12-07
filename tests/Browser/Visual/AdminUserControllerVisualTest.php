@@ -21,7 +21,7 @@ afterEach(function () {
     Carbon::setTestNow();
 });
 
-describe('admin user visuals', function () {
+describe('visual regression tests - admin users', function () {
     it('shows user details and actions in the admin list', function () {
         $user = User::factory()->create([
             'name' => 'Visual List User',

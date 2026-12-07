@@ -7,12 +7,20 @@ if [ -n "${headed:-}" ]; then
   HEADED_ARGS+=(--headed)
 fi
 
+SNAPSHOT_ARGS=()
+if [ "${UPDATE_VISUAL_SNAPSHOTS:-}" = "true" ]; then
+  echo "Generating visual regression baselines for the default branch."
+  SNAPSHOT_ARGS+=(--update-snapshots)
+else
+  echo "Comparing visual regression screenshots against the default-branch baseline."
+fi
+
 for browser in $BROWSERS; do
   echo "=== Browser tests: $browser ==="
 
   vendor/bin/pest -c phpunit-browser.xml tests/Browser \
     --browser "$browser" \
-    --update-snapshots \
+    "${SNAPSHOT_ARGS[@]}" \
     "${HEADED_ARGS[@]}" \
     --coverage-clover "storage/coverage-browser-$browser.xml" \
     --log-junit "storage/junit-browser-$browser.xml" || FAILED=1

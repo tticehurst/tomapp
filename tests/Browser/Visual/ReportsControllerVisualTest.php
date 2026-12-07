@@ -3,7 +3,7 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Config;
 
-describe('report visuals', function () {
+describe('visual regression tests - reports', function () {
     it('shows every available report and its generate action to an admin', function () {
         $admin = User::factory()->create([
             'name' => 'Reports Visual Admin',

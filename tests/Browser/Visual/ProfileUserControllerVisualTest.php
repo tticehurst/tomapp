@@ -11,7 +11,7 @@ beforeEach(function () {
     $this->actingAs($user);
 });
 
-describe('profile visuals', function () {
+describe('visual regression tests - profile', function () {
     it('shows the owner details and editable profile form', function () {
         visit('/profile')
             ->assertSee('Profile Visual Owner')
