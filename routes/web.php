@@ -75,7 +75,8 @@ Route::middleware(['auth', 'verified', 'permission:access inventory'])->group(fn
 
 Route::middleware(['auth', 'verified', 'permission:access reports'])->group(fn () => [
     Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index'),
-    Route::post('/reports/{report}', [ReportsController::class, 'generate'])->name('reports.generate'),
+    Route::post('/reports/{report}/pdf', [ReportsController::class, 'generatePdf'])->name('reports.generate.pdf'),
+    Route::post('/reports/{report}/csv', [ReportsController::class, 'generateCsv'])->name('reports.generate.csv'),
 ]);
 
 Route::middleware(['auth', 'verified'])->group(fn () => [

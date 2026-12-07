@@ -31,7 +31,8 @@ class ReportsController extends Controller
      *     name: string,
      *     description: string,
      *     roles?: list<string>,
-     *     permission?: string
+     *     permission?: string,
+     *     formats?: list<string>
      * }>
      */
     private function reports(): array
@@ -44,7 +45,8 @@ class ReportsController extends Controller
      *     name: string,
      *     description: string,
      *     roles?: list<string>,
-     *     permission?: string
+     *     permission?: string,
+     *     formats?: list<string>
      * }  $report
      */
     private function canView(User $user, array $report): bool
@@ -70,10 +72,14 @@ class ReportsController extends Controller
             ->filter(fn ($report) => $this->canView($user, $report))
             ->all();
 
-        return view('reports.reports', compact('reports'));
+        $reportsThatCanBeCSV = collect($reports)
+            ->filter(fn ($report) => \in_array('csv', $report['formats'] ?? ['pdf'], true))
+            ->all();
+
+        return view('reports.reports', compact('reports', 'reportsThatCanBeCSV'));
     }
 
-    public function generate(Request $request, PdfReportRenderer $renderer, string $report): Response|RedirectResponse
+    public function generatePdf(Request $request, PdfReportRenderer $renderer, string $report): Response|RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -95,5 +101,29 @@ class ReportsController extends Controller
         }
 
         return $renderer->response(app($generator)->build($user));
+    }
+
+    public function generateCsv(Request $request, string $report): Response|RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $definition = $this->reports()[$report] ?? abort(404);
+
+        if (! $this->canView($user, $definition)) {
+            LoggerService::reportGenerateFail($user, $report);
+
+            abort(403);
+        }
+
+        LoggerService::reportGenerate($user, $report);
+
+        $generator = self::GENERATORS[$report] ?? null;
+
+        if ($generator === null) {
+            return back()->withErrors(['report' => 'Report not implemented yet.']);
+        }
+
+        return back()->withErrors(['report' => 'CSV generation not implemented yet.']);
     }
 }

@@ -5,6 +5,7 @@ return [
         'name' => 'User report',
         'description' => 'A report of all users in the system.',
         'roles' => ['admin'],
+        'formats' => ['csv'],
     ],
     'rooms' => [
         'name' => 'Room report',

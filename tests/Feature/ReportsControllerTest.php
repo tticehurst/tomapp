@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 class ReportsControllerTest extends TestCase
 {
-    /** @var array<string, array{name: string, description: string, roles?: list<string>}> */
+    /** @var array<string, array{name: string, description: string, roles?: list<string>, formats?: list<string>}> */
     private array $reports;
 
     protected function setUp(): void
@@ -26,6 +26,7 @@ class ReportsControllerTest extends TestCase
                 'name' => 'Valid Report with Roles',
                 'description' => 'A report that is accessible to users with specific roles.',
                 'roles' => ['lecturer'],
+                'formats' => ['csv'],
             ],
             'valid admin only' => [
                 'name' => 'Valid Report for Admins',
@@ -118,6 +119,14 @@ class ReportsControllerTest extends TestCase
                 $this->assertSame($expectedReports, $reports);
 
                 return true;
+            })
+            ->assertViewHas('reportsThatCanBeCSV', function (array $csvReports) use ($expectedReports): bool {
+                $expectedCsvReports = isset($expectedReports['valid with role lecturer'])
+                    ? ['valid with role lecturer' => $expectedReports['valid with role lecturer']]
+                    : [];
+                $this->assertSame($expectedCsvReports, $csvReports);
+
+                return true;
             });
     }
 
@@ -172,7 +181,7 @@ class ReportsControllerTest extends TestCase
 
         $response = $this->actingAs($user)
             ->from(route('reports.index'))
-            ->post(route('reports.generate', ['report' => $report]));
+            ->post(route('reports.generate.pdf', ['report' => $report]));
 
         $response->assertStatus($expectedStatus);
     }
@@ -182,7 +191,7 @@ class ReportsControllerTest extends TestCase
         $user = $this->createUser();
 
         $this->actingAs($user)
-            ->post(route('reports.generate', ['report' => 'unknown']))
+            ->post(route('reports.generate.pdf', ['report' => 'unknown']))
             ->assertNotFound();
     }
 
@@ -192,7 +201,7 @@ class ReportsControllerTest extends TestCase
 
         $this->actingAs($user)
             ->from(route('reports.index'))
-            ->post(route('reports.generate', ['report' => 'not implemented']))
+            ->post(route('reports.generate.pdf', ['report' => 'not implemented']))
             ->assertRedirect(route('reports.index'))
             ->assertSessionHasErrors([
                 'report' => 'Report not implemented yet.',
@@ -201,7 +210,7 @@ class ReportsControllerTest extends TestCase
 
     public function test_generate_redirects_guest_to_login(): void
     {
-        $this->post(route('reports.generate', ['report' => 'poo']))
+        $this->post(route('reports.generate.pdf', ['report' => 'poo']))
             ->assertRedirect(route('login'));
     }
 
@@ -226,7 +235,7 @@ class ReportsControllerTest extends TestCase
         $user = $this->createUser();
 
         $response = $this->actingAs($user)
-            ->post(route('reports.generate', ['report' => $report]));
+            ->post(route('reports.generate.pdf', ['report' => $report]));
 
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/pdf');
