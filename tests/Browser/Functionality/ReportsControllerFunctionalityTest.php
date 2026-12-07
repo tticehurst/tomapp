@@ -36,7 +36,7 @@ describe('reports controller functionality', function () {
     it('generates a PDF report for the current user', function () {
         $user = User::where('email', 'reports.controller.admin@example.com')->firstOrFail();
 
-        $response = $this->post(route('reports.generate', ['report' => 'demo']));
+        $response = $this->post(route('reports.generate.pdf', ['report' => 'demo']));
 
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/pdf');
@@ -58,7 +58,7 @@ describe('reports controller functionality', function () {
         $lecturer->managedRooms()->attach($room->id, ['created_by' => $lecturer->id]);
         $this->actingAs($lecturer);
 
-        $this->post(route('reports.generate', ['report' => 'my rooms']))
+        $this->post(route('reports.generate.pdf', ['report' => 'my rooms']))
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf');
 
@@ -77,10 +77,10 @@ describe('reports controller functionality', function () {
         $user->givePermissionTo('access reports');
         $this->actingAs($user);
 
-        $this->post(route('reports.generate', ['report' => 'unknown']))
+        $this->post(route('reports.generate.pdf', ['report' => 'unknown']))
             ->assertNotFound();
 
-        $this->post(route('reports.generate', ['report' => 'users']))
+        $this->post(route('reports.generate.pdf', ['report' => 'users']))
             ->assertForbidden();
 
         $this->assertDatabaseHas('logs', [
@@ -97,7 +97,7 @@ describe('reports controller functionality', function () {
         ]);
 
         $this->from(route('reports.index'))
-            ->post(route('reports.generate', ['report' => 'future report']))
+            ->post(route('reports.generate.pdf', ['report' => 'future report']))
             ->assertRedirect(route('reports.index'))
             ->assertSessionHasErrors([
                 'report' => 'Report not implemented yet.',
