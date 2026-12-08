@@ -3,7 +3,7 @@
         Navigation
     </p>
 
-    <x-layout.sidebar.sidebar-link href="/">
+    <x-layout.sidebar.sidebar-link data-pest="sidebar-home" href="/">
         <x-slot name="icon">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                 stroke-width="1.5">
@@ -15,7 +15,7 @@
     </x-layout.sidebar.sidebar-link>
 
     @auth
-        <x-layout.sidebar.sidebar-link href="/profile">
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-profile" href="/profile">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" stroke-width="1.5">
@@ -26,7 +26,7 @@
             Profile
         </x-layout.sidebar.sidebar-link>
 
-        <x-layout.sidebar.sidebar-link href="/admin" access="admin">
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-admin" href="/admin" access="admin">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" stroke-width="1.5">
@@ -39,7 +39,7 @@
         </x-layout.sidebar.sidebar-link>
 
         <div class="border-t border-base-content/15 my-2 m-2"></div>
-        <x-layout.sidebar.sidebar-link href="/alerts" access="alerts">
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-alerts" href="/alerts" access="alerts">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" stroke-width="1.5">
@@ -50,7 +50,7 @@
             Alerts
         </x-layout.sidebar.sidebar-link>
 
-        <x-layout.sidebar.sidebar-link href="/reports" access="reports">
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-reports" href="/reports" access="reports">
             <x-slot name="icon">
                 {{-- svg of pdf document icon --}}
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -62,7 +62,7 @@
             Reports
         </x-layout.sidebar.sidebar-link>
 
-        <x-layout.sidebar.sidebar-link href="/inventory" access="inventory">
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-inventory" href="/inventory" access="inventory">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
@@ -73,7 +73,7 @@
             Inventory
         </x-layout.sidebar.sidebar-link>
 
-        <x-layout.sidebar.sidebar-link href="/admin/logs" access="admin">
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-logs" href="/admin/logs" access="admin">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" stroke-width="1.5">
@@ -84,7 +84,7 @@
             Logs
         </x-layout.sidebar.sidebar-link>
 
-        <x-layout.sidebar.sidebar-link href="/register" access="admin">
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-register" href="/register" access="admin">
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" stroke-width="1.5">
@@ -119,11 +119,12 @@
                             d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                     </svg>
                 </div>
-                <span class="text-sm font-medium truncate" x-text="isDark ? 'Dark Mode' : 'Light Mode'"></span>
+                <span data-pest="sidebar-theme-text" class="text-sm font-medium truncate"
+                    x-text="isDark ? 'Dark Mode' : 'Light Mode'"></span>
             </div>
 
-            <input type="checkbox" class="toggle toggle-primary toggle-sm shrink-0" data-toggle-theme="dark,light"
-                data-act-class="ACTIVECLASS" x-model="isDark" />
+            <input data-pest="sidebar-theme-toggle" type="checkbox" class="toggle toggle-primary toggle-sm shrink-0"
+                data-toggle-theme="dark,light" data-act-class="ACTIVECLASS" x-model="isDark" />
         </div>
     </div>
 </nav>

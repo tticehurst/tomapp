@@ -74,6 +74,9 @@ class User extends Authenticatable implements MustVerifyEmail
                 $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
             }
 
+            if (User::first('id') === $user->id) {
+                $user->logged_in_at = now();
+            }
         });
 
         static::created(function (User $user): void {

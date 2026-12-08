@@ -18,6 +18,17 @@ class LoggerService
         ]);
     }
 
+    public static function register(User $user, User $action): Log
+    {
+        return Log::create([
+            'log_content' => 'User registered',
+            'action' => 'register',
+            'actor_id' => $action->id,
+            'ldap' => $action->ldap ?? false,
+            'target_user_id' => $user->id,
+        ]);
+    }
+
     public static function reportGenerate(User $user, string $report): Log
     {
 

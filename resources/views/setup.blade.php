@@ -69,7 +69,10 @@
             try {
                 const res = await fetch('{{ route('setup.test-ldap') }}', {
                     method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                    },
                     body,
                 });
                 const data = await res.json();
@@ -122,7 +125,7 @@
                     <path x-show="!toast.success" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span x-text="toast.message"></span>
+                <span data-pest="toast-message" x-text="toast.message"></span>
             </div>
         </div>
 
@@ -264,7 +267,7 @@
                                             class="checkbox checkbox-sm" checked
                                             @change="ldapSuccess = false;
                                                 if ($event.target.checked) {
-                                                    document.querySelector('[name=use_starttls').checked = false;
+                                                    document.querySelector('[name=use_starttls]').checked = false;
                                                     document.querySelector('[name=port]').value = 636;
                                                 } else {
                                                     document.querySelector('[name=port]').value = 389;
@@ -303,11 +306,13 @@
                             </div>
 
                             {{-- Test connection --}}
-                            <button type="button" @click="testLdap" class="btn btn-sm w-full"
-                                :class="ldapSuccess ? 'btn-success' : 'btn-outline'" :disabled="ldapTesting">
+                            <button type="button" data-pest="setup-testldap" @click="testLdap"
+                                class="btn btn-sm w-full" :class="ldapSuccess ? 'btn-success' : 'btn-outline'"
+                                :disabled="ldapTesting">
                                 <span x-show="ldapTesting" class="loading loading-spinner loading-xs"></span>
                                 <span x-show="!ldapTesting && !ldapSuccess">Test Connection</span>
-                                <span x-show="!ldapTesting && ldapSuccess">✓ Connected</span>
+                                <span data-pest="ldap-connected" x-show="!ldapTesting && ldapSuccess">✓
+                                    Connected</span>
                             </button>
 
                             {{-- Directory type --}}
@@ -359,10 +364,10 @@
                                     id="review-port"></span></p>
                             <p><span class="font-medium">Username:</span> <span class="text-base-content/70"
                                     id="review-username"></span></p>
-                            <p><span class="font-medium">Use SSL:</span> <span class="text-base-content/70"
-                                    id="review-ssl"></span></p>
-                            <p><span class="font-medium">Use TLS:</span> <span class="text-base-content/70"
+                            <p><span class="font-medium">Use LDAPS:</span> <span class="text-base-content/70"
                                     id="review-tls"></span></p>
+                            <p><span class="font-medium">Use StartTLS:</span> <span class="text-base-content/70"
+                                    id="review-starttls"></span></p>
                             <p><span class="font-medium">Skip Certificate Verification:</span> <span
                                     class="text-base-content/70" id="review-skip-cert"></span></p>
                             <p><span class="font-medium">Directory Type:</span> <span class="text-base-content/70"
@@ -372,16 +377,18 @@
 
                     {{-- Navigation --}}
                     <div class="flex justify-between mt-4">
-                        <button type="button" @click="prev" class="btn btn-ghost btn-sm" x-show="step > 1">
+                        <button type="button" @click="prev" data-pest="setup-back" class="btn btn-ghost btn-sm"
+                            x-show="step > 1">
                             ← Back
                         </button>
 
-                        <button type="button" @click="next" class="btn btn-primary btn-sm"
+                        <button type="button" data-pest="setup-next" @click="next" class="btn btn-primary btn-sm"
                             x-show="step < totalSteps">
                             Next →
                         </button>
 
-                        <button type="submit" class="btn btn-success btn-sm" x-show="step === totalSteps">
+                        <button type="submit" data-pest="setup-complete" class="btn btn-success btn-sm"
+                            x-show="step === totalSteps">
                             Complete Setup ✓
                         </button>
                     </div>

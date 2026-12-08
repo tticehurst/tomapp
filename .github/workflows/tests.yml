@@ -1,6 +1,9 @@
 name: Laravel Tests
 
 on:
+  push:
+    branches:
+      - master
   pull_request:
   workflow_dispatch:
 
@@ -8,6 +11,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -50,13 +54,23 @@ jobs:
         run: docker compose -f tests/ldapmock/compose.yaml down -v || true
 
   browser-tests:
-    name: Browser Tests
+    name: Browser Tests (${{ matrix.browser }})
     needs: unit-feature-tests
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chrome
+            playwright: chromium
+          - browser: firefox
+            playwright: firefox
     env:
       CACHE_STORE: array
       QUEUE_CONNECTION: sync
+      BROWSERS: ${{ matrix.browser }}
+      VISUAL_ARTIFACT_NAME: visual-snapshots-${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v7
 
@@ -88,18 +102,18 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ matrix.playwright }}-${{ steps.playwright-version.outputs.version }}
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright ${{ matrix.playwright }}
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps ${{ matrix.playwright }}
 
       - name: Install Playwright system deps only
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+        run: pnpm exec playwright install-deps ${{ matrix.playwright }}
 
       - name: Bootstrap application
         run: |
@@ -107,16 +121,54 @@ jobs:
           chmod -R 777 storage bootstrap/cache
           mkdir -p database && touch database/test_database.sqlite
 
+      - name: Find latest successful default-branch baseline
+        if: github.ref != 'refs/heads/master'
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$VISUAL_ARTIFACT_NAME&per_page=100" \
+            --jq '[.artifacts[] | select(.expired == false) | select(.workflow_run.head_branch == "master")] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No default-branch visual baseline exists yet. This run will create fresh snapshots; the next master run will publish the baseline."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download default-branch visual baselines
+        if: github.ref != 'refs/heads/master' && steps.baseline.outputs.available == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.VISUAL_ARTIFACT_NAME }}
+          path: tests/.pest/snapshots
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.baseline.outputs.run_id }}
+
       - name: Run browser tests
+        env:
+          UPDATE_VISUAL_SNAPSHOTS: ${{ github.ref == 'refs/heads/master' || steps.baseline.outputs.available != 'true' }}
         run: composer test-browser
 
       - name: Upload failure screenshots
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-screenshots
+          name: browser-screenshots-${{ matrix.browser }}
           path: tests/Browser/Screenshots
           if-no-files-found: ignore
+
+      - name: Upload default-branch visual baselines
+        if: success() && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-snapshots-${{ matrix.browser }}
+          path: tests/.pest/snapshots
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Stop LDAP (cleanup)
         if: always()
