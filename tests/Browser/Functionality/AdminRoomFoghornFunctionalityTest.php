@@ -59,6 +59,10 @@ describe('admin rooms and foghorn functionality', function () {
         $this->mock(ImportLDAPRoomsService::class, fn (MockInterface $m) => $m->shouldReceive('import')
             ->andReturn(['success' => false, 'message' => 'No rooms OU set.']));
         $this->post(route('admin.rooms.import'))->assertSessionHasErrors(['rooms' => 'No rooms OU set.']);
+
+        $this->mock(ImportLDAPRoomsService::class, fn (MockInterface $m) => $m->shouldReceive('import')
+            ->andReturn(['success' => true, 'message' => 'Nothing to import.']));
+        $this->post(route('admin.rooms.import'))->assertSessionHas('success', 'Nothing to import.');
     });
 
     it('sets and clears the managers of a room', function () {
