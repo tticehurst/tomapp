@@ -5,6 +5,7 @@ on:
     branches:
       - master
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
 
 env:
@@ -71,6 +72,8 @@ jobs:
       QUEUE_CONNECTION: sync
       BROWSERS: ${{ matrix.browser }}
       VISUAL_ARTIFACT_NAME: visual-snapshots-${{ matrix.browser }}
+      # Add this label to a PR to accept intentional visual changes.
+      VISUAL_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'visual-changes-approved') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -122,7 +125,7 @@ jobs:
           mkdir -p database && touch database/test_database.sqlite
 
       - name: Find latest successful default-branch baseline
-        if: github.ref != 'refs/heads/master'
+        if: github.ref != 'refs/heads/master' && env.VISUAL_APPROVED != 'true'
         id: baseline
         env:
           GH_TOKEN: ${{ github.token }}
@@ -138,7 +141,7 @@ jobs:
           fi
 
       - name: Download default-branch visual baselines
-        if: github.ref != 'refs/heads/master' && steps.baseline.outputs.available == 'true'
+        if: github.ref != 'refs/heads/master' && env.VISUAL_APPROVED != 'true' && steps.baseline.outputs.available == 'true'
         uses: actions/download-artifact@v8
         with:
           name: ${{ env.VISUAL_ARTIFACT_NAME }}
@@ -147,17 +150,40 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ steps.baseline.outputs.run_id }}
 
+      - name: Note approved visual changes
+        if: env.VISUAL_APPROVED == 'true'
+        run: |
+          echo "::notice::Label 'visual-changes-approved' is set, so visual snapshots are being updated instead of compared. Remove the label to re-enable visual comparison."
+          {
+            echo "### Visual changes approved"
+            echo "Snapshots were regenerated for **${{ matrix.browser }}** rather than compared against the master baseline."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Run browser tests
+        id: browser-tests
         env:
-          UPDATE_VISUAL_SNAPSHOTS: ${{ github.ref == 'refs/heads/master' || steps.baseline.outputs.available != 'true' }}
+          UPDATE_VISUAL_SNAPSHOTS: ${{ github.ref == 'refs/heads/master' || env.VISUAL_APPROVED == 'true' || steps.baseline.outputs.available != 'true' }}
         run: composer test-browser
 
-      - name: Upload failure screenshots
+      - name: Explain how to resolve visual failures
+        if: failure() && steps.browser-tests.outcome == 'failure' && github.event_name == 'pull_request'
+        run: |
+          {
+            echo "### Browser tests failed (${{ matrix.browser }})"
+            echo "If the failure is an **intentional UI change**, download the \`visual-diffs-${{ matrix.browser }}\` artifact, check the differences look right, then add the \`visual-changes-approved\` label to this PR. The checks will re-run and update the snapshots."
+            echo "If it is **unintentional**, fix the regression."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload failure screenshots and visual diffs
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-screenshots-${{ matrix.browser }}
-          path: tests/Browser/Screenshots
+          name: visual-diffs-${{ matrix.browser }}
+          path: |
+            tests/Browser/Screenshots
+            tests/.pest/diffs
+            tests/.pest/snapshots
+          include-hidden-files: true
           if-no-files-found: ignore
 
       - name: Upload default-branch visual baselines
