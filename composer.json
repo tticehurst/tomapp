@@ -135,6 +135,14 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4hy6-m98j-dz9f": "Laravel's advisory is fixed before v13.46.0, but its Composer version range falsely matches this release.",
+                    "PKSA-8qx3-n5y5-vvnd": "Laravel's advisory is limited to versions before v12.1.1 and does not affect v13.46.0."
+                }
+            }
         }
     },
     "minimum-stability": "stable",
