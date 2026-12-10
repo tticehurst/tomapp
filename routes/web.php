@@ -15,16 +15,6 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/_debug', fn (Request $r) => [
-    'full_url' => $r->fullUrl(),
-    'scheme' => $r->getScheme(),
-    'host' => $r->getHost(),
-    'port' => $r->getPort(),
-    'app_url' => config('app.url'),
-    'xfp' => $r->headers->get('x-forwarded-proto'),
-    'xfh' => $r->headers->get('x-forwarded-host'),
-    'xfport' => $r->headers->get('x-forwarded-port'),
-]);
 Route::get('/', fn () => view('welcome'))->name('welcome')->middleware(['auth', 'verified']);
 
 Route::get('/setup', [SetupController::class, 'index'])->name('setup');
