@@ -7,11 +7,12 @@ use App\Reports\Report;
 use App\Reports\ReportDocuments\DemoReport;
 use App\Reports\ReportDocuments\MyRoomsReport;
 use App\Services\LoggerService;
-use App\Services\PdfReportRenderer;
+use App\Services\ReportGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use InvalidArgumentException;
 
 class ReportsController extends Controller
 {
@@ -63,24 +64,54 @@ class ReportsController extends Controller
             || ($permission && $user->can($permission));
     }
 
+    /**
+     * @param  array{formats?: list<string>}  $report
+     */
+    private function supportsFormat(array $report, string $format): bool
+    {
+        return \in_array($format, $report['formats'] ?? ['pdf'], true);
+    }
+
     public function index(Request $request): View
     {
         /** @var User $user */
         $user = $request->user();
 
         $reports = collect($this->reports())
-            ->filter(fn ($report) => $this->canView($user, $report))
-            ->all();
+            ->filter(fn (array $report) => $this->canView($user, $report));
 
-        $reportsThatCanBeCSV = collect($reports)
-            ->filter(fn ($report) => \in_array('csv', $report['formats'] ?? ['pdf'], true))
-            ->all();
+        $supports = fn (string $format) => fn (array $report) => $this->supportsFormat($report, $format);
 
-        return view('reports.reports', compact('reports', 'reportsThatCanBeCSV'));
+        return view('reports.reports', [
+            'reports' => $reports->all(),
+            'reportsThatCanBePdf' => $reports->filter($supports('pdf'))->all(),
+            'reportsThatCanBeCSV' => $reports->filter($supports('csv'))->all(),
+        ]);
     }
 
-    public function generatePdf(Request $request, PdfReportRenderer $renderer, string $report): Response|RedirectResponse
+    public function generatePdf(Request $request, ReportGenerator $reports, string $report): Response|RedirectResponse
     {
+        return $this->generate($request, $reports, $report, 'pdf');
+    }
+
+    public function generateCsv(Request $request, ReportGenerator $reports, string $report): Response|RedirectResponse
+    {
+        // Optional ?table=Heading picks which table to export when a report has several.
+        $options = array_filter(['table' => $request->query('table')], is_string(...));
+
+        return $this->generate($request, $reports, $report, 'csv', $options);
+    }
+
+    /**
+     * @param  array<string, mixed>  $options  Passed to the format's renderer
+     */
+    private function generate(
+        Request $request,
+        ReportGenerator $reports,
+        string $report,
+        string $format,
+        array $options = [],
+    ): Response|RedirectResponse {
         /** @var User $user */
         $user = $request->user();
 
@@ -92,28 +123,8 @@ class ReportsController extends Controller
             abort(403);
         }
 
-        LoggerService::reportGenerate($user, $report);
-
-        $generator = self::GENERATORS[$report] ?? null;
-
-        if ($generator === null) {
-            return back()->withErrors(['report' => 'Report not implemented yet.']);
-        }
-
-        return $renderer->response(app($generator)->build($user));
-    }
-
-    public function generateCsv(Request $request, string $report): Response|RedirectResponse
-    {
-        /** @var User $user */
-        $user = $request->user();
-
-        $definition = $this->reports()[$report] ?? abort(404);
-
-        if (! $this->canView($user, $definition)) {
-            LoggerService::reportGenerateFail($user, $report);
-
-            abort(403);
+        if (! $this->supportsFormat($definition, $format)) {
+            abort(404);
         }
 
         LoggerService::reportGenerate($user, $report);
@@ -124,6 +135,11 @@ class ReportsController extends Controller
             return back()->withErrors(['report' => 'Report not implemented yet.']);
         }
 
-        return back()->withErrors(['report' => 'CSV generation not implemented yet.']);
+        try {
+            return $reports->response(app($generator)->build($user), $format, $options);
+        } catch (InvalidArgumentException $e) {
+            // e.g. the report has no table to export as CSV, or an unknown ?table= name
+            return back()->withErrors(['report' => $e->getMessage()]);
+        }
     }
 }
