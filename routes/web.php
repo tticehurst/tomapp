@@ -29,11 +29,11 @@ Route::get('/email/verify/{id}/{hash}', fn (EmailVerificationRequest $request) =
     $request->fulfill(...),
 ))->middleware(['auth', 'signed'])->name('verification.verify');
 
-Route::post('/email/verification-notification', function (Request $request) {
-    $request->user()->sendEmailVerificationNotification();
+// Route::post('/email/verification-notification', function (Request $request) {
+//     $request->user()->sendEmailVerificationNotification();
 
-    return back()->with('success', 'Verification link sent!');
-})->middleware(['auth', 'throttle:6,1'])->name('verification.send');
+//     return back()->with('success', 'Verification link sent!');
+// })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
 Route::middleware('guest')->group(fn () => [
     Route::get('/login', [LoginController::class, 'index'])->name('login'),

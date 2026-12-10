@@ -132,14 +132,12 @@ namespace App\Models{
  * @property string $value
  * @property int|null $updated_by
  * @property string|null $valid_entries
- * @property int $sort_order
  * @property-read \App\Models\User|null $updatedBy
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereKey($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereSortOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereUpdatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereValidEntries($value)
