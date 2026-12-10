@@ -59,7 +59,8 @@ describe('visual regression tests - reports', function () {
         visit('/reports')
             ->resize(375, 812)
             ->assertSee('Available Reports')
-            ->assertSee('Generate report')
+            ->assertSee('PDF')
+            ->assertSee('CSV')
             ->assertScreenshotMatches(false)
             ->assertNoJavaScriptErrors();
     });

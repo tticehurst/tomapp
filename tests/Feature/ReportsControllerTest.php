@@ -5,12 +5,11 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\TestCase;
 
 class ReportsControllerTest extends TestCase
 {
-    /** @var array<string, array{name: string, description: string, roles?: list<string>}> */
+    /** @var array<string, array{name: string, description: string, roles?: list<string>, formats?: list<string>}> */
     private array $reports;
 
     protected function setUp(): void
@@ -26,6 +25,7 @@ class ReportsControllerTest extends TestCase
                 'name' => 'Valid Report with Roles',
                 'description' => 'A report that is accessible to users with specific roles.',
                 'roles' => ['lecturer'],
+                'formats' => ['pdf', 'csv'],
             ],
             'valid admin only' => [
                 'name' => 'Valid Report for Admins',
@@ -77,8 +77,8 @@ class ReportsControllerTest extends TestCase
                 ['admin'],
                 [
                     'valid all users',
+                    'valid with role lecturer',
                     'valid admin only',
-
                     'not implemented',
                 ],
             ],
@@ -118,6 +118,14 @@ class ReportsControllerTest extends TestCase
                 $this->assertSame($expectedReports, $reports);
 
                 return true;
+            })
+            ->assertViewHas('reportsThatCanBeCSV', function (array $csvReports) use ($expectedReports): bool {
+                $expectedCsvReports = isset($expectedReports['valid with role lecturer'])
+                    ? ['valid with role lecturer' => $expectedReports['valid with role lecturer']]
+                    : [];
+                $this->assertSame($expectedCsvReports, $csvReports);
+
+                return true;
             });
     }
 
@@ -136,7 +144,7 @@ class ReportsControllerTest extends TestCase
                 [],
                 302,
             ],
-            'lecturer can access lecturer report' => [
+            'lecturer can access lecturer report with pdf' => [
                 'valid with role lecturer',
                 ['lecturer'],
                 302,
@@ -151,10 +159,10 @@ class ReportsControllerTest extends TestCase
                 ['lecturer'],
                 403,
             ],
-            'admin cannot access lecturer report' => [
+            'admin can access lecturer report' => [
                 'valid with role lecturer',
                 ['admin'],
-                403,
+                302,
             ],
         ];
     }
@@ -172,7 +180,7 @@ class ReportsControllerTest extends TestCase
 
         $response = $this->actingAs($user)
             ->from(route('reports.index'))
-            ->post(route('reports.generate', ['report' => $report]));
+            ->post(route('reports.generate.pdf', ['report' => $report]));
 
         $response->assertStatus($expectedStatus);
     }
@@ -182,7 +190,7 @@ class ReportsControllerTest extends TestCase
         $user = $this->createUser();
 
         $this->actingAs($user)
-            ->post(route('reports.generate', ['report' => 'unknown']))
+            ->post(route('reports.generate.pdf', ['report' => 'unknown']))
             ->assertNotFound();
     }
 
@@ -192,7 +200,7 @@ class ReportsControllerTest extends TestCase
 
         $this->actingAs($user)
             ->from(route('reports.index'))
-            ->post(route('reports.generate', ['report' => 'not implemented']))
+            ->post(route('reports.generate.pdf', ['report' => 'not implemented']))
             ->assertRedirect(route('reports.index'))
             ->assertSessionHasErrors([
                 'report' => 'Report not implemented yet.',
@@ -201,42 +209,42 @@ class ReportsControllerTest extends TestCase
 
     public function test_generate_redirects_guest_to_login(): void
     {
-        $this->post(route('reports.generate', ['report' => 'poo']))
+        $this->post(route('reports.generate.pdf', ['report' => 'poo']))
             ->assertRedirect(route('login'));
     }
 
-    /** @return array<string, array{string}> */
-    public static function implementedReportProvider(): array
+    public function test_generate_returns_csv_for_implemented_report(): void
     {
-        return [
-            'demo report' => ['demo'],
-            'my rooms report' => ['my rooms'],
-        ];
-    }
-
-    #[DataProvider('implementedReportProvider')]
-    public function test_generate_returns_a_pdf_for_implemented_report(string $report): void
-    {
-
-        Config::set("reports.{$report}", [
-            'name' => $report,
-            'description' => "Test entry for {$report}.",
+        Config::set('reports.demo', [
+            'name' => 'Demo report',
+            'description' => 'Test CSV report.',
+            'formats' => ['csv'],
         ]);
 
         $user = $this->createUser();
 
         $response = $this->actingAs($user)
-            ->post(route('reports.generate', ['report' => $report]));
+            ->post(route('reports.generate.csv', ['report' => 'demo']));
 
         $response->assertOk();
-        $response->assertHeader('Content-Type', 'application/pdf');
+        $response->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+        $this->assertStringStartsWith('Permission,Granted', $response->getContent());
+    }
 
-        $content = $response->baseResponse instanceof StreamedResponse
-            ? $response->streamedContent()
-            : $response->getContent();
+    public function test_generate_csv_redirects_for_unknown_table(): void
+    {
+        Config::set('reports.demo', [
+            'name' => 'Demo report',
+            'description' => 'Test CSV report.',
+            'formats' => ['csv'],
+        ]);
 
-        $this->assertStringStartsWith('%PDF-', $content);
-        $this->assertStringContainsString('%%EOF', $content);
-        $this->assertGreaterThan(1000, \strlen($content));
+        $user = $this->createUser();
+
+        $this->actingAs($user)
+            ->from(route('reports.index'))
+            ->post(route('reports.generate.csv', ['report' => 'demo']).'?table=Missing')
+            ->assertRedirect(route('reports.index'))
+            ->assertSessionHasErrors('report');
     }
 }

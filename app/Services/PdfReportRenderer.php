@@ -3,27 +3,15 @@
 namespace App\Services;
 
 use App\Reports\ReportDocument;
+use App\Reports\ReportRenderer;
 use Com\Tecnick\Pdf\Tcpdf;
-use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 
-use function strlen;
-
-class PdfReportRenderer
+/**
+ * Pretty, human-friendly output: styled via the shared reports.pdf.layout view.
+ */
+class PdfReportRenderer implements ReportRenderer
 {
-    public function response(ReportDocument $document): Response
-    {
-        $filename = Str::slug($document->title).'-'.now()->format('Y-m-d-His').'.pdf';
-        $raw = $this->render($document, $filename);
-
-        return response($raw, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=\"$filename\"",
-            'Content-Length' => strlen($raw),
-        ]);
-    }
-
-    public function render(ReportDocument $document, string $filename): string
+    public function render(ReportDocument $document, string $filename, array $options = []): string
     {
         $pdf = new Tcpdf;
 
@@ -44,5 +32,20 @@ class PdfReportRenderer
         $pdf->addHTMLCell($html, 15, 15, 180);
 
         return $pdf->getOutPDFString();
+    }
+
+    public function extension(): string
+    {
+        return 'pdf';
+    }
+
+    public function contentType(): string
+    {
+        return 'application/pdf';
+    }
+
+    public function disposition(): string
+    {
+        return 'inline';
     }
 }
