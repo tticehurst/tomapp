@@ -31,9 +31,11 @@ RUN pnpm run build
 
 FROM dunglas/frankenphp:1-php8.5-alpine
 
-# install-php-extensions is already bundled in this image
+# install-php-extensions is already bundled in this image.
+# It pulls in build deps (icu-dev etc.) temporarily and removes them afterwards,
+# leaving only the runtime libs (icu-libs) in the final layer.
 RUN apk add --no-cache curl tini su-exec \
-    && install-php-extensions gd ldap bcmath zip pcntl redis \
+    && install-php-extensions gd ldap bcmath zip pcntl redis intl \
     && mkdir -p /data/caddy /config/caddy \
     && chown -R www-data:www-data /data /config
 
@@ -81,4 +83,3 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8080/up || exit 1
 
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["/start.sh"]
