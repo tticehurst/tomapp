@@ -15,25 +15,25 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'))->name('welcome')->middleware(['auth');
+Route::get('/', fn () => view('welcome'))->name('welcome')->middleware(['auth', 'verified']);
 
 Route::get('/setup', [SetupController::class, 'index'])->name('setup');
 Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
 Route::post('/setup/test-ldap', [SetupController::class, 'testLdap'])->middleware('throttle:10,1')->name('setup.test-ldap');
 
-// Route::get('/email/verify', fn () => view('auth.verify-email'))
-//     ->middleware(['auth'])->name('verification.notice');
+Route::get('/email/verify', fn () => view('auth.verify-email'))
+    ->middleware(['auth'])->name('verification.notice');
 
-// Route::get('/email/verify/{id}/{hash}', fn (EmailVerificationRequest $request) => tap(
-//     redirect()->route('welcome')->with('success', 'Your email address has been verified.'),
-//     $request->fulfill(...),
-// ))->middleware(['auth', 'signed'])->name('verification.verify');
+Route::get('/email/verify/{id}/{hash}', fn (EmailVerificationRequest $request) => tap(
+    redirect()->route('welcome')->with('success', 'Your email address has been verified.'),
+    $request->fulfill(...),
+))->middleware(['auth', 'signed'])->name('verification.verify');
 
-// Route::post('/email/verification-notification', function (Request $request) {
-//     $request->user()->sendEmailVerificationNotification();
+Route::post('/email/verification-notification', function (Request $request) {
+    $request->user()->sendEmailVerificationNotification();
 
-//     return back()->with('success', 'Verification link sent!');
-// })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
+    return back()->with('success', 'Verification link sent!');
+})->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
 Route::middleware('guest')->group(fn () => [
     Route::get('/login', [LoginController::class, 'index'])->name('login'),
@@ -44,7 +44,7 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout')
     ->middleware('auth');
 
-Route::middleware(['auth', 'role_or_permission:admin|access admin'])->group(fn () => [
+Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])->group(fn () => [
     Route::get('/admin', [AdminUserController::class, 'index'])->name('admin'),
     Route::get('/admin/logs', [AdminLogController::class, 'index'])->name('logs'),
     Route::patch('admin/settings', [AdminSettingController::class, 'update'])
@@ -64,22 +64,22 @@ Route::middleware(['auth', 'role_or_permission:admin|access admin'])->group(fn (
     Route::post('/register', [RegisterController::class, 'store']),
 ]);
 
-Route::middleware(['auth', 'role_or_permission:admin|access admin'])->group(fn () => [
+Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])->group(fn () => [
     Route::patch('admin/user/{user}/rooms', [AdminUserController::class, 'updateRooms'])
         ->name('admin.user.rooms'),
 ]);
 
-Route::middleware(['auth',  'permission:access inventory'])->group(fn () => [
+Route::middleware(['auth', 'verified', 'permission:access inventory'])->group(fn () => [
     Route::get('/inventory', fn () => view('inventory.inventory'))->name('inventory'),
 ]);
 
-Route::middleware(['auth',  'permission:access reports'])->group(fn () => [
+Route::middleware(['auth', 'verified', 'permission:access reports'])->group(fn () => [
     Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index'),
     Route::post('/reports/{report}/pdf', [ReportsController::class, 'generatePdf'])->name('reports.generate.pdf'),
     Route::post('/reports/{report}/csv', [ReportsController::class, 'generateCsv'])->name('reports.generate.csv'),
 ]);
 
-Route::middleware(['auth'])->group(fn () => [
+Route::middleware(['auth', 'verified'])->group(fn () => [
     Route::get('/profile', [ProfileUserController::class, 'show'])->name('profile'),
     Route::patch('/profile/{user}', [ProfileUserController::class, 'update'])->name('profile.update'),
 ]);
