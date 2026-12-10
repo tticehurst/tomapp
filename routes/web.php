@@ -15,7 +15,7 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'))->name('welcome')->middleware(['auth', 'verified']);
+Route::get('/', fn () => view('welcome'))->name('welcome')->middleware(['auth');
 
 Route::get('/setup', [SetupController::class, 'index'])->name('setup');
 Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
@@ -44,7 +44,7 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout')
     ->middleware('auth');
 
-Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])->group(fn () => [
+Route::middleware(['auth', 'role_or_permission:admin|access admin'])->group(fn () => [
     Route::get('/admin', [AdminUserController::class, 'index'])->name('admin'),
     Route::get('/admin/logs', [AdminLogController::class, 'index'])->name('logs'),
     Route::patch('admin/settings', [AdminSettingController::class, 'update'])
@@ -64,22 +64,22 @@ Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])
     Route::post('/register', [RegisterController::class, 'store']),
 ]);
 
-Route::middleware(['auth', 'verified', 'role_or_permission:admin|access admin'])->group(fn () => [
+Route::middleware(['auth', 'role_or_permission:admin|access admin'])->group(fn () => [
     Route::patch('admin/user/{user}/rooms', [AdminUserController::class, 'updateRooms'])
         ->name('admin.user.rooms'),
 ]);
 
-Route::middleware(['auth', 'verified', 'permission:access inventory'])->group(fn () => [
+Route::middleware(['auth',  'permission:access inventory'])->group(fn () => [
     Route::get('/inventory', fn () => view('inventory.inventory'))->name('inventory'),
 ]);
 
-Route::middleware(['auth', 'verified', 'permission:access reports'])->group(fn () => [
+Route::middleware(['auth',  'permission:access reports'])->group(fn () => [
     Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index'),
     Route::post('/reports/{report}/pdf', [ReportsController::class, 'generatePdf'])->name('reports.generate.pdf'),
     Route::post('/reports/{report}/csv', [ReportsController::class, 'generateCsv'])->name('reports.generate.csv'),
 ]);
 
-Route::middleware(['auth', 'verified'])->group(fn () => [
+Route::middleware(['auth'])->group(fn () => [
     Route::get('/profile', [ProfileUserController::class, 'show'])->name('profile'),
     Route::patch('/profile/{user}', [ProfileUserController::class, 'update'])->name('profile.update'),
 ]);
