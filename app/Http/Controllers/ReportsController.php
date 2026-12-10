@@ -52,6 +52,10 @@ class ReportsController extends Controller
      */
     private function canView(User $user, array $report): bool
     {
+        if ($user->hasRole('admin')) {
+            return true;
+        }
+
         $roles = $report['roles'] ?? [];
         $permission = $report['permission'] ?? null;
 

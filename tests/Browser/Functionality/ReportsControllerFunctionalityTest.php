@@ -21,6 +21,7 @@ describe('reports controller functionality', function () {
             'email' => 'reports.lecturer@example.com',
         ]);
         $lecturer->assignRole('lecturer');
+
         $this->actingAs($lecturer);
 
         visit('/reports')
@@ -34,6 +35,12 @@ describe('reports controller functionality', function () {
     });
 
     it('generates a PDF report for the current user', function () {
+        Config::set('reports.demo', [
+            'name' => 'Demo report',
+            'description' => 'A demo report.',
+            'formats' => ['pdf'],
+        ]);
+
         $user = User::where('email', 'reports.controller.admin@example.com')->firstOrFail();
 
         $response = $this->post(route('reports.generate.pdf', ['report' => 'demo']));
