@@ -21,13 +21,13 @@ Route::get('/setup', [SetupController::class, 'index'])->name('setup');
 Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
 Route::post('/setup/test-ldap', [SetupController::class, 'testLdap'])->middleware('throttle:10,1')->name('setup.test-ldap');
 
-Route::get('/email/verify', fn () => view('auth.verify-email'))
-    ->middleware(['auth'])->name('verification.notice');
+// Route::get('/email/verify', fn () => view('auth.verify-email'))
+//     ->middleware(['auth'])->name('verification.notice');
 
-Route::get('/email/verify/{id}/{hash}', fn (EmailVerificationRequest $request) => tap(
-    redirect()->route('welcome')->with('success', 'Your email address has been verified.'),
-    $request->fulfill(...),
-))->middleware(['auth', 'signed'])->name('verification.verify');
+// Route::get('/email/verify/{id}/{hash}', fn (EmailVerificationRequest $request) => tap(
+//     redirect()->route('welcome')->with('success', 'Your email address has been verified.'),
+//     $request->fulfill(...),
+// ))->middleware(['auth', 'signed'])->name('verification.verify');
 
 // Route::post('/email/verification-notification', function (Request $request) {
 //     $request->user()->sendEmailVerificationNotification();
