@@ -1,13 +1,14 @@
 {{-- Actions --}}
 <div class="flex flex-wrap gap-2">
     <button class="btn btn-primary btn-sm" x-on:click="editMode = !editMode">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828A2 2 0 019 16H7v-2a2 2 0 01.586-1.414z" />
         </svg>
         Edit Profile
     </button>
+
+
     @if (auth()->user()->can('access admin'))
         <button class="btn btn-primary btn-sm" x-on:click="permEdit = !permEdit">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
