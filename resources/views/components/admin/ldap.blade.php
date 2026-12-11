@@ -7,6 +7,10 @@
             useTls: @js((bool) old('use_tls', $ldapSettings->use_tls)),
             useStarttls: @js((bool) old('use_starttls', $ldapSettings->use_starttls)),
             transportError: '',
+            portTouched: false,
+            setTransportPort(port) {
+                if (!this.portTouched) this.$refs.port.value = port;
+            },
         }" x-init="if (useTls) useStarttls = false" @submit.prevent="
             if (!useTls && !useStarttls) {
                 transportError = 'Select either LDAPS or StartTLS.';
@@ -36,6 +40,7 @@
                 </label>
                 <input id="ldap-port" type="number" name="port"
                     value="{{ old('port', $ldapSettings->port) }}" min="1" max="65535"
+                    x-ref="port" @input="portTouched = true"
                     class="input input-bordered input-sm w-full @error('port') input-error @enderror" />
                 @error('port')
                     <span class="text-error text-xs">{{ $message }}</span>
@@ -85,9 +90,9 @@
                     <input type="checkbox" name="{{ $field }}" value="1"
                         class="checkbox checkbox-sm @if ($field === 'skip_certificate_verification') checkbox-warning @endif"
                         @if ($field === 'use_tls')
-                            x-model="useTls" @change="if (useTls) useStarttls = false; transportError = ''"
+                            x-model="useTls" @change="if (useTls) { useStarttls = false; setTransportPort(636); } transportError = ''"
                         @elseif ($field === 'use_starttls')
-                            x-model="useStarttls" @change="if (useStarttls) useTls = false; transportError = ''"
+                            x-model="useStarttls" @change="if (useStarttls) { useTls = false; setTransportPort(389); } transportError = ''"
                         @endif
                         @checked((int) old($field, $ldapSettings->{$field}) === 1) />
                     <span class="label-text text-xs">{{ $label }}</span>
