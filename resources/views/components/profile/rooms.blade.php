@@ -1,0 +1,49 @@
+<div x-show="roomEdit" x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+    class="card bg-base-200">
+
+    <div class="card-body p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                Edit Rooms
+            </h3>
+        </div>
+
+        <form method="POST" x-data="{ submittingR: false }" action="{{ route('admin.user.rooms', $user) }}"
+            x-on:submit="submittingR = true">
+            @csrf
+            @method('PATCH')
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @foreach ($rooms as $room)
+                    <div class="form-control w-full">
+                        <label class="label pt-0">
+                            <span class="label-text font-semibold">{{ $room->room_name }}</span>
+                        </label>
+
+                        <input class="checkbox" type="checkbox" name="rooms[]" value="{{ $room->id }}"
+                            {{ $user->managedRooms()->where('rooms.id', $room->id)->exists() ? 'checked' : '' }} />
+
+                        @error('rooms')
+                            <label class="label">
+                                <span class="label-text-alt text-error font-medium">
+                                    {{ $message }}
+                                </span>
+                            </label>
+                        @enderror
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="divider my-6"></div>
+
+            {{-- Action Buttons --}}
+            <div class="card-actions justify-end gap-3">
+                <button type="submit" class="btn btn-primary px-8" x-bind:disabled="submittingR">
+                    <span x-show="submittingR" class="loading loading-spinner loading-xs"></span>
+                    <span x-show="!submittingR">Save Changes</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
