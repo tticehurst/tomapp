@@ -28,12 +28,16 @@ class SetupController extends Controller
 
     public function testLdap(Request $request): JsonResponse
     {
+        $user = Auth::user();
+        $canUseSavedPassword = $user instanceof User
+            && ($user->hasRole('admin') || $user->can('access admin'));
+
         $validated = $request->validate([
             'ip_address' => ['required', 'string'],
             'port' => ['required', 'integer'],
             'domain_name' => ['required', 'string'],
             'username' => ['required', 'string'],
-            'ldap_password' => ['required', 'string'],
+            'ldap_password' => $canUseSavedPassword ? ['nullable', 'string'] : ['required', 'string'],
             'use_tls' => ['boolean'],
             'use_starttls' => ['boolean'],
             'skip_certificate_verification' => ['boolean'],
@@ -53,7 +57,7 @@ class SetupController extends Controller
                 'port' => (int) $validated['port'],
                 'base_dn' => $validated['domain_name'],
                 'username' => $validated['username'],
-                'password' => $validated['ldap_password'],
+                'password' => $validated['ldap_password'] ?? DomainController::firstOrFail()->password,
 
                 'use_tls' => (bool) ($validated['use_tls'] ?? false),
                 'use_starttls' => (bool) ($validated['use_starttls'] ?? false),

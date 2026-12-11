@@ -3,10 +3,9 @@
 use App\Models\DomainController;
 use App\Models\Setting;
 use App\Models\User;
-use App\Services\LdapConnectionService;
 use LdapRecord\Connection;
 use LdapRecord\ConnectionException;
-use LdapRecord\LdapRecordException;
+use LdapRecord\Query\Builder;
 
 beforeEach(function () {
     User::factory()->create([
@@ -91,6 +90,8 @@ describe('LDAP settings', function () {
             ->fill('input[name="ldap_password"]', 'Passw0rd')
             ->check('input[type="checkbox"][name="use_tls"]')
             ->check('input[type="checkbox"][name="skip_certificate_verification"]')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Connection successful. Detected: OpenLDAP.')
             ->click('form[action*="/admin/ldap"] button[type="submit"]')
             ->assertSee('LDAP settings updated.')
             ->assertNoJavaScriptErrors();
@@ -119,6 +120,8 @@ describe('LDAP settings', function () {
             ->fill('input[name="username"]', $domainController->username)
             ->check('input[type="checkbox"][name="use_tls"]')
             ->check('input[type="checkbox"][name="skip_certificate_verification"]')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Connection successful. Detected: OpenLDAP.')
             ->click('form[action*="/admin/ldap"] button[type="submit"]')
             ->assertSee('LDAP settings updated.')
             ->assertNoJavaScriptErrors();
@@ -143,8 +146,8 @@ describe('LDAP settings', function () {
             ->fill('input[name="ldap_password"]', 'invalid-password')
             ->check('input[type="checkbox"][name="use_tls"]')
             ->check('input[type="checkbox"][name="skip_certificate_verification"]')
-            ->click('form[action*="/admin/ldap"] button[type="submit"]')
-            ->assertSee('LDAP bind failed. Check the username and password.')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Bind failed: Invalid credentials.')
             ->assertNoJavaScriptErrors();
 
         expect($domainController->fresh()->ip_address)->toBe($oldAddress);
@@ -197,6 +200,28 @@ describe('LDAP settings', function () {
             ->assertNoJavaScriptErrors();
     });
 
+    it('requires a successful test for the current LDAP settings before saving', function () {
+        $domainController = DomainController::firstOrFail();
+
+        visit('/admin')
+            ->fill('input[name="domain_name"]', 'ou=users,dc=test,dc=local')
+            ->check('input[type="checkbox"][name="use_tls"]')
+            ->fill('input[name="port"]', '1636')
+            ->click('form[action*="/admin/ldap"] button[type="submit"]')
+            ->assertSeeIn('#ldap-test-status', 'Test the LDAP connection before saving settings.')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Connection successful. Detected: OpenLDAP.')
+            ->fill('input[name="domain_name"]', 'ou=does-not-exist,dc=test,dc=local')
+            ->assertScript("document.querySelector('#ldap-test-status').textContent", '')
+            ->click('form[action*="/admin/ldap"] button[type="submit"]')
+            ->assertSeeIn('#ldap-test-status', 'Test the LDAP connection before saving settings.')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Could not read the LDAP directory or detect its type.')
+            ->assertNoJavaScriptErrors();
+
+        expect($domainController->fresh()->domain_name)->not->toBe('ou=does-not-exist,dc=test,dc=local');
+    });
+
     it('sets the standard LDAP port when changing the transport', function () {
         visit('/admin')
             ->uncheck('input[type="checkbox"][name="use_tls"]')
@@ -210,13 +235,9 @@ describe('LDAP settings', function () {
     });
 
     it('shows a friendly message when the LDAP server cannot be reached', function () {
-        $this->app->instance(LdapConnectionService::class, new class extends LdapConnectionService
-        {
-            public function fromConfiguration(array $configuration): Connection
-            {
-                throw new ConnectionException('Connection failed');
-            }
-        });
+        $connection = $this->createStub(Connection::class);
+        $connection->method('connect')->willThrowException(new ConnectionException('Connection failed'));
+        $this->app->bind(Connection::class, fn () => $connection);
 
         $domainController = DomainController::firstOrFail();
 
@@ -226,41 +247,34 @@ describe('LDAP settings', function () {
             ->fill('input[name="domain_name"]', $domainController->domain_name)
             ->fill('input[name="username"]', $domainController->username)
             ->check('input[type="checkbox"][name="use_tls"]')
-            ->click('form[action*="/admin/ldap"] button[type="submit"]')
-            ->assertSee('Could not connect to the LDAP server. Check the address, port, and TLS settings.')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Could not connect to the LDAP server. Check the address, port, and TLS settings.')
             ->assertNoJavaScriptErrors();
     });
 
     it('shows a friendly message when the directory cannot be read', function () {
-        $this->app->instance(LdapConnectionService::class, new class extends LdapConnectionService
-        {
-            public function fromConfiguration(array $configuration): Connection
-            {
-                throw new LdapRecordException('Directory read failed');
-            }
-        });
-
         $domainController = DomainController::firstOrFail();
 
         visit('/admin')
             ->fill('input[name="ip_address"]', '127.0.0.1')
-            ->fill('input[name="port"]', (string) $domainController->port)
-            ->fill('input[name="domain_name"]', 'ou=users,dc=test,dc=local')
+            ->fill('input[name="domain_name"]', 'dc=test,dc=internal')
             ->fill('input[name="username"]', $domainController->username)
             ->check('input[type="checkbox"][name="use_tls"]')
-            ->click('form[action*="/admin/ldap"] button[type="submit"]')
-            ->assertSee('Could not read users from the LDAP directory. Check the domain and directory type.')
+            ->fill('input[name="port"]', '1636')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Could not read the LDAP directory or detect its type.')
             ->assertNoJavaScriptErrors();
     });
 
     it('shows a friendly message when the directory type cannot be verified', function () {
-        $this->app->instance(LdapConnectionService::class, new class extends LdapConnectionService
-        {
-            public function fromConfiguration(array $configuration): Connection
-            {
-                throw new RuntimeException('Unexpected error');
-            }
-        });
+        $query = $this->createStub(Builder::class);
+        $query->method('setDn')->willReturnSelf();
+        $query->method('read')->willReturnSelf();
+        $query->method('first')->willThrowException(new RuntimeException('Unexpected error'));
+
+        $connection = $this->createStub(Connection::class);
+        $connection->method('query')->willReturn($query);
+        $this->app->bind(Connection::class, fn () => $connection);
 
         $domainController = DomainController::firstOrFail();
 
@@ -270,8 +284,8 @@ describe('LDAP settings', function () {
             ->fill('input[name="domain_name"]', $domainController->domain_name)
             ->fill('input[name="username"]', $domainController->username)
             ->check('input[type="checkbox"][name="use_tls"]')
-            ->click('form[action*="/admin/ldap"] button[type="submit"]')
-            ->assertSee('Could not verify the LDAP directory type.')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Could not verify the LDAP directory.')
             ->assertNoJavaScriptErrors();
     });
 });

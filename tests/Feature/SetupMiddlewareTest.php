@@ -27,4 +27,11 @@ class SetupMiddlewareTest extends TestCase
     {
         $this->get(route('setup'))->assertRedirectToRoute('welcome');
     }
+
+    public function test_does_not_allow_non_admins_to_test_ldap_after_setup(): void
+    {
+        Cache::put('setup_complete', 1);
+
+        $this->postJson(route('setup.test-ldap'))->assertRedirectToRoute('welcome');
+    }
 }

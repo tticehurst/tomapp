@@ -7,13 +7,55 @@
             useTls: @js((bool) old('use_tls', $ldapSettings->use_tls)),
             useStarttls: @js((bool) old('use_starttls', $ldapSettings->use_starttls)),
             transportError: '',
+            ldapTesting: false,
+            ldapTestPassed: false,
+            ldapTestMessage: '',
             portTouched: false,
             setTransportPort(port) {
                 if (!this.portTouched) this.$refs.port.value = port;
             },
+            invalidateLdapTest() {
+                this.ldapTestPassed = false;
+                this.ldapTestMessage = '';
+            },
+            async testLdap(form) {
+                this.ldapTesting = true;
+                this.ldapTestPassed = false;
+                this.ldapTestMessage = '';
+
+                const body = new FormData(form);
+                body.delete('_method');
+                try {
+                    const response = await fetch('{{ route('setup.test-ldap') }}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json',
+                        },
+                        body,
+                    });
+                    const data = await response.json();
+                    this.ldapTestPassed = response.ok && data.success;
+                    const directoryType = data.directory_type === 'activedirectory'
+                        ? 'Active Directory'
+                        : 'OpenLDAP';
+                    this.ldapTestMessage = this.ldapTestPassed
+                        ? `${data.message} Detected: ${directoryType}.`
+                        : data.message;
+                } catch {
+                    this.ldapTestPassed = false;
+                    this.ldapTestMessage = 'Could not test the LDAP connection. Please try again.';
+                } finally {
+                    this.ldapTesting = false;
+                }
+            },
         }" x-init="if (useTls) useStarttls = false" @submit.prevent="
             if (!useTls && !useStarttls) {
                 transportError = 'Select either LDAPS or StartTLS.';
+                return;
+            }
+            if (!ldapTestPassed) {
+                ldapTestMessage = 'Test the LDAP connection before saving settings.';
                 return;
             }
             $el.submit();
@@ -28,6 +70,7 @@
                 </label>
                 <input id="ldap-ip-address" type="text" name="ip_address"
                     value="{{ old('ip_address', $ldapSettings->ip_address) }}"
+                    @input="invalidateLdapTest()"
                     class="input input-bordered input-sm w-full @error('ip_address') input-error @enderror" />
                 @error('ip_address')
                     <span class="text-error text-xs">{{ $message }}</span>
@@ -40,7 +83,7 @@
                 </label>
                 <input id="ldap-port" type="number" name="port"
                     value="{{ old('port', $ldapSettings->port) }}" min="1" max="65535"
-                    x-ref="port" @input="portTouched = true"
+                    x-ref="port" @input="portTouched = true; invalidateLdapTest()"
                     class="input input-bordered input-sm w-full @error('port') input-error @enderror" />
                 @error('port')
                     <span class="text-error text-xs">{{ $message }}</span>
@@ -58,6 +101,7 @@
                 </label>
                 <input id="ldap-{{ $field }}" type="text" name="{{ $field }}"
                     value="{{ old($field, $ldapSettings->{$field}) }}"
+                    @input="invalidateLdapTest()"
                     class="input input-bordered input-sm w-full @error($field) input-error @enderror" />
                 @error($field)
                     <span class="text-error text-xs">{{ $message }}</span>
@@ -71,6 +115,7 @@
             </label>
             <input id="ldap-password" type="password" name="ldap_password"
                 placeholder="Leave blank to keep current password"
+                @input="invalidateLdapTest()"
                 class="input input-bordered input-sm w-full @error('ldap_password') input-error @enderror" />
             @error('ldap_password')
                 <span class="text-error text-xs">{{ $message }}</span>
@@ -90,9 +135,11 @@
                     <input type="checkbox" name="{{ $field }}" value="1"
                         class="checkbox checkbox-sm @if ($field === 'skip_certificate_verification') checkbox-warning @endif"
                         @if ($field === 'use_tls')
-                            x-model="useTls" @change="if (useTls) { useStarttls = false; setTransportPort(636); } transportError = ''"
+                            x-model="useTls" @change="invalidateLdapTest(); if (useTls) { useStarttls = false; setTransportPort(636); } transportError = ''"
                         @elseif ($field === 'use_starttls')
-                            x-model="useStarttls" @change="if (useStarttls) { useTls = false; setTransportPort(389); } transportError = ''"
+                            x-model="useStarttls" @change="invalidateLdapTest(); if (useStarttls) { useTls = false; setTransportPort(389); } transportError = ''"
+                        @else
+                            @change="invalidateLdapTest()"
                         @endif
                         @checked((int) old($field, $ldapSettings->{$field}) === 1) />
                     <span class="label-text text-xs">{{ $label }}</span>
@@ -100,6 +147,14 @@
             @endforeach
         </div>
         <p class="text-error text-xs" x-show="transportError" x-text="transportError"></p>
+        <button type="button" class="btn btn-outline btn-sm" data-pest="admin-ldap-test"
+            @click="testLdap($el.closest('form'))" :disabled="ldapTesting">
+            <span x-show="ldapTesting" class="loading loading-spinner loading-xs"></span>
+            <span x-show="!ldapTesting">Test Connection</span>
+        </button>
+        <p id="ldap-test-status" role="status" aria-live="polite" class="text-xs"
+            :class="ldapTestPassed ? 'text-success' : 'text-error'"
+            x-show="ldapTestMessage" x-text="ldapTestMessage"></p>
         @error('use_tls')
             <p class="text-error text-xs">{{ $message }}</p>
         @enderror

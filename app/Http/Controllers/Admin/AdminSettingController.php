@@ -75,6 +75,16 @@ class AdminSettingController extends Controller
             ]);
 
             $connection->connect();
+            $baseDn = $connection->query()
+                ->setDn($validated['domain_name'])
+                ->read()
+                ->first();
+
+            if (! $baseDn) {
+                return back()->withInput()->withErrors([
+                    'domain_name' => 'Could not read users from the LDAP directory. Check the domain and directory type.',
+                ]);
+            }
 
             $detectedDirectoryType = $ldap->detectDirectoryType($connection);
 

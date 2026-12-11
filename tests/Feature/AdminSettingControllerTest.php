@@ -55,6 +55,61 @@ class AdminSettingControllerTest extends TestCase
         $response->assertSessionHasErrors();
     }
 
+    public function test_admin_can_test_a_directory_and_nonexistent_base_dns_are_rejected(): void
+    {
+        $this->actAsAdminUser();
+        $domainController = DomainController::firstOrFail();
+        $payload = [
+            'ip_address' => '127.0.0.1',
+            'port' => 1636,
+            'domain_name' => 'dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ];
+
+        $this->postJson(route('setup.test-ldap'), $payload)
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'message' => 'Connection successful.',
+                'directory_type' => 'openldap',
+            ]);
+
+        $this->postJson(route('setup.test-ldap'), [
+            ...$payload,
+            'domain_name' => 'ou=does-not-exist,dc=test,dc=local',
+        ])->assertUnprocessable()
+            ->assertJson([
+                'success' => false,
+                'message' => 'Could not read the LDAP directory or detect its type.',
+            ]);
+
+        $this->assertSame($domainController->domain_name, $domainController->fresh()->domain_name);
+    }
+
+    public function test_ldap_settings_reject_a_nonexistent_base_dn_without_persisting_it(): void
+    {
+        $this->actAsAdminUser();
+        $domainController = DomainController::firstOrFail();
+        $existingDomain = $domainController->domain_name;
+
+        $this->patch(route('admin.ldap.update'), [
+            'ip_address' => '127.0.0.1',
+            'port' => 1636,
+            'domain_name' => 'ou=does-not-exist,dc=test,dc=local',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ])->assertSessionHasErrors([
+            'domain_name' => 'Could not read users from the LDAP directory. Check the domain and directory type.',
+        ]);
+
+        $this->assertSame($existingDomain, $domainController->fresh()->domain_name);
+    }
+
     public function test_updating_ldap_settings_persists_connection_values_and_a_new_password(): void
     {
         $this->actAsAdminUser();
@@ -186,7 +241,7 @@ class AdminSettingControllerTest extends TestCase
         $response = $this->patch(route('admin.ldap.update'), [
             'ip_address' => '127.0.0.1',
             'port' => 1636,
-            'domain_name' => 'dc=other,dc=local',
+            'domain_name' => 'ou=users,dc=test,dc=local',
             'username' => 'cn=administrator,dc=test,dc=local',
             'ldap_password' => 'Passw0rd',
             'use_tls' => true,

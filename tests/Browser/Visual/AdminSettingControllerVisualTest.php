@@ -22,6 +22,20 @@ describe('visual regression tests - admin settings', function () {
             ->assertSee('LDAP settings')
             ->assertPresent('input[name="ip_address"]')
             ->assertPresent('input[name="ldap_password"]')
+            ->assertPresent('button[data-pest="admin-ldap-test"]')
+            ->assertSee('Test Connection')
+            ->resize(1280, 900)
+            ->assertScreenshotMatches(false)
+            ->assertNoJavaScriptErrors();
+    });
+
+    it('shows the successful LDAP connection test state', function () {
+        visit('/admin')
+            ->check('input[type="checkbox"][name="use_tls"]')
+            ->fill('input[name="port"]', '1636')
+            ->check('input[type="checkbox"][name="skip_certificate_verification"]')
+            ->click('button[data-pest="admin-ldap-test"]')
+            ->assertSeeIn('#ldap-test-status', 'Connection successful. Detected: OpenLDAP.')
             ->resize(1280, 900)
             ->assertScreenshotMatches(false)
             ->assertNoJavaScriptErrors();
@@ -54,6 +68,7 @@ describe('visual regression tests - admin settings', function () {
             ->resize(375, 812)
             ->assertVisible('input[name="settings[rooms_ou]"]')
             ->assertVisible('input[name="ip_address"]')
+            ->assertVisible('button[data-pest="admin-ldap-test"]')
             ->assertScreenshotMatches(false)
             ->assertNoJavaScriptErrors();
     });
