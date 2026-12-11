@@ -197,6 +197,18 @@ describe('LDAP settings', function () {
             ->assertNoJavaScriptErrors();
     });
 
+    it('sets the standard LDAP port when changing the transport', function () {
+        visit('/admin')
+            ->uncheck('input[type="checkbox"][name="use_tls"]')
+            ->uncheck('input[type="checkbox"][name="use_starttls"]')
+            ->check('input[type="checkbox"][name="use_tls"]')
+            ->assertScript("document.querySelector('input[name=\"port\"]').value", '636')
+            ->uncheck('input[type="checkbox"][name="use_tls"]')
+            ->check('input[type="checkbox"][name="use_starttls"]')
+            ->assertScript("document.querySelector('input[name=\"port\"]').value", '389')
+            ->assertNoJavaScriptErrors();
+    });
+
     it('shows a friendly message when the LDAP server cannot be reached', function () {
         $this->app->instance(LdapConnectionService::class, new class extends LdapConnectionService
         {

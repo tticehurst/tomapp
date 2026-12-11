@@ -169,6 +169,26 @@ class SetupControllerTest extends TestCase
         ]);
     }
 
+    public function test_ldap_test_rejects_a_base_dn_that_does_not_exist(): void
+    {
+        $response = $this->postJson('/setup/test-ldap', [
+            'ip_address' => '127.0.0.1',
+            'port' => 1636,
+            'domain_name' => 'dc=test,dc=internal',
+            'username' => 'cn=administrator,dc=test,dc=local',
+            'ldap_password' => 'Passw0rd',
+            'use_starttls' => false,
+            'use_tls' => true,
+            'skip_certificate_verification' => true,
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Could not read the LDAP directory or detect its type.',
+            ]);
+    }
+
     public function test_ldap_test_detects_activedirectory(): void
     {
         $mockQuery = $this->createStub(Builder::class);
