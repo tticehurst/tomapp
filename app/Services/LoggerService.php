@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Log;
+use App\Models\Room;
 use App\Models\User;
 
 class LoggerService
@@ -68,6 +69,30 @@ class LoggerService
             'actor_id' => null,
             'ldap' => $ldap,
         ]);
+    }
+
+    /** Something sent through Foghorn: an alert, a lock or an unlock. No room means every computer. */
+    public static function foghorn(User $user, ?Room $room, string $action, string $content): Log
+    {
+        return Log::create([
+            'log_content' => $content,
+            'action' => $action,
+            'actor_id' => $user->id,
+            'ldap' => $user->ldap ?? false,
+            'target_room_id' => $room?->id,
+        ]);
+    }
+
+    /** About to ask Foghorn to do something. Logged as "{action}_attempt". */
+    public static function foghornAttempt(User $user, ?Room $room, string $action, string $content): Log
+    {
+        return self::foghorn($user, $room, "{$action}_attempt", $content);
+    }
+
+    /** Foghorn (or tomapp, before asking it) could not do it. Logged as "{action}_fail". */
+    public static function foghornFail(User $user, ?Room $room, string $action, string $content): Log
+    {
+        return self::foghorn($user, $room, "{$action}_fail", $content);
     }
 
     public static function updatedProfile(User $updatedByUser, User $targetUser): Log

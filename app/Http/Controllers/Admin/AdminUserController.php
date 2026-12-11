@@ -7,6 +7,9 @@ use App\Models\DomainController;
 use App\Models\Room;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Foghorn\FoghornException;
+use App\Services\Foghorn\FoghornSettings;
+use App\Services\RoomComputersService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -31,7 +34,52 @@ class AdminUserController extends Controller
         $permissions = Permission::all()->pluck('name')->toArray();
         $ldapSettings = DomainController::first();
 
-        return view('admin.admin', compact('users', 'settings', 'domain', 'permissions', 'ldapSettings'));
+        // Manage rooms: active rooms first, then by name.
+        $rooms = Room::with('managedBy:id,name')
+            ->orderByDesc('room_active')
+            ->orderBy('room_name')
+            ->get();
+        $computers = app(RoomComputersService::class);
+        $roomComputerCounts = $rooms->mapWithKeys(fn (Room $room): array => [$room->id => $computers->computerCount($room)]);
+        $managerOptions = User::orderBy('name')->get(['id', 'name', 'email']);
+
+        $foghorn = $this->foghornStatus(app(FoghornSettings::class));
+
+        return view('admin.admin', compact(
+            'users', 'settings', 'domain', 'permissions', 'ldapSettings',
+            'rooms', 'roomComputerCounts', 'managerOptions', 'foghorn',
+        ));
+    }
+
+    /**
+     * What the Foghorn card shows: the saved address, and whether the token
+     * works right now (checked quickly, so a Foghorn outage cannot stall the page).
+     *
+     * @return array{url: string|null, has_token: bool, connected: bool, name: string|null, scopes: list<string>, version: string|null, error: string|null}
+     */
+    private function foghornStatus(FoghornSettings $settings): array
+    {
+        $status = [
+            'url' => $settings->url(), 'has_token' => $settings->hasToken(), 'connected' => false,
+            'name' => null, 'scopes' => [], 'version' => null, 'error' => null,
+        ];
+
+        $client = $settings->client(timeout: 3, retries: 0);
+        if (! $client) {
+            return $status;
+        }
+
+        try {
+            $me = $client->me();
+            $status['connected'] = true;
+            $status['name'] = $me['user']['display_name'] ?? null;
+            $status['scopes'] = array_values((array) ($me['scopes'] ?? []));
+            $status['version'] = $me['version'] ?? null;
+        } catch (FoghornException $e) {
+            $status['error'] = $e->getMessage();
+        }
+
+        return $status;
     }
 
     /**
