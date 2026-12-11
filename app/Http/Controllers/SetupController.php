@@ -64,6 +64,18 @@ class SetupController extends Controller
 
             $connection->connect();
 
+            $baseDn = $connection->query()
+                ->setDn($validated['domain_name'])
+                ->read()
+                ->first();
+
+            if (! $baseDn) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Could not read the LDAP directory or detect its type.',
+                ], 422);
+            }
+
             $directoryType = NewLdapConnection::detectDirectoryType($connection);
 
             return response()->json([

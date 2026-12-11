@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Log;
+use App\Models\Room;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -72,5 +74,41 @@ class AdminUserControllerTest extends TestCase
         $response->assertViewHas('users', function ($users) {
             return $users->count() === 5 && $users->total() === 11;
         });
+    }
+
+    public function test_admin_can_delete_a_user_without_losing_audit_history(): void
+    {
+        $admin = User::factory()->create()->assignRole('admin');
+        $target = User::factory()->create();
+        $managedUser = User::factory()->create();
+        $updatedUser = User::factory()->create();
+        $updatedUser->forceFill(['updated_by' => $target->id])->saveQuietly();
+        $room = Room::factory()->create();
+        $managedUser->managedRooms()->attach($room, ['created_by' => $target->id]);
+        $log = Log::factory()->create([
+            'actor_id' => $target->id,
+            'target_user_id' => $target->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.user.destroy', $target))
+            ->assertRedirect(route('admin'))
+            ->assertSessionHas('success', "User deleted successfully. ({$target->name})");
+
+        $this->assertDatabaseMissing('users', ['id' => $target->id]);
+        $this->assertDatabaseHas('users', [
+            'id' => $updatedUser->id,
+            'updated_by' => null,
+        ]);
+        $this->assertDatabaseHas('logs', [
+            'id' => $log->id,
+            'actor_id' => null,
+            'target_user_id' => null,
+        ]);
+        $this->assertDatabaseHas('room_managers', [
+            'user_id' => $managedUser->id,
+            'room_id' => $room->id,
+            'created_by' => null,
+        ]);
     }
 }
