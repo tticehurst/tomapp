@@ -4,7 +4,11 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD
     "content-hash": "5466909a75c596a3f067af6a07f07dee",
+=======
+    "content-hash": "d6ade7c9ecb95679569b173aa49e809e",
+>>>>>>> origin/staging
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -7036,6 +7040,7 @@
             "published-time": "2026-12-16T08:39:58+00:00"
         },
         {
+<<<<<<< HEAD
             "name": "symfony/property-access",
             "version": "v8.2.2",
             "source": {
@@ -7225,6 +7230,17 @@
             },
             "dist": {
                 "type": "zip",
+=======
+            "name": "symfony/psr-http-message-bridge",
+            "version": "v8.2.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/psr-http-message-bridge.git",
+                "reference": "dc389b90bf40d300bfea0298e36cb851f38ee5e5"
+            },
+            "dist": {
+                "type": "zip",
+>>>>>>> origin/staging
                 "url": "https://api.github.com/repos/symfony/psr-http-message-bridge/zipball/dc389b90bf40d300bfea0298e36cb851f38ee5e5",
                 "reference": "dc389b90bf40d300bfea0298e36cb851f38ee5e5",
                 "shasum": ""
