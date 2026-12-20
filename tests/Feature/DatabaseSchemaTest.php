@@ -37,6 +37,9 @@ class DatabaseSchemaTest extends TestCase
                 'remember_token',
                 'created_at',
                 'updated_at',
+                'two_factor_confirmed_at',
+                'two_factor_recovery_codes',
+                'two_factor_secret',
                 // custom ones below
                 'profile_icon',
                 'logged_in_at',
