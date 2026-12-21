@@ -16,7 +16,7 @@ RUN composer install \
 
 COPY . .
 
-FROM node:26-alpine AS node_build
+FROM node:26-bookworm-slim AS node_build
 
 WORKDIR /app
 
