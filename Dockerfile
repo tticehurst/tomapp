@@ -20,10 +20,13 @@ FROM node:26-alpine AS node_build
 
 WORKDIR /app
 
-RUN npm install -g pnpm
-
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN npm install -g corepack && corepack enable pnpm && corepack install -g pnpm@12
+
+ENV CI=true \
+    npm_config_manage_package_manager_versions=false
+
+RUN pnpm install --frozen-lockfile --reporter=append-only
 
 COPY . .
 
