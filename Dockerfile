@@ -21,7 +21,7 @@ FROM node:26-alpine AS node_build
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
-RUN npm install -g corepack && corepack enable && corepack prepare --activate
+RUN npm install -g corepack && corepack enable pnpm && corepack install -g pnpm@12
 
 ENV CI=true \
     npm_config_manage_package_manager_versions=false
