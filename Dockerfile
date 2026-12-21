@@ -20,9 +20,8 @@ FROM node:26-alpine AS node_build
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare --activate
-
 COPY package.json pnpm-lock.yaml ./
+RUN npm install -g corepack && corepack enable && corepack prepare --activate
 
 ENV CI=true \
     npm_config_manage_package_manager_versions=false
