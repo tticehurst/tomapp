@@ -16,14 +16,18 @@ RUN composer install \
 
 COPY . .
 
-FROM node:26-bookworm-slim AS node_build
+FROM node:26-alpine AS node_build
 
 WORKDIR /app
 
-RUN npm install -g pnpm
+RUN corepack enable && corepack prepare --activate
 
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+
+ENV CI=true \
+    npm_config_manage_package_manager_versions=false
+
+RUN pnpm install --frozen-lockfile --reporter=append-only
 
 COPY . .
 
