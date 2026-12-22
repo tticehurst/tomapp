@@ -6,12 +6,17 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Fortify\Fortify;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
+    public const TWO_FACTOR_SECRET = 'JBSWY3DPEHPK3PXP';
+
+    public const TWO_FACTOR_RECOVERY_CODE = 'test-recovery-code';
+
     /**
      * The current password being used by the factory.
      */
@@ -42,5 +47,24 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    /**
+     * Indicate that two-factor authentication is enabled with a deterministic secret and recovery code.
+     */
+    public function twoFactorEnabled(): static
+    {
+        return $this->afterMaking(function (User $user): void {
+            $encrypter = Fortify::currentEncrypter();
+
+            $user->forceFill([
+                'two_factor_secret' => $encrypter->encrypt(self::TWO_FACTOR_SECRET),
+                'two_factor_recovery_codes' => $encrypter->encrypt(json_encode(
+                    [self::TWO_FACTOR_RECOVERY_CODE],
+                    JSON_THROW_ON_ERROR,
+                )),
+                'two_factor_confirmed_at' => now(),
+            ]);
+        });
     }
 }
