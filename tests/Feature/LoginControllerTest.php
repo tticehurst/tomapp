@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Ldap\LdapUser;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use LdapRecord\Auth\BindException;
 use LdapRecord\Container;
 use LdapRecord\Laravel\Auth\NoDatabaseUserProvider;
@@ -38,6 +39,42 @@ class LoginControllerTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertArrayHasKey('success', session()->all());
         $response->assertRedirect('/');
+    }
+
+    public function test_local_login_with_two_factor_enabled_requires_and_completes_challenge(): void
+    {
+        $user = User::factory()->twoFactorEnabled()->create();
+
+        $this->assertTrue($user->hasEnabledTwoFactorAuthentication());
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+            'auth_type' => 'local',
+        ]);
+
+        $response->assertRedirectToRoute('two-factor.login');
+        $this->assertGuest();
+        $this->assertSame($user->id, session('login.id'));
+
+        $this->get(route('two-factor.login'))
+            ->assertOk()
+            ->assertSee('Authenticator code')
+            ->assertSee('Recovery code');
+
+        $response = $this->post(route('two-factor.login.store'), [
+            'recovery_code' => UserFactory::TWO_FACTOR_RECOVERY_CODE,
+        ]);
+
+        $response->assertRedirect('/');
+        $response->assertSessionHas('success', 'Welcome back '.$user->name.'!');
+        $this->assertAuthenticatedAs($user);
+        $this->assertNotNull($user->fresh()->logged_in_at);
+        $this->assertDatabaseHas('logs', [
+            'actor_id' => $user->id,
+            'action' => 'login',
+        ]);
+        $this->assertNotContains(UserFactory::TWO_FACTOR_RECOVERY_CODE, $user->fresh()->recoveryCodes());
     }
 
     public function test_post_login_page_incorrect_password(): void
@@ -150,6 +187,25 @@ class LoginControllerTest extends TestCase
             'email' => 'testuser@test.local',
             'ldap' => true,
         ]);
+    }
+
+    public function test_ldap_login_with_two_factor_enabled_requires_challenge(): void
+    {
+        $user = User::factory()->twoFactorEnabled()->create([
+            'email' => 'testuser@test.local',
+            'ldap' => true,
+        ]);
+        $this->mockLdapUser($user->email, 'ldap-two-factor-user');
+
+        $response = $this->post('/login', [
+            'username' => 'testuser',
+            'password' => 'Passw0rd',
+            'auth_type' => 'ldap',
+        ]);
+
+        $response->assertRedirectToRoute('two-factor.login');
+        $this->assertGuest();
+        $this->assertSame($user->id, session('login.id'));
     }
 
     public function test_failed_ldap_login_incorrect_credentials(): void
