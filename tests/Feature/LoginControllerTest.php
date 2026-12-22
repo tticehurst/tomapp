@@ -88,6 +88,22 @@ class LoginControllerTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['email' => __('auth.failed')]);
+        $response->assertRedirectBackWithErrors(['email' => __('auth.failed')]);
+    }
+
+    public function test_post_login_page_incorrect_password_2fa_enabled(): void
+    {
+        $user = User::factory()->twoFactorEnabled()->create();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+            'auth_type' => 'local',
+        ]);
+
+        $response->assertSessionHasErrors(['email' => __('auth.failed')]);
+        $response->assertRedirectBackWithErrors(['email' => __('auth.failed')]);
+
     }
 
     /** @return array<string, array{array<string, string|null>, array<int|string, string>}> */
@@ -218,7 +234,7 @@ class LoginControllerTest extends TestCase
             'auth_type' => 'ldap',
         ]);
 
-        $response->assertSessionHasErrors(['username' => 'These credentials do not match our records.']);
+        $response->assertSessionHasErrors(['username' => __('auth.failed')]);
     }
 
     public function test_failed_ldap_login_correct_credentials_no_email(): void

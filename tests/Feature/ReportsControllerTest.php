@@ -243,8 +243,23 @@ class ReportsControllerTest extends TestCase
 
         $this->actingAs($user)
             ->from(route('reports.index'))
-            ->post(route('reports.generate.csv', ['report' => 'demo']).'?table=Missing')
+            ->post(route('reports.generate.csv', ['report' => 'demo']))
             ->assertRedirect(route('reports.index'))
             ->assertSessionHasErrors('report');
+    }
+
+    public function test_generate_returns_404_for_unsupported_format(): void
+    {
+        Config::set('reports.demo', [
+            'name' => 'Demo report',
+            'description' => 'Test CSV-only report.',
+            'formats' => ['csv'],
+        ]);
+
+        $user = $this->createUser();
+
+        $this->actingAs($user)
+            ->post(route('reports.generate.pdf', ['report' => 'demo']))
+            ->assertNotFound();
     }
 }
