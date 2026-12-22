@@ -243,7 +243,7 @@ class ReportsControllerTest extends TestCase
 
         $this->actingAs($user)
             ->from(route('reports.index'))
-            ->post(route('reports.generate.csv', ['report' => 'demo']))
+            ->post(route('reports.generate.csv', ['report' => 'demo']).'?table=Missing')
             ->assertRedirect(route('reports.index'))
             ->assertSessionHasErrors('report');
     }
