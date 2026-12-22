@@ -118,7 +118,7 @@
         </ul>
 
         <div class="mt-6 flex justify-center flex-col">
-            {{ $logs->links('components.pagination') }}
+            {{ $logs->links('components.common.pagination') }}
         </div>
     </x-card>
 </x-layout>
