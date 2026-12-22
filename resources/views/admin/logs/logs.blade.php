@@ -11,13 +11,7 @@
                         <input type="hidden" name="action" value="{{ request('action') }}" />
                     @endif
                     <label class="input input-bordered flex items-center gap-2">
-                        <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                            <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"
-                                stroke="currentColor">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <path d="m21 21-4.3-4.3"></path>
-                            </g>
-                        </svg>
+                        <x-heroicon-o-magnifying-glass class="h-[1em] opacity-50" aria-hidden="true" />
                         <input type="search" name="q" value="{{ request('q') }}" placeholder="Search" />
                     </label>
                 </form>
@@ -32,11 +26,7 @@
                 <div data-pest="log-action-dropdown" class="dropdown">
                     <div tabindex="0" role="button" class="btn btn-sm btn-outline m-1">
                         {{ request('action') ? str(request('action'))->replace('_', ' ')->title() : 'All Actions' }}
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd"
-                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                clip-rule="evenodd" />
-                        </svg>
+                        <x-heroicon-o-chevron-down class="h-4 w-4" aria-hidden="true" />
                     </div>
                     <ul tabindex="-1"
                         class="dropdown-content menu bg-base-100 rounded-box z-10 w-52 p-2 shadow-lg border border-base-200">

@@ -3,10 +3,7 @@
         <button @click="sidebarOpen = !sidebarOpen" data-pest="sidebar-button"
             class="btn btn-ghost btn-sm text-primary-content/80 hover:text-primary-content hover:bg-primary-content/10 px-2"
             :aria-expanded="sidebarOpen.toString()" aria-controls="sidebar" aria-label="Toggle sidebar">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <x-heroicon-o-bars-3 class="h-5 w-5" aria-hidden="true" />
         </button>
         <a data-pest="navbar-site-title" href="/"
             class="font-semibold text-base tracking-tight text-primary-content hover:text-primary-content/80 transition-colors ml-1">
