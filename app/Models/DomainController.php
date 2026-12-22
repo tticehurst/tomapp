@@ -18,6 +18,39 @@ use LdapRecord\Models\Attributes\Guid;
 #[Hidden(['password'])]
 /**
  * @property-read string|null $dnsDomain
+ * @property int $id
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string $domain_name
+ * @property string $ip_address
+ * @property string $username
+ * @property string $password
+ * @property int|null $updated_by
+ * @property int $port
+ * @property bool $skip_certificate_verification
+ * @property bool $use_tls
+ * @property bool $use_starttls
+ * @property string $directory_type
+ * @property-read string $dns_domain
+ * @property-read \App\Models\User|null $updatedBy
+ * @method static \Database\Factories\DomainControllerFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereDirectoryType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereDomainName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereIpAddress($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController wherePassword($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController wherePort($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereSkipCertificateVerification($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereUseStarttls($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereUseTls($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereUsername($value)
+ * @mixin \Eloquent
  */
 class DomainController extends Model
 {
