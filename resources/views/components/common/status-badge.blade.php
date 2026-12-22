@@ -9,7 +9,7 @@
     };
 @endphp
 
-<span class="badge badge-sm gap-1 {{ $badgeClass }}">
+<span {{ $attributes->merge(['class' => "badge badge-sm gap-1 {$badgeClass}"]) }}>
     @if ($type === 'warning')
         <x-heroicon-o-exclamation-triangle class="h-3 w-3" aria-hidden="true" />
     @elseif ($type === 'success')

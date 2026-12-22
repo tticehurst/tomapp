@@ -14,6 +14,7 @@ use App\Models\Log;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\TwoFactorAuthenticatedSessionController;
 
 Route::get('/', fn () => view('welcome'))->name('welcome')->middleware(['auth', 'verified']);
 
@@ -37,6 +38,8 @@ Route::post('/email/verification-notification', function (Request $request) {
 
 Route::middleware('guest')->group(fn () => [
     Route::get('/login', [LoginController::class, 'index'])->name('login'),
+    Route::get('/two-factor-challenge', [TwoFactorAuthenticatedSessionController::class, 'create'])
+        ->name('two-factor.login'),
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login'),
 ]);
 

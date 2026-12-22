@@ -9,18 +9,12 @@
         <h2 class="text-xl font-bold text-base-content">
             {{ $user->name }}{{ $user->ldap ? "@{$domain}" : '' }}
         </h2>
-        <x-copy-text-tooltip text="{{ $user->name }}"></x-copy-text-tooltip>
+        <x-common.copy-text-tooltip text="{{ $user->name }}"></x-common.copy-text-tooltip>
         <div class="flex items-center gap-2 mt-1">
             @if ($user->email_verified_at)
-                <span class="badge badge-success badge-sm gap-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Verified
-                </span>
+                <x-common.status-badge type="success" text="Verified" />
             @else
-                <span class="badge badge-warning badge-sm">Unverified</span>
+                <x-common.status-badge type="warning" text="Unverified" />
             @endif
 
             @if ($user->ldap)

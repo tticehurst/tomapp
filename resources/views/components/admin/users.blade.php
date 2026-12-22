@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-row justify-between">
             <span>List of {{ config('app.name') }} users</span>
-            <x-searchbox route="admin" />
+            <x-common.searchbox route="admin" />
         </div>
     </x-slot>
     {{-- make a divider --}}
@@ -39,7 +39,7 @@
                                 <span class="badge badge-sm badge-outline">{{ $role }}</span>
                             @endforeach
                         </div>
-                        <x-copy-text-tooltip text="{{ $user->email }}"></x-copy-text-tooltip>
+                        <x-common.copy-text-tooltip text="{{ $user->email }}"></x-common.copy-text-tooltip>
                     </div>
                 </div>
 
@@ -63,6 +63,6 @@
             <div class="divider m-0"></div>
         @endforeach
     </ul>
-    <x-pagination :paginator="$users" />
+    <x-common.pagination :paginator="$users" />
 
 </x-card.card>

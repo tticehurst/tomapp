@@ -26,6 +26,8 @@ class LoginController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->session()->forget(['login.id', 'login.remember']);
+
         $data = $request->validate([
             'password' => ['required'],
             'auth_type' => ['required', 'string', 'lowercase', 'in:local,ldap'],
@@ -106,6 +108,10 @@ class LoginController extends Controller
                 $user->markEmailAsVerified();
             }
 
+            if ($user->hasEnabledTwoFactorAuthentication()) {
+                return $this->beginTwoFactorChallenge($request, $user);
+            }
+
             Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
             $user->logged_in_at = now();
@@ -132,6 +138,18 @@ class LoginController extends Controller
             'password' => $data['password'],
         ];
 
+        $user = User::where('email', $data['email'])->first();
+
+        if ($user?->hasEnabledTwoFactorAuthentication()) {
+            if (Auth::validate($credentials)) {
+                return $this->beginTwoFactorChallenge($request, $user);
+            }
+
+            Logger::failedLogin($data['email']);
+
+            return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
+        }
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
@@ -146,6 +164,17 @@ class LoginController extends Controller
         Logger::failedLogin($data['email']);
 
         return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
+    }
+
+    private function beginTwoFactorChallenge(Request $request, User $user): RedirectResponse
+    {
+        $request->session()->regenerate();
+        $request->session()->put([
+            'login.id' => $user->getKey(),
+            'login.remember' => $request->boolean('remember'),
+        ]);
+
+        return redirect()->route('two-factor.login');
     }
 
     public function logout(Request $request): RedirectResponse

@@ -15,12 +15,14 @@
             </div>
         </x-card>
 
-        <x-card>
-            <x-slot name="header">Two-Factor authentication</x-slot>
+        @if (auth()->user()->is($user))
+            <x-card>
+                <x-slot name="header">Two-Factor authentication</x-slot>
 
-            <div class="flex flex-col gap-6">
-                <h1>abcd</h1>
-            </div>
-        </x-card>
+                <div class="flex flex-col gap-6">
+                    <x-profile.twofa :user="$user" />
+                </div>
+            </x-card>
+        @endif
     </div>
 </x-layout.layout>
