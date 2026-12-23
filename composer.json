@@ -10,7 +10,9 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "blade-ui-kit/blade-heroicons": "^2.7",
         "directorytree/ldaprecord-laravel": "^4.0",
+        "laravel/fortify": "^1.45",
         "laravel/framework": "^13.0",
         "laravel/octane": "^2.22",
         "laravel/tinker": "^3.0",
@@ -25,7 +27,6 @@
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.11",
         "laravel/pail": "^1.2.5",
-        "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "pestphp/pest": "^5.0",
@@ -67,15 +68,18 @@
         "ide-helper": [
             "php artisan ide-helper:generate",
             "php artisan ide-helper:meta",
-            "php artisan ide-helper:models --nowrite"
+            "php artisan ide-helper:models --write"
         ],
         "pint": [
-            "vendor/bin/pint --test"
+            "pnpm exec prettier --check \"**/*.php\""
+        ],
+        "pint:fix": [
+            "pnpm exec prettier --write \"**/*.php\""
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan cache:clear redis",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite --kill-others"
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev -- --host=100.104.109.124\" --names=server,queue,logs,vite --kill-others"
         ],
         "ldap:up": "docker compose -f tests/ldapmock/compose.yaml up -d ldap",
         "ldap:down": "docker compose -f tests/ldapmock/compose.yaml down -v",

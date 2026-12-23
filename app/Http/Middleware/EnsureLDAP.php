@@ -16,11 +16,10 @@ class EnsureLDAP
      */
     public function handle(Request $request, Closure $next): Response
     {
-
         if (Auth::user()->ldap) {
             return $next($request);
         } else {
-            abort(403, 'You do not have permission to access this section.');
+            abort(403, "You do not have permission to access this section.");
         }
     }
 }

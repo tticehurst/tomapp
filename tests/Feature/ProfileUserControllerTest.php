@@ -14,7 +14,7 @@ class ProfileUserControllerTest extends TestCase
     public function test_updating_non_ldap_user_all_fields(): void
     {
         $user = User::factory()->create([
-            'ldap' => false,
+            "ldap" => false
         ]);
         $email = fake()->unique()->safeEmail();
         $name = fake()->unique()->name();
@@ -23,30 +23,29 @@ class ProfileUserControllerTest extends TestCase
             $this->actingAs($user);
         }
 
-        $response = $this->patch(route('profile.update', $user), [
-            'name' => $name,
-            'email' => $email,
-            'profile_icon' => 'https://avatars.laravel.cloud/testing',
-            'password' => 'newpassword',
+        $response = $this->patch(route("profile.update", $user), [
+            "name" => $name,
+            "email" => $email,
+            "profile_icon" => "https://avatars.laravel.cloud/testing",
+            "password" => "newpassword"
         ]);
 
         $response->assertRedirectBackWithoutErrors();
-        $response->assertSessionHas('success', 'Profile updated successfully!');
+        $response->assertSessionHas("success", "Profile updated successfully!");
 
         $user->refresh();
         $this->assertEquals($name, $user->name);
         $this->assertEquals($email, $user->email);
-        $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
-        $this->assertTrue(password_verify('newpassword', $user->password));
-
+        $this->assertEquals("https://avatars.laravel.cloud/testing", $user->profile_icon);
+        $this->assertTrue(password_verify("newpassword", $user->password));
     }
 
     public function test_updating_non_ldap_user_keep_password_same(): void
     {
         $password = fake()->unique()->password(8);
         $user = User::factory()->create([
-            'ldap' => false,
-            'password' => bcrypt($password),
+            "ldap" => false,
+            "password" => bcrypt($password)
         ]);
         $email = fake()->unique()->safeEmail();
         $name = fake()->unique()->name();
@@ -55,20 +54,20 @@ class ProfileUserControllerTest extends TestCase
             $this->actingAs($user);
         }
 
-        $response = $this->patch(route('profile.update', $user), [
-            'name' => $name,
-            'email' => $email,
-            'profile_icon' => 'https://avatars.laravel.cloud/testing',
-            'password' => null,
+        $response = $this->patch(route("profile.update", $user), [
+            "name" => $name,
+            "email" => $email,
+            "profile_icon" => "https://avatars.laravel.cloud/testing",
+            "password" => null
         ]);
 
         $response->assertRedirectBackWithoutErrors();
-        $response->assertSessionHas('success', 'Profile updated successfully!');
+        $response->assertSessionHas("success", "Profile updated successfully!");
 
         $user->refresh();
         $this->assertEquals($name, $user->name);
         $this->assertEquals($email, $user->email);
-        $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
+        $this->assertEquals("https://avatars.laravel.cloud/testing", $user->profile_icon);
 
         $this->assertEquals(Hash::check($password, $user->password), true);
     }
@@ -76,29 +75,29 @@ class ProfileUserControllerTest extends TestCase
     public function test_updating_profile_icon_of_ldap_user(): void
     {
         $user = User::factory()->create([
-            'ldap' => true,
+            "ldap" => true
         ]);
 
         if ($user instanceof User) {
             $this->actingAs($user);
         }
 
-        $response = $this->patch(route('profile.update', $user), [
-            'profile_icon' => 'https://avatars.laravel.cloud/testing',
-            'ldap' => true,
+        $response = $this->patch(route("profile.update", $user), [
+            "profile_icon" => "https://avatars.laravel.cloud/testing",
+            "ldap" => true
         ]);
 
         $response->assertRedirectBackWithoutErrors();
-        $response->assertSessionHas('success', 'Profile updated successfully!');
+        $response->assertSessionHas("success", "Profile updated successfully!");
 
         $user->refresh();
-        $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
+        $this->assertEquals("https://avatars.laravel.cloud/testing", $user->profile_icon);
     }
 
     public function test_updating_incorrect_fields_of_ldap_user(): void
     {
         $user = User::factory()->create([
-            'ldap' => true,
+            "ldap" => true
         ]);
 
         if ($user instanceof User) {
@@ -108,88 +107,88 @@ class ProfileUserControllerTest extends TestCase
         $originalName = $user->name;
         $originalEmail = $user->email;
 
-        $response = $this->patch(route('profile.update', $user), [
-            'name' => 'New Name',
-            'email' => fake()->unique()->safeEmail(),
-            'profile_icon' => 'https://avatars.laravel.cloud/testing',
-            'ldap' => true,
+        $response = $this->patch(route("profile.update", $user), [
+            "name" => "New Name",
+            "email" => fake()->unique()->safeEmail(),
+            "profile_icon" => "https://avatars.laravel.cloud/testing",
+            "ldap" => true
         ]);
 
         $response->assertRedirectBackWithoutErrors();
-        $response->assertSessionHas('success', 'Profile updated successfully!');
+        $response->assertSessionHas("success", "Profile updated successfully!");
         $user->refresh();
         $this->assertSame($originalName, $user->name);
         $this->assertSame($originalEmail, $user->email);
-        $this->assertEquals('https://avatars.laravel.cloud/testing', $user->profile_icon);
+        $this->assertEquals("https://avatars.laravel.cloud/testing", $user->profile_icon);
     }
 
     public function test_profile_update_cannot_target_another_user(): void
     {
         $actor = User::factory()->create([
-            'ldap' => false,
+            "ldap" => false
         ]);
         $target = User::factory()->create([
-            'ldap' => false,
+            "ldap" => false
         ]);
 
-        $response = $this->actingAs($actor)->patch(route('profile.update', $target), [
-            'name' => 'Updated actor',
-            'email' => $target->email,
-            'profile_icon' => 'https://avatars.laravel.cloud/testing',
-            'password' => null,
+        $response = $this->actingAs($actor)->patch(route("profile.update", $target), [
+            "name" => "Updated actor",
+            "email" => $target->email,
+            "profile_icon" => "https://avatars.laravel.cloud/testing",
+            "password" => null
         ]);
 
         $response->assertForbidden();
-        $this->assertDatabaseHas('users', [
-            'id' => $target->id,
-            'name' => $target->name,
+        $this->assertDatabaseHas("users", [
+            "id" => $target->id,
+            "name" => $target->name
         ]);
     }
 
     public function test_admin_can_update_another_users_profile(): void
     {
         $admin = User::factory()->create([
-            'ldap' => false,
+            "ldap" => false
         ]);
-        $admin->assignRole('admin');
+        $admin->assignRole("admin");
         $target = User::factory()->create([
-            'ldap' => false,
+            "ldap" => false
         ]);
 
-        $response = $this->actingAs($admin)->patch(route('profile.update', $target), [
-            'name' => 'Updated user',
-            'email' => $target->email,
-            'profile_icon' => 'https://avatars.laravel.cloud/testing',
-            'password' => null,
+        $response = $this->actingAs($admin)->patch(route("profile.update", $target), [
+            "name" => "Updated user",
+            "email" => $target->email,
+            "profile_icon" => "https://avatars.laravel.cloud/testing",
+            "password" => null
         ]);
 
         $response->assertRedirectBackWithoutErrors();
-        $this->assertDatabaseHas('users', [
-            'id' => $target->id,
-            'name' => 'Updated user',
+        $this->assertDatabaseHas("users", [
+            "id" => $target->id,
+            "name" => "Updated user"
         ]);
     }
 
     public function test_admin_cannot_change_another_users_password(): void
     {
         $admin = User::factory()->create([
-            'ldap' => false,
+            "ldap" => false
         ]);
-        $admin->assignRole('admin');
+        $admin->assignRole("admin");
         $target = User::factory()->create([
-            'ldap' => false,
-            'password' => 'old-password',
+            "ldap" => false,
+            "password" => "old-password"
         ]);
 
-        $response = $this->actingAs($admin)->patch(route('profile.update', $target), [
-            'name' => $target->name,
-            'email' => $target->email,
-            'profile_icon' => 'https://avatars.laravel.cloud/testing',
-            'password' => 'new-password',
+        $response = $this->actingAs($admin)->patch(route("profile.update", $target), [
+            "name" => $target->name,
+            "email" => $target->email,
+            "profile_icon" => "https://avatars.laravel.cloud/testing",
+            "password" => "new-password"
         ]);
 
         $response->assertRedirectBackWithoutErrors();
         $target->refresh();
-        $this->assertTrue(password_verify('old-password', $target->password));
+        $this->assertTrue(password_verify("old-password", $target->password));
     }
 }

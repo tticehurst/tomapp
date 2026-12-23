@@ -48,10 +48,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: ./.github/actions/setup-php-composer
+      - uses: ./.github/actions/setup-node-pnpm
 
       - name: Run Pint
-        run: composer pint
+        run: pnpm exec prettier --check **/*.php
 
   larastan:
     name: Larastan

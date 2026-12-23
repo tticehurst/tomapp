@@ -15,25 +15,30 @@ class RegisterController extends Controller
 {
     public function index(): View
     {
-        return view('auth.register');
+        return view("auth.register");
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email:rfc,strict,filter_unicode'.(App()->isProduction() ? ',dns' : ''), 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            "name" => ["required", "string", "max:255"],
+            "email" => [
+                "required",
+                "email:rfc,strict,filter_unicode" . (App()->isProduction() ? ",dns" : ""),
+                "max:255",
+                "unique:users"
+            ],
+            "password" => ["required", "string", "min:8", "confirmed"]
         ]);
 
         $newUser = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            "name" => $validated["name"],
+            "email" => $validated["email"],
+            "password" => Hash::make($validated["password"])
         ]);
 
         LoggerService::register($newUser, Auth::user());
 
-        return redirect()->route('welcome')->with('success', 'Account created!');
+        return redirect()->route("welcome")->with("success", "Account created!");
     }
 }

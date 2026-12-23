@@ -13,12 +13,12 @@ final class FileCoverage
         public readonly string $name,
         public readonly int $covered,
         public readonly int $total,
-        public readonly array $missingLines,
+        public readonly array $missingLines
     ) {}
 
     public function percent(): float
     {
-        return $this->covered / $this->total * 100;
+        return ($this->covered / $this->total) * 100;
     }
 
     public function isFullyCovered(): bool

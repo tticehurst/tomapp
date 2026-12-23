@@ -5,7 +5,7 @@
 
 /**
  * A helper file for Laravel, to provide autocomplete information to your IDE
- * Generated for Laravel 13.45.0.
+ * Generated for Laravel 13.48.0.
  *
  * This file should not be included in your code, only analyzed by your IDE!
  *
@@ -20,7 +20,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Begin configuring a new Laravel application instance.
          *
-         * @param string|null $basePath
          * @return \Illuminate\Foundation\Configuration\ApplicationBuilder
          * @static
          */
@@ -68,7 +67,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a callback to run after loading the environment.
          *
-         * @param \Closure $callback
          * @return void
          * @static
          */
@@ -82,7 +80,6 @@ namespace Illuminate\Support\Facades {
          * Register a callback to run before a bootstrapper.
          *
          * @param string $bootstrapper
-         * @param \Closure $callback
          * @return void
          * @static
          */
@@ -96,7 +93,6 @@ namespace Illuminate\Support\Facades {
          * Register a callback to run after a bootstrapper.
          *
          * @param string $bootstrapper
-         * @param \Closure $callback
          * @return void
          * @static
          */
@@ -482,7 +478,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Detect the application's current environment.
          *
-         * @param \Closure $callback
          * @return string
          * @static
          */
@@ -663,7 +658,6 @@ namespace Illuminate\Support\Facades {
          *
          * @template TClass of object
          * @param string|class-string<TClass> $abstract
-         * @param array $parameters
          * @return ($abstract is class-string<TClass> ? TClass : mixed)
          * @throws \Illuminate\Contracts\Container\BindingResolutionException
          * @static
@@ -752,7 +746,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Handle the incoming HTTP request and send the response to the browser.
          *
-         * @param \Illuminate\Http\Request $request
          * @return void
          * @static
          */
@@ -765,7 +758,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Handle the incoming Artisan command.
          *
-         * @param \Symfony\Component\Console\Input\InputInterface $input
          * @return int
          * @static
          */
@@ -949,7 +941,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param int $code
          * @param string $message
-         * @param array $headers
          * @return never
          * @throws \Symfony\Component\HttpKernel\Exception\HttpException
          * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException
@@ -1001,7 +992,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the given service provider is loaded.
          *
-         * @param string $provider
          * @return bool
          * @static
          */
@@ -1026,7 +1016,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the application's deferred services.
          *
-         * @param array $services
          * @return void
          * @static
          */
@@ -1052,7 +1041,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Add an array of services to the application's deferred services.
          *
-         * @param array $services
          * @return void
          * @static
          */
@@ -1065,7 +1053,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Remove an array of services from the application's deferred services.
          *
-         * @param array $services
          * @return void
          * @static
          */
@@ -2066,7 +2053,6 @@ namespace Illuminate\Support\Facades {
          * Register a Closure based command with the application.
          *
          * @param string $signature
-         * @param \Closure $callback
          * @return \Illuminate\Foundation\Console\ClosureCommand
          * @static
          */
@@ -2093,7 +2079,6 @@ namespace Illuminate\Support\Facades {
          * Run an Artisan console command by name.
          *
          * @param \Symfony\Component\Console\Command\Command|string $command
-         * @param array $parameters
          * @param \Symfony\Component\Console\Output\OutputInterface|null $outputBuffer
          * @return int
          * @throws \Symfony\Component\Console\Exception\CommandNotFoundException
@@ -2109,7 +2094,6 @@ namespace Illuminate\Support\Facades {
          * Queue the given console command.
          *
          * @param string $command
-         * @param array $parameters
          * @return \Illuminate\Foundation\Bus\PendingDispatch
          * @static
          */
@@ -2196,7 +2180,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the Artisan commands provided by the application.
          *
-         * @param array $commands
          * @return \Illuminate\Foundation\Console\Kernel
          * @static
          */
@@ -2209,7 +2192,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the paths that should have their Artisan commands automatically discovered.
          *
-         * @param array $paths
          * @return \Illuminate\Foundation\Console\Kernel
          * @static
          */
@@ -2222,7 +2204,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the paths that should have their Artisan "routes" automatically discovered.
          *
-         * @param array $paths
          * @return \Illuminate\Foundation\Console\Kernel
          * @static
          */
@@ -2321,7 +2302,6 @@ namespace Illuminate\Support\Facades {
          * Register a new callback based request guard.
          *
          * @param string $driver
-         * @param callable $callback
          * @return \Illuminate\Auth\AuthManager
          * @static
          */
@@ -2346,7 +2326,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the callback to be used to resolve users.
          *
-         * @param \Closure $userResolver
          * @return \Illuminate\Auth\AuthManager
          * @static
          */
@@ -2360,7 +2339,6 @@ namespace Illuminate\Support\Facades {
          * Register a custom driver creator Closure.
          *
          * @param string $driver
-         * @param \Closure $callback
          * @param-closure-this $this  $callback
          * @return \Illuminate\Auth\AuthManager
          * @static
@@ -2375,7 +2353,6 @@ namespace Illuminate\Support\Facades {
          * Register a custom provider creator Closure.
          *
          * @param string $name
-         * @param \Closure $callback
          * @return \Illuminate\Auth\AuthManager
          * @static
          */
@@ -2475,7 +2452,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Log a user into the application without sessions or cookies.
          *
-         * @param array $credentials
          * @return bool
          * @static
          */
@@ -2501,7 +2477,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Validate a user's credentials.
          *
-         * @param array $credentials
          * @return bool
          * @static
          */
@@ -2544,7 +2519,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Attempt to authenticate a user using the given credentials.
          *
-         * @param array $credentials
          * @param bool $remember
          * @return bool
          * @static
@@ -2558,7 +2532,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Attempt to authenticate a user with credentials and additional callbacks.
          *
-         * @param array $credentials
          * @param array|callable|null $callbacks
          * @param bool $remember
          * @return bool
@@ -2587,7 +2560,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Log a user into the application.
          *
-         * @param \Illuminate\Contracts\Auth\Authenticatable $user
          * @param bool $remember
          * @return void
          * @static
@@ -2743,7 +2715,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the cookie creator instance used by the guard.
          *
-         * @param \Illuminate\Contracts\Cookie\QueueingFactory $cookie
          * @return void
          * @static
          */
@@ -2768,7 +2739,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the event dispatcher instance.
          *
-         * @param \Illuminate\Contracts\Events\Dispatcher $events
          * @return void
          * @static
          */
@@ -2805,7 +2775,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the current user.
          *
-         * @param \Illuminate\Contracts\Auth\Authenticatable $user
          * @return \Illuminate\Auth\SessionGuard
          * @static
          */
@@ -2830,7 +2799,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the current request instance.
          *
-         * @param \Symfony\Component\HttpFoundation\Request $request
          * @return \Illuminate\Auth\SessionGuard
          * @static
          */
@@ -2928,7 +2896,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the user provider used by the guard.
          *
-         * @param \Illuminate\Contracts\Auth\UserProvider $provider
          * @return void
          * @static
          */
@@ -3062,7 +3029,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Render a component instance to HTML.
          *
-         * @param \Illuminate\View\Component $component
          * @return string
          * @static
          */
@@ -3087,7 +3053,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a custom Blade compiler.
          *
-         * @param callable $compiler
          * @return void
          * @static
          */
@@ -3113,7 +3078,6 @@ namespace Illuminate\Support\Facades {
          * Register an "if" statement directive.
          *
          * @param string $name
-         * @param callable $callback
          * @return void
          * @static
          */
@@ -3155,7 +3119,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register an array of class-based components.
          *
-         * @param array $components
          * @param string $prefix
          * @return void
          * @static
@@ -3181,8 +3144,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a new anonymous component path.
          *
-         * @param string $path
-         * @param string|null $prefix
          * @return void
          * @static
          */
@@ -3195,8 +3156,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register an anonymous component namespace.
          *
-         * @param string $directory
-         * @param string|null $prefix
          * @return void
          * @static
          */
@@ -3302,7 +3261,6 @@ namespace Illuminate\Support\Facades {
          * Register a handler for custom directives, binding the handler to the compiler.
          *
          * @param string $name
-         * @param callable $handler
          * @return void
          * @throws \InvalidArgumentException
          * @static
@@ -3318,7 +3276,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $name
          * @param ($bind is true ? \Closure : callable) $handler
-         * @param bool $bind
          * @return void
          * @throws \InvalidArgumentException
          * @static
@@ -3344,7 +3301,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Indicate that the following callable should be used to prepare strings for compilation.
          *
-         * @param callable $callback
          * @return \Illuminate\View\Compilers\BladeCompiler
          * @static
          */
@@ -3357,7 +3313,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a new precompiler.
          *
-         * @param callable $precompiler
          * @return void
          * @static
          */
@@ -3384,7 +3339,6 @@ namespace Illuminate\Support\Facades {
          * Execute the given callback using a custom echo format.
          *
          * @param string $format
-         * @param callable $callback
          * @return string
          * @static
          */
@@ -3446,7 +3400,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get a new component hash for a component name.
          *
-         * @param string $component
          * @return string
          * @static
          */
@@ -3458,10 +3411,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Compile a class component opening.
          *
-         * @param string $component
-         * @param string $alias
-         * @param string $data
-         * @param string $hash
          * @return string
          * @static
          */
@@ -3577,7 +3526,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register the routes for handling broadcast channel authentication and sockets.
          *
-         * @param array|null $attributes
          * @return void
          * @static
          */
@@ -3590,7 +3538,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register the routes for handling broadcast user authentication.
          *
-         * @param array|null $attributes
          * @return void
          * @static
          */
@@ -3605,7 +3552,6 @@ namespace Illuminate\Support\Facades {
          *
          * Alias of "routes" method.
          *
-         * @param array|null $attributes
          * @return void
          * @static
          */
@@ -3716,7 +3662,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get a Pusher instance for the given configuration.
          *
-         * @param array $config
          * @return \Pusher\Pusher
          * @static
          */
@@ -3729,7 +3674,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get an Ably instance for the given configuration.
          *
-         * @param array $config
          * @return \Ably\PubSub\PubSubHttpClient|\Ably\AblyRest
          * @static
          */
@@ -3781,7 +3725,6 @@ namespace Illuminate\Support\Facades {
          * Register a custom driver creator Closure.
          *
          * @param string $driver
-         * @param \Closure $callback
          * @param-closure-this $this  $callback
          * @return \Illuminate\Broadcasting\BroadcastManager
          * @static
@@ -3832,7 +3775,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get a Mercure hub instance for the given configuration.
          *
-         * @param array $config
          * @return \Symfony\Component\Mercure\HubInterface
          * @static
          */
@@ -4263,7 +4205,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Assert if a chain of jobs was dispatched.
          *
-         * @param array $expectedChain
          * @return void
          * @static
          */
@@ -4326,6 +4267,20 @@ namespace Illuminate\Support\Facades {
         }
 
         /**
+         * Assert if a job was batched based on a truth-test callback.
+         *
+         * @param string|\Closure $command
+         * @param callable|array<string, mixed>|int|null $callback
+         * @return void
+         * @static
+         */
+        public static function assertBatchedJob($command, $callback = null)
+        {
+            /** @var \Illuminate\Support\Testing\Fakes\BusFake $instance */
+            $instance->assertBatchedJob($command, $callback);
+        }
+
+        /**
          * Assert the number of batches that have been dispatched.
          *
          * @param int $count
@@ -4379,7 +4334,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get all of the jobs dispatched synchronously matching a truth-test callback.
          *
-         * @param string $command
          * @param callable|array<string, mixed>|null $callback
          * @return \Illuminate\Support\Collection
          * @static
@@ -4393,7 +4347,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get all of the jobs dispatched after the response was sent matching a truth-test callback.
          *
-         * @param string $command
          * @param callable|array<string, mixed>|null $callback
          * @return \Illuminate\Support\Collection
          * @static
@@ -4415,6 +4368,20 @@ namespace Illuminate\Support\Facades {
         {
             /** @var \Illuminate\Support\Testing\Fakes\BusFake $instance */
             return $instance->batched($callback);
+        }
+
+        /**
+         * Get all of the batched jobs, including chained jobs, matching a truth-test callback.
+         *
+         * @param string $command
+         * @param callable|array<string, mixed>|null $callback
+         * @return \Illuminate\Support\Collection
+         * @static
+         */
+        public static function batchedJobs($command, $callback = null)
+        {
+            /** @var \Illuminate\Support\Testing\Fakes\BusFake $instance */
+            return $instance->batchedJobs($command, $callback);
         }
 
         /**
@@ -4472,7 +4439,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Record the fake pending batch dispatch.
          *
-         * @param \Illuminate\Bus\PendingBatch $pendingBatch
          * @return \Illuminate\Bus\Batch
          * @static
          */
@@ -4485,7 +4451,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Specify if commands should be serialized and restored when being batched.
          *
-         * @param bool $serializeAndRestore
          * @return \Illuminate\Support\Testing\Fakes\BusFake
          * @static
          */
@@ -4569,7 +4534,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Build a cache repository with the given configuration.
          *
-         * @param array $config
          * @return \Illuminate\Cache\Repository
          * @throws \InvalidArgumentException
          * @static
@@ -4583,8 +4547,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new cache repository with the given implementation.
          *
-         * @param \Illuminate\Contracts\Cache\Store $store
-         * @param array $config
          * @return \Illuminate\Cache\Repository
          * @static
          */
@@ -4661,7 +4623,6 @@ namespace Illuminate\Support\Facades {
          * Register a custom driver creator Closure.
          *
          * @param string $driver
-         * @param \Closure $callback
          * @param-closure-this $this  $callback
          * @return \Illuminate\Cache\CacheManager
          * @static
@@ -4688,14 +4649,12 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a callback to be invoked when an unserializable class is encountered.
          *
-         * @param callable|null $callback
-         * @return void
          * @static
          */
         public static function handleUnserializableClassUsing($callback)
         {
             /** @var \Illuminate\Cache\CacheManager $instance */
-            $instance->handleUnserializableClassUsing($callback);
+            return $instance->handleUnserializableClassUsing($callback);
         }
 
         /**
@@ -5400,16 +5359,28 @@ namespace Illuminate\Support\Facades {
         }
 
         /**
-         * Store multiple items in the cache indefinitely with one upsert per chunk.
+         * Retrieve multiple items using a pipeline of individual reads.
          *
-         * @param array $values
+         * @return array
+         * @internal
+         * @static
+         */
+        public static function manyViaPipeline($keys)
+        {
+            /** @var \Illuminate\Cache\RedisStore $instance */
+            return $instance->manyViaPipeline($keys);
+        }
+
+        /**
+         * Store multiple items in the cache indefinitely using a pipeline of individual writes.
+         *
          * @return array<array-key, bool>
          * @internal
          * @static
          */
         public static function foreverMany($values)
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             return $instance->foreverMany($values);
         }
 
@@ -5424,7 +5395,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function lock($name, $seconds = 0, $owner = null)
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             return $instance->lock($name, $seconds, $owner);
         }
 
@@ -5438,35 +5409,21 @@ namespace Illuminate\Support\Facades {
          */
         public static function restoreLock($name, $owner)
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             return $instance->restoreLock($name, $owner);
         }
 
         /**
-         * Remove multiple items from the cache with one query per chunk.
+         * Remove multiple items from the cache using a pipeline of individual deletes.
          *
-         * @param array $keys
          * @return list<bool>
          * @internal
          * @static
          */
         public static function forgetManyKeys($keys)
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             return $instance->forgetManyKeys($keys);
-        }
-
-        /**
-         * Remove an item from the cache if it is expired.
-         *
-         * @param string $key
-         * @return bool
-         * @static
-         */
-        public static function forgetIfExpired($key)
-        {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
-            return $instance->forgetIfExpired($key);
         }
 
         /**
@@ -5477,58 +5434,82 @@ namespace Illuminate\Support\Facades {
          */
         public static function flush()
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             return $instance->flush();
         }
 
         /**
-         * Get the underlying database connection.
+         * Remove all expired tag set entries.
          *
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return void
          * @static
          */
-        public static function getConnection()
+        public static function flushStaleTags()
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
-            return $instance->getConnection();
+            /** @var \Illuminate\Cache\RedisStore $instance */
+            $instance->flushStaleTags();
         }
 
         /**
-         * Set the underlying database connection.
+         * Get the Redis connection instance.
          *
-         * @param \Illuminate\Database\ConnectionInterface $connection
-         * @return \Illuminate\Cache\DatabaseStore
+         * @return \Illuminate\Redis\Connections\Connection
+         * @static
+         */
+        public static function connection()
+        {
+            /** @var \Illuminate\Cache\RedisStore $instance */
+            return $instance->connection();
+        }
+
+        /**
+         * Get the Redis connection instance that should be used to manage locks.
+         *
+         * @return \Illuminate\Redis\Connections\Connection
+         * @static
+         */
+        public static function lockConnection()
+        {
+            /** @var \Illuminate\Cache\RedisStore $instance */
+            return $instance->lockConnection();
+        }
+
+        /**
+         * Specify the name of the connection that should be used to store data.
+         *
+         * @param string $connection
+         * @return void
          * @static
          */
         public static function setConnection($connection)
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
-            return $instance->setConnection($connection);
+            /** @var \Illuminate\Cache\RedisStore $instance */
+            $instance->setConnection($connection);
         }
 
         /**
-         * Get the connection used to manage locks.
+         * Specify the name of the connection that should be used to manage locks.
          *
-         * @return \Illuminate\Database\SQLiteConnection|null
-         * @static
-         */
-        public static function getLockConnection()
-        {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
-            return $instance->getLockConnection();
-        }
-
-        /**
-         * Specify the connection that should be used to manage locks.
-         *
-         * @param \Illuminate\Database\ConnectionInterface $connection
-         * @return \Illuminate\Cache\DatabaseStore
+         * @param string $connection
+         * @return \Illuminate\Cache\RedisStore
          * @static
          */
         public static function setLockConnection($connection)
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             return $instance->setLockConnection($connection);
+        }
+
+        /**
+         * Get the Redis database instance.
+         *
+         * @return \Illuminate\Contracts\Redis\Factory
+         * @static
+         */
+        public static function getRedis()
+        {
+            /** @var \Illuminate\Cache\RedisStore $instance */
+            return $instance->getRedis();
         }
 
         /**
@@ -5539,7 +5520,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function getPrefix()
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             return $instance->getPrefix();
         }
 
@@ -5552,19 +5533,18 @@ namespace Illuminate\Support\Facades {
          */
         public static function setPrefix($prefix)
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             $instance->setPrefix($prefix);
         }
 
         /**
          * Determine if the lock store is separate from the cache store.
          *
-         * @return bool
          * @static
          */
         public static function hasSeparateLockStore()
         {
-            /** @var \Illuminate\Cache\DatabaseStore $instance */
+            /** @var \Illuminate\Cache\RedisStore $instance */
             return $instance->hasSeparateLockStore();
         }
 
@@ -5709,7 +5689,6 @@ namespace Illuminate\Support\Facades {
          * Register a custom instance creator Closure.
          *
          * @param string $name
-         * @param \Closure $callback
          * @param-closure-this $this  $callback
          * @return \Illuminate\Concurrency\ConcurrencyManager
          * @static
@@ -5783,9 +5762,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the specified string configuration value.
          *
-         * @param string $key
          * @param (\Closure():(string|null))|string|null $default
-         * @return string
          * @throws \InvalidArgumentException
          * @static
          */
@@ -5798,9 +5775,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the specified integer configuration value.
          *
-         * @param string $key
          * @param (\Closure():(int|null))|int|null $default
-         * @return int
          * @throws \InvalidArgumentException
          * @static
          */
@@ -5813,9 +5788,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the specified float configuration value.
          *
-         * @param string $key
          * @param (\Closure():(float|null))|float|null $default
-         * @return float
          * @throws \InvalidArgumentException
          * @static
          */
@@ -5828,9 +5801,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the specified boolean configuration value.
          *
-         * @param string $key
          * @param (\Closure():(bool|null))|bool|null $default
-         * @return bool
          * @throws \InvalidArgumentException
          * @static
          */
@@ -5843,7 +5814,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the specified array configuration value.
          *
-         * @param string $key
          * @param (\Closure():(array<array-key, mixed>|null))|array<array-key, mixed>|null $default
          * @return array<array-key, mixed>
          * @throws \InvalidArgumentException
@@ -5858,7 +5828,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the specified array configuration value as a collection.
          *
-         * @param string $key
          * @param (\Closure():(array<array-key, mixed>|null))|array<array-key, mixed>|null $default
          * @return Collection<array-key, mixed>
          * @static
@@ -5927,7 +5896,6 @@ namespace Illuminate\Support\Facades {
          * Determine if the given configuration option exists.
          *
          * @param string $offset
-         * @return bool
          * @static
          */
         public static function offsetExists($offset)
@@ -5940,7 +5908,6 @@ namespace Illuminate\Support\Facades {
          * Get a configuration option.
          *
          * @param string $offset
-         * @return mixed
          * @static
          */
         public static function offsetGet($offset)
@@ -5954,26 +5921,24 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $offset
          * @param mixed $value
-         * @return void
          * @static
          */
         public static function offsetSet($offset, $value)
         {
             /** @var \Illuminate\Config\Repository $instance */
-            $instance->offsetSet($offset, $value);
+            return $instance->offsetSet($offset, $value);
         }
 
         /**
          * Unset a configuration option.
          *
          * @param string $offset
-         * @return void
          * @static
          */
         public static function offsetUnset($offset)
         {
             /** @var \Illuminate\Config\Repository $instance */
-            $instance->offsetUnset($offset);
+            return $instance->offsetUnset($offset);
         }
 
         /**
@@ -6387,8 +6352,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Increment a context counter.
          *
-         * @param string $key
-         * @param int $amount
          * @return \Illuminate\Log\Context\Repository
          * @static
          */
@@ -6401,8 +6364,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Decrement a context counter.
          *
-         * @param string $key
-         * @param int $amount
          * @return \Illuminate\Log\Context\Repository
          * @static
          */
@@ -6415,10 +6376,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the given value is in the given stack.
          *
-         * @param string $key
-         * @param mixed $value
-         * @param bool $strict
-         * @return bool
          * @throws \RuntimeException
          * @static
          */
@@ -6431,10 +6388,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the given value is in the given hidden stack.
          *
-         * @param string $key
-         * @param mixed $value
-         * @param bool $strict
-         * @return bool
          * @throws \RuntimeException
          * @static
          */
@@ -7013,7 +6966,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the previous / legacy encryption keys that should be utilized if decryption fails.
          *
-         * @param array $keys
          * @return \Illuminate\Encryption\Encrypter
          * @throws \RuntimeException
          * @static
@@ -7148,7 +7100,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Execute the given callable on each date creation.
          *
-         * @param callable $callable
          * @return void
          * @static
          */
@@ -7202,8 +7153,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Build a database connection instance from the given configuration.
          *
-         * @param array $config
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function build($config)
@@ -7215,7 +7165,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Calculate the dynamic connection name for an on-demand connection based on its configuration.
          *
-         * @param array $config
          * @return string
          * @static
          */
@@ -7227,10 +7176,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Get a database connection instance from the given configuration.
          *
-         * @param \UnitEnum|string $name
-         * @param array $config
-         * @param bool $force
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @throws \RuntimeException
          * @static
          */
@@ -7347,7 +7293,6 @@ namespace Illuminate\Support\Facades {
          * Register an extension connection resolver.
          *
          * @param string $name
-         * @param callable $resolver
          * @return void
          * @static
          */
@@ -7385,7 +7330,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the database reconnector callback.
          *
-         * @param callable $reconnector
          * @return void
          * @static
          */
@@ -7482,33 +7426,47 @@ namespace Illuminate\Support\Facades {
          */
         public static function getDriverTitle()
         {
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getDriverTitle();
+        }
+
+        /**
+         * Execute a Closure within a transaction.
+         *
+         * @template TReturn
+         * @param (\Closure(static): TReturn) $callback
+         * @param int $attempts
+         * @return TReturn
+         * @throws \Throwable
+         * @static
+         */
+        public static function transaction($callback, $attempts = 1)
+        {
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
+            return $instance->transaction($callback, $attempts);
         }
 
         /**
          * Get a schema builder instance for the connection.
          *
-         * @return \Illuminate\Database\Schema\SQLiteBuilder
+         * @return \Illuminate\Database\Schema\SqlServerBuilder
          * @static
          */
         public static function getSchemaBuilder()
         {
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getSchemaBuilder();
         }
 
         /**
          * Get the schema state for the connection.
          *
-         * @param \Illuminate\Filesystem\Filesystem|null $files
-         * @param callable|null $processFactory
          * @throws \RuntimeException
          * @static
          */
         public static function getSchemaState($files = null, $processFactory = null)
         {
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getSchemaState($files, $processFactory);
         }
 
@@ -7521,7 +7479,7 @@ namespace Illuminate\Support\Facades {
         public static function useDefaultQueryGrammar()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->useDefaultQueryGrammar();
         }
 
@@ -7534,7 +7492,7 @@ namespace Illuminate\Support\Facades {
         public static function useDefaultSchemaGrammar()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->useDefaultSchemaGrammar();
         }
 
@@ -7547,7 +7505,7 @@ namespace Illuminate\Support\Facades {
         public static function useDefaultPostProcessor()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->useDefaultPostProcessor();
         }
 
@@ -7562,7 +7520,7 @@ namespace Illuminate\Support\Facades {
         public static function table($table, $as = null)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->table($table, $as);
         }
 
@@ -7575,7 +7533,7 @@ namespace Illuminate\Support\Facades {
         public static function query()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->query();
         }
 
@@ -7591,7 +7549,7 @@ namespace Illuminate\Support\Facades {
         public static function selectOne($query, $bindings = [], $useReadPdo = true)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->selectOne($query, $bindings, $useReadPdo);
         }
 
@@ -7608,7 +7566,7 @@ namespace Illuminate\Support\Facades {
         public static function scalar($query, $bindings = [], $useReadPdo = true)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->scalar($query, $bindings, $useReadPdo);
         }
 
@@ -7623,7 +7581,7 @@ namespace Illuminate\Support\Facades {
         public static function selectFromWriteConnection($query, $bindings = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->selectFromWriteConnection($query, $bindings);
         }
 
@@ -7633,14 +7591,13 @@ namespace Illuminate\Support\Facades {
          * @param string $query
          * @param array $bindings
          * @param bool $useReadPdo
-         * @param array $fetchUsing
          * @return array
          * @static
          */
         public static function select($query, $bindings = [], $useReadPdo = true, $fetchUsing = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->select($query, $bindings, $useReadPdo, $fetchUsing);
         }
 
@@ -7650,14 +7607,13 @@ namespace Illuminate\Support\Facades {
          * @param string $query
          * @param array $bindings
          * @param bool $useReadPdo
-         * @param array $fetchUsing
          * @return array
          * @static
          */
         public static function selectResultSets($query, $bindings = [], $useReadPdo = true, $fetchUsing = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->selectResultSets($query, $bindings, $useReadPdo, $fetchUsing);
         }
 
@@ -7667,14 +7623,13 @@ namespace Illuminate\Support\Facades {
          * @param string $query
          * @param array $bindings
          * @param bool $useReadPdo
-         * @param array $fetchUsing
          * @return \Generator<int, \stdClass>
          * @static
          */
         public static function cursor($query, $bindings = [], $useReadPdo = true, $fetchUsing = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->cursor($query, $bindings, $useReadPdo, $fetchUsing);
         }
 
@@ -7689,7 +7644,7 @@ namespace Illuminate\Support\Facades {
         public static function insert($query, $bindings = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->insert($query, $bindings);
         }
 
@@ -7704,7 +7659,7 @@ namespace Illuminate\Support\Facades {
         public static function update($query, $bindings = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->update($query, $bindings);
         }
 
@@ -7719,7 +7674,7 @@ namespace Illuminate\Support\Facades {
         public static function delete($query, $bindings = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->delete($query, $bindings);
         }
 
@@ -7734,7 +7689,7 @@ namespace Illuminate\Support\Facades {
         public static function statement($query, $bindings = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->statement($query, $bindings);
         }
 
@@ -7749,7 +7704,7 @@ namespace Illuminate\Support\Facades {
         public static function affectingStatement($query, $bindings = [])
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->affectingStatement($query, $bindings);
         }
 
@@ -7763,7 +7718,7 @@ namespace Illuminate\Support\Facades {
         public static function unprepared($query)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->unprepared($query);
         }
 
@@ -7776,7 +7731,7 @@ namespace Illuminate\Support\Facades {
         public static function threadCount()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->threadCount();
         }
 
@@ -7790,7 +7745,7 @@ namespace Illuminate\Support\Facades {
         public static function pretend($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->pretend($callback);
         }
 
@@ -7805,7 +7760,7 @@ namespace Illuminate\Support\Facades {
         public static function withoutPretending($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->withoutPretending($callback);
         }
 
@@ -7820,21 +7775,20 @@ namespace Illuminate\Support\Facades {
         public static function bindValues($statement, $bindings)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->bindValues($statement, $bindings);
         }
 
         /**
          * Prepare the query bindings for execution.
          *
-         * @param array $bindings
          * @return array
          * @static
          */
         public static function prepareBindings($bindings)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->prepareBindings($bindings);
         }
 
@@ -7850,7 +7804,7 @@ namespace Illuminate\Support\Facades {
         public static function logQuery($query, $bindings, $time = null)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->logQuery($query, $bindings, $time);
         }
 
@@ -7865,7 +7819,7 @@ namespace Illuminate\Support\Facades {
         public static function whenQueryingForLongerThan($threshold, $handler)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->whenQueryingForLongerThan($threshold, $handler);
         }
 
@@ -7878,7 +7832,7 @@ namespace Illuminate\Support\Facades {
         public static function allowQueryDurationHandlersToRunAgain()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->allowQueryDurationHandlersToRunAgain();
         }
 
@@ -7891,7 +7845,7 @@ namespace Illuminate\Support\Facades {
         public static function totalQueryDuration()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->totalQueryDuration();
         }
 
@@ -7904,7 +7858,7 @@ namespace Illuminate\Support\Facades {
         public static function resetTotalQueryDuration()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->resetTotalQueryDuration();
         }
 
@@ -7919,7 +7873,7 @@ namespace Illuminate\Support\Facades {
         public static function whenTransactionRunsLongerThan($threshold, $handler)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->whenTransactionRunsLongerThan($threshold, $handler);
         }
 
@@ -7932,35 +7886,33 @@ namespace Illuminate\Support\Facades {
         public static function reconnectIfMissingConnection()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->reconnectIfMissingConnection();
         }
 
         /**
          * Register a hook to be run just before a database transaction is started.
          *
-         * @param \Closure $callback
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function beforeStartingTransaction($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->beforeStartingTransaction($callback);
         }
 
         /**
          * Register a hook to be run just before a database query is executed.
          *
-         * @param \Closure $callback
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function beforeExecuting($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->beforeExecuting($callback);
         }
 
@@ -7974,7 +7926,7 @@ namespace Illuminate\Support\Facades {
         public static function listen($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->listen($callback);
         }
 
@@ -7988,7 +7940,7 @@ namespace Illuminate\Support\Facades {
         public static function raw($value)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->raw($value);
         }
 
@@ -8004,7 +7956,7 @@ namespace Illuminate\Support\Facades {
         public static function escape($value, $binary = false)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->escape($value, $binary);
         }
 
@@ -8017,7 +7969,7 @@ namespace Illuminate\Support\Facades {
         public static function hasModifiedRecords()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->hasModifiedRecords();
         }
 
@@ -8031,21 +7983,20 @@ namespace Illuminate\Support\Facades {
         public static function recordsHaveBeenModified($value = true)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->recordsHaveBeenModified($value);
         }
 
         /**
          * Set the record modification state.
          *
-         * @param bool $value
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setRecordModificationState($value)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setRecordModificationState($value);
         }
 
@@ -8058,7 +8009,7 @@ namespace Illuminate\Support\Facades {
         public static function forgetRecordModificationState()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->forgetRecordModificationState();
         }
 
@@ -8073,7 +8024,7 @@ namespace Illuminate\Support\Facades {
         public static function withoutAffectingStickiness($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->withoutAffectingStickiness($callback);
         }
 
@@ -8081,13 +8032,13 @@ namespace Illuminate\Support\Facades {
          * Indicate that the connection should use the write PDO connection for reads.
          *
          * @param bool $value
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function useWriteConnectionWhenReading($value = true)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->useWriteConnectionWhenReading($value);
         }
 
@@ -8102,8 +8053,23 @@ namespace Illuminate\Support\Facades {
         public static function usingWritePdo($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->usingWritePdo($callback);
+        }
+
+        /**
+         * Execute the given callback using the read PDO connection for reads, even if the connection is sticky.
+         *
+         * @template TReturn
+         * @param (\Closure($this): TReturn) $callback
+         * @return TReturn
+         * @static
+         */
+        public static function usingReadPdo($callback)
+        {
+            //Method inherited from \Illuminate\Database\Connection 
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
+            return $instance->usingReadPdo($callback);
         }
 
         /**
@@ -8115,7 +8081,7 @@ namespace Illuminate\Support\Facades {
         public static function getPdo()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getPdo();
         }
 
@@ -8128,7 +8094,7 @@ namespace Illuminate\Support\Facades {
         public static function getRawPdo()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getRawPdo();
         }
 
@@ -8141,7 +8107,7 @@ namespace Illuminate\Support\Facades {
         public static function getReadPdo()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getReadPdo();
         }
 
@@ -8154,7 +8120,7 @@ namespace Illuminate\Support\Facades {
         public static function getRawReadPdo()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getRawReadPdo();
         }
 
@@ -8167,7 +8133,7 @@ namespace Illuminate\Support\Facades {
         public static function getDirectPdo()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getDirectPdo();
         }
 
@@ -8180,7 +8146,7 @@ namespace Illuminate\Support\Facades {
         public static function getRawDirectPdo()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getRawDirectPdo();
         }
 
@@ -8188,13 +8154,13 @@ namespace Illuminate\Support\Facades {
          * Set the PDO connection.
          *
          * @param \PDO|\Closure|null $pdo
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setPdo($pdo)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setPdo($pdo);
         }
 
@@ -8202,27 +8168,26 @@ namespace Illuminate\Support\Facades {
          * Set the PDO connection used for reading.
          *
          * @param \PDO|\Closure|null $pdo
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setReadPdo($pdo)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setReadPdo($pdo);
         }
 
         /**
          * Set the read PDO connection configuration.
          *
-         * @param array $config
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setReadPdoConfig($config)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setReadPdoConfig($config);
         }
 
@@ -8230,27 +8195,26 @@ namespace Illuminate\Support\Facades {
          * Set the PDO connection used for direct connections.
          *
          * @param \PDO|\Closure|null $pdo
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setDirectPdo($pdo)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setDirectPdo($pdo);
         }
 
         /**
          * Set the direct PDO connection configuration.
          *
-         * @param array $config
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setDirectPdoConfig($config)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setDirectPdoConfig($config);
         }
 
@@ -8263,7 +8227,7 @@ namespace Illuminate\Support\Facades {
         public static function getDirectPdoConfig()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getDirectPdoConfig();
         }
 
@@ -8276,7 +8240,7 @@ namespace Illuminate\Support\Facades {
         public static function hasDirectConnection()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->hasDirectConnection();
         }
 
@@ -8289,7 +8253,7 @@ namespace Illuminate\Support\Facades {
         public static function getName()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getName();
         }
 
@@ -8302,7 +8266,7 @@ namespace Illuminate\Support\Facades {
         public static function getNameWithReadWriteType()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getNameWithReadWriteType();
         }
 
@@ -8316,7 +8280,7 @@ namespace Illuminate\Support\Facades {
         public static function getConfig($option = null)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getConfig($option);
         }
 
@@ -8329,7 +8293,7 @@ namespace Illuminate\Support\Facades {
         public static function getDriverName()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getDriverName();
         }
 
@@ -8342,21 +8306,20 @@ namespace Illuminate\Support\Facades {
         public static function getQueryGrammar()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getQueryGrammar();
         }
 
         /**
          * Set the query grammar used by the connection.
          *
-         * @param \Illuminate\Database\Query\Grammars\Grammar $grammar
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setQueryGrammar($grammar)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setQueryGrammar($grammar);
         }
 
@@ -8369,21 +8332,20 @@ namespace Illuminate\Support\Facades {
         public static function getSchemaGrammar()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getSchemaGrammar();
         }
 
         /**
          * Set the schema grammar used by the connection.
          *
-         * @param \Illuminate\Database\Schema\Grammars\Grammar $grammar
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setSchemaGrammar($grammar)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setSchemaGrammar($grammar);
         }
 
@@ -8396,21 +8358,20 @@ namespace Illuminate\Support\Facades {
         public static function getPostProcessor()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getPostProcessor();
         }
 
         /**
          * Set the query post processor used by the connection.
          *
-         * @param \Illuminate\Database\Query\Processors\Processor $processor
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setPostProcessor($processor)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setPostProcessor($processor);
         }
 
@@ -8423,21 +8384,20 @@ namespace Illuminate\Support\Facades {
         public static function getEventDispatcher()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getEventDispatcher();
         }
 
         /**
          * Set the event dispatcher instance on the connection.
          *
-         * @param \Illuminate\Contracts\Events\Dispatcher $events
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setEventDispatcher($events)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setEventDispatcher($events);
         }
 
@@ -8450,7 +8410,7 @@ namespace Illuminate\Support\Facades {
         public static function unsetEventDispatcher()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->unsetEventDispatcher();
         }
 
@@ -8458,13 +8418,13 @@ namespace Illuminate\Support\Facades {
          * Set the transaction manager instance on the connection.
          *
          * @param \Illuminate\Database\DatabaseTransactionsManager $manager
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setTransactionManager($manager)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setTransactionManager($manager);
         }
 
@@ -8477,7 +8437,7 @@ namespace Illuminate\Support\Facades {
         public static function unsetTransactionManager()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->unsetTransactionManager();
         }
 
@@ -8490,7 +8450,7 @@ namespace Illuminate\Support\Facades {
         public static function pretending()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->pretending();
         }
 
@@ -8503,7 +8463,7 @@ namespace Illuminate\Support\Facades {
         public static function getQueryLog()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getQueryLog();
         }
 
@@ -8516,7 +8476,7 @@ namespace Illuminate\Support\Facades {
         public static function getRawQueryLog()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getRawQueryLog();
         }
 
@@ -8529,7 +8489,7 @@ namespace Illuminate\Support\Facades {
         public static function flushQueryLog()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->flushQueryLog();
         }
 
@@ -8542,7 +8502,7 @@ namespace Illuminate\Support\Facades {
         public static function enableQueryLog()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->enableQueryLog();
         }
 
@@ -8555,7 +8515,7 @@ namespace Illuminate\Support\Facades {
         public static function disableQueryLog()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->disableQueryLog();
         }
 
@@ -8568,7 +8528,7 @@ namespace Illuminate\Support\Facades {
         public static function logging()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->logging();
         }
 
@@ -8581,7 +8541,7 @@ namespace Illuminate\Support\Facades {
         public static function getDatabaseName()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getDatabaseName();
         }
 
@@ -8589,13 +8549,13 @@ namespace Illuminate\Support\Facades {
          * Set the name of the connected database.
          *
          * @param string $database
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setDatabaseName($database)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setDatabaseName($database);
         }
 
@@ -8603,13 +8563,13 @@ namespace Illuminate\Support\Facades {
          * Set the read / write type of the connection.
          *
          * @param string|null $readWriteType
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setReadWriteType($readWriteType)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setReadWriteType($readWriteType);
         }
 
@@ -8622,7 +8582,7 @@ namespace Illuminate\Support\Facades {
         public static function getTablePrefix()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getTablePrefix();
         }
 
@@ -8630,13 +8590,13 @@ namespace Illuminate\Support\Facades {
          * Set the table prefix in use by the connection.
          *
          * @param string $prefix
-         * @return \Illuminate\Database\SQLiteConnection
+         * @return \Illuminate\Database\SqlServerConnection
          * @static
          */
         public static function setTablePrefix($prefix)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->setTablePrefix($prefix);
         }
 
@@ -8651,20 +8611,19 @@ namespace Illuminate\Support\Facades {
         public static function withoutTablePrefix($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->withoutTablePrefix($callback);
         }
 
         /**
          * Get the server version for the connection.
          *
-         * @return string
          * @static
          */
         public static function getServerVersion()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getServerVersion();
         }
 
@@ -8678,7 +8637,7 @@ namespace Illuminate\Support\Facades {
         public static function getLastCommitId()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->getLastCommitId();
         }
 
@@ -8693,15 +8652,13 @@ namespace Illuminate\Support\Facades {
         public static function mergeCommitIds($values)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->mergeCommitIds($values);
         }
 
         /**
          * Determine if the given commit ID has been applied.
          *
-         * @param string $value
-         * @param int $wait
          * @return bool
          * @throws \RuntimeException
          * @static
@@ -8709,7 +8666,7 @@ namespace Illuminate\Support\Facades {
         public static function hasCommitId($value, $wait = 0)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->hasCommitId($value, $wait);
         }
 
@@ -8717,14 +8674,13 @@ namespace Illuminate\Support\Facades {
          * Register a connection resolver.
          *
          * @param string $driver
-         * @param \Closure $callback
          * @return void
          * @static
          */
         public static function resolverFor($driver, $callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            \Illuminate\Database\SQLiteConnection::resolverFor($driver, $callback);
+            \Illuminate\Database\SqlServerConnection::resolverFor($driver, $callback);
         }
 
         /**
@@ -8737,24 +8693,7 @@ namespace Illuminate\Support\Facades {
         public static function getResolver($driver)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            return \Illuminate\Database\SQLiteConnection::getResolver($driver);
-        }
-
-        /**
-         * @template TReturn of mixed
-         *
-         * Execute a Closure within a transaction.
-         * @param (\Closure(static): TReturn) $callback
-         * @param int $attempts
-         * @return TReturn
-         * @throws \Throwable
-         * @static
-         */
-        public static function transaction($callback, $attempts = 1)
-        {
-            //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
-            return $instance->transaction($callback, $attempts);
+            return \Illuminate\Database\SqlServerConnection::getResolver($driver);
         }
 
         /**
@@ -8767,7 +8706,7 @@ namespace Illuminate\Support\Facades {
         public static function beginTransaction()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->beginTransaction();
         }
 
@@ -8781,7 +8720,7 @@ namespace Illuminate\Support\Facades {
         public static function commit()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->commit();
         }
 
@@ -8796,7 +8735,7 @@ namespace Illuminate\Support\Facades {
         public static function rollBack($toLevel = null)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->rollBack($toLevel);
         }
 
@@ -8809,7 +8748,7 @@ namespace Illuminate\Support\Facades {
         public static function transactionLevel()
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             return $instance->transactionLevel();
         }
 
@@ -8824,7 +8763,7 @@ namespace Illuminate\Support\Facades {
         public static function afterCommit($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->afterCommit($callback);
         }
 
@@ -8839,7 +8778,7 @@ namespace Illuminate\Support\Facades {
         public static function afterRollBack($callback)
         {
             //Method inherited from \Illuminate\Database\Connection 
-            /** @var \Illuminate\Database\SQLiteConnection $instance */
+            /** @var \Illuminate\Database\SqlServerConnection $instance */
             $instance->afterRollBack($callback);
         }
 
@@ -9366,7 +9305,6 @@ namespace Illuminate\Support\Facades {
          * Get the returned value of a file.
          *
          * @param string $path
-         * @param array $data
          * @return mixed
          * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
          * @static
@@ -9381,7 +9319,6 @@ namespace Illuminate\Support\Facades {
          * Require the given file once.
          *
          * @param string $path
-         * @param array $data
          * @return mixed
          * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
          * @static
@@ -9834,7 +9771,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get all the directories within a given directory (recursive).
          *
-         * @return array
          * @static
          */
         public static function allDirectories($directory)
@@ -10101,7 +10037,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $name
          * @param string $class
-         * @param array|null $abilities
          * @return \Illuminate\Auth\Access\Gate
          * @static
          */
@@ -10128,7 +10063,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a callback to run before all Gate checks.
          *
-         * @param callable $callback
          * @return \Illuminate\Auth\Access\Gate
          * @static
          */
@@ -10141,7 +10075,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a callback to run after all Gate checks.
          *
-         * @param callable $callback
          * @return \Illuminate\Auth\Access\Gate
          * @static
          */
@@ -10281,7 +10214,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Specify a callback to be used to guess policy names.
          *
-         * @param callable $callback
          * @return \Illuminate\Auth\Access\Gate
          * @static
          */
@@ -10345,7 +10277,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the default denial response for gates and policies.
          *
-         * @param \Illuminate\Auth\Access\Response $response
          * @return \Illuminate\Auth\Access\Gate
          * @static
          */
@@ -10358,7 +10289,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the container instance used by the gate.
          *
-         * @param \Illuminate\Contracts\Container\Container $container
          * @return \Illuminate\Auth\Access\Gate
          * @static
          */
@@ -10456,7 +10386,6 @@ namespace Illuminate\Support\Facades {
          * Hash the given value.
          *
          * @param string $value
-         * @param array $options
          * @return string
          * @static
          */
@@ -10471,7 +10400,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $value
          * @param string $hashedValue
-         * @param array $options
          * @return bool
          * @static
          */
@@ -10485,7 +10413,6 @@ namespace Illuminate\Support\Facades {
          * Check if the given hash has been hashed using the given options.
          *
          * @param string $hashedValue
-         * @param array $options
          * @return bool
          * @static
          */
@@ -10593,7 +10520,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the container instance used by the manager.
          *
-         * @param \Illuminate\Contracts\Container\Container $container
          * @return \Illuminate\Hashing\HashManager
          * @static
          */
@@ -10678,7 +10604,7 @@ namespace Illuminate\Support\Facades {
      * @method static \Closure buildStubHandler()
      * @method static \Psr\Http\Message\RequestInterface runBeforeSendingCallbacks(\Psr\Http\Message\RequestInterface $request, array $options)
      * @method static array mergeOptions(array ...$options)
-     * @method static \Illuminate\Http\Client\PendingRequest stub(callable $callback)
+     * @method static \Illuminate\Http\Client\PendingRequest stub(callable|array|\Illuminate\Support\Collection $callback)
      * @method static bool isAllowedRequestUrl(string $url)
      * @method static \Illuminate\Http\Client\PendingRequest async(bool $async = true)
      * @method static \GuzzleHttp\Promise\PromiseInterface|null getPromise()
@@ -10816,7 +10742,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get an invokable object that returns a sequence of responses in order for use during stubbing.
          *
-         * @param array $responses
          * @return \Illuminate\Http\Client\ResponseSequence
          * @static
          */
@@ -11287,7 +11212,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the container instance used by the manager.
          *
-         * @param \Illuminate\Contracts\Container\Container $container
          * @return \Illuminate\Image\ImageManager
          * @static
          */
@@ -11349,7 +11273,6 @@ namespace Illuminate\Support\Facades {
          * Get the translation for the given key.
          *
          * @param string $key
-         * @param array $replace
          * @param string|null $locale
          * @param bool $fallback
          * @return string|array
@@ -11391,7 +11314,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $key
          * @param \Countable|int|float|array $number
-         * @param array $replace
          * @param string|null $locale
          * @return string
          * @static
@@ -11405,7 +11327,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Add translation lines to the given locale.
          *
-         * @param array $lines
          * @param string $locale
          * @param string $namespace
          * @return void
@@ -11435,7 +11356,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a callback that is responsible for handling missing translation keys.
          *
-         * @param callable|null $callback
          * @return \Illuminate\Translation\Translator
          * @static
          */
@@ -11526,7 +11446,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the message selector instance.
          *
-         * @param \Illuminate\Translation\MessageSelector $selector
          * @return void
          * @static
          */
@@ -11614,7 +11533,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the loaded translation groups.
          *
-         * @param array $loaded
          * @return void
          * @static
          */
@@ -11733,7 +11651,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Build an on-demand log channel.
          *
-         * @param array $config
          * @return \Psr\Log\LoggerInterface
          * @static
          */
@@ -11746,7 +11663,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new, on-demand aggregate logger instance.
          *
-         * @param array $channels
          * @param string|null $channel
          * @return \Psr\Log\LoggerInterface
          * @static
@@ -11786,7 +11702,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Share context across channels and stacks.
          *
-         * @param array $context
          * @return \Illuminate\Log\LogManager
          * @static
          */
@@ -11862,7 +11777,6 @@ namespace Illuminate\Support\Facades {
          * Register a custom driver creator Closure.
          *
          * @param string $driver
-         * @param \Closure $callback
          * @param-closure-this $this  $callback
          * @return \Illuminate\Log\LogManager
          * @static
@@ -11902,14 +11816,12 @@ namespace Illuminate\Support\Facades {
          * System is unusable.
          *
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function emergency($message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->emergency($message, $context);
+            return $instance->emergency($message, $context);
         }
 
         /**
@@ -11919,14 +11831,12 @@ namespace Illuminate\Support\Facades {
          * trigger the SMS alerts and wake you up.
          *
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function alert($message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->alert($message, $context);
+            return $instance->alert($message, $context);
         }
 
         /**
@@ -11935,14 +11845,12 @@ namespace Illuminate\Support\Facades {
          * Example: Application component unavailable, unexpected exception.
          *
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function critical($message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->critical($message, $context);
+            return $instance->critical($message, $context);
         }
 
         /**
@@ -11950,14 +11858,12 @@ namespace Illuminate\Support\Facades {
          * be logged and monitored.
          *
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function error($message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->error($message, $context);
+            return $instance->error($message, $context);
         }
 
         /**
@@ -11967,28 +11873,24 @@ namespace Illuminate\Support\Facades {
          * that are not necessarily wrong.
          *
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function warning($message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->warning($message, $context);
+            return $instance->warning($message, $context);
         }
 
         /**
          * Normal but significant events.
          *
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function notice($message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->notice($message, $context);
+            return $instance->notice($message, $context);
         }
 
         /**
@@ -11997,28 +11899,24 @@ namespace Illuminate\Support\Facades {
          * Example: User logs in, SQL logs.
          *
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function info($message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->info($message, $context);
+            return $instance->info($message, $context);
         }
 
         /**
          * Detailed debug information.
          *
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function debug($message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->debug($message, $context);
+            return $instance->debug($message, $context);
         }
 
         /**
@@ -12026,14 +11924,12 @@ namespace Illuminate\Support\Facades {
          *
          * @param mixed $level
          * @param string|\Stringable $message
-         * @param array $context
-         * @return void
          * @static
          */
         public static function log($level, $message, $context = [])
         {
             /** @var \Illuminate\Log\LogManager $instance */
-            $instance->log($level, $message, $context);
+            return $instance->log($level, $message, $context);
         }
 
         /**
@@ -12110,7 +12006,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new transport instance.
          *
-         * @param array $config
          * @return \Symfony\Component\Mailer\Transport\TransportInterface
          * @throws \InvalidArgumentException
          * @static
@@ -12163,7 +12058,6 @@ namespace Illuminate\Support\Facades {
          * Register a custom transport creator Closure.
          *
          * @param string $driver
-         * @param \Closure $callback
          * @return \Illuminate\Mail\MailManager
          * @static
          */
@@ -12534,7 +12428,6 @@ namespace Illuminate\Support\Facades {
          * Send a new message with only a plain part.
          *
          * @param string $view
-         * @param array $data
          * @param \Closure|string $callback
          * @return void
          * @static
@@ -12549,7 +12442,6 @@ namespace Illuminate\Support\Facades {
          * Send a new message using a view.
          *
          * @param \Illuminate\Contracts\Mail\Mailable|string|array $view
-         * @param array $data
          * @param \Closure|string|null $callback
          * @return mixed|void
          * @static
@@ -12564,7 +12456,6 @@ namespace Illuminate\Support\Facades {
          * Send a new message synchronously using a view.
          *
          * @param \Illuminate\Contracts\Mail\Mailable|string|array $mailable
-         * @param array $data
          * @param \Closure|string|null $callback
          * @return void
          * @static
@@ -12647,6 +12538,40 @@ namespace Illuminate\Support\Facades {
             return $instance->laterOn($queue, $delay, $view);
         }
 
+        /**
+         * Apply the callback if the given "value" is (or resolves to) truthy.
+         *
+         * @template TWhenParameter
+         * @template TWhenReturnType
+         * @param (\Closure($this): TWhenParameter)|TWhenParameter|null $value
+         * @param (callable($this, TWhenParameter): TWhenReturnType)|null $callback
+         * @param (callable($this, TWhenParameter): TWhenReturnType)|null $default
+         * @return $this|TWhenReturnType
+         * @static
+         */
+        public static function when($value = null, $callback = null, $default = null)
+        {
+            /** @var \Illuminate\Support\Testing\Fakes\MailFake $instance */
+            return $instance->when($value, $callback, $default);
+        }
+
+        /**
+         * Apply the callback if the given "value" is (or resolves to) falsy.
+         *
+         * @template TUnlessParameter
+         * @template TUnlessReturnType
+         * @param (\Closure($this): TUnlessParameter)|TUnlessParameter|null $value
+         * @param (callable($this, TUnlessParameter): TUnlessReturnType)|null $callback
+         * @param (callable($this, TUnlessParameter): TUnlessReturnType)|null $default
+         * @return $this|TUnlessReturnType
+         * @static
+         */
+        public static function unless($value = null, $callback = null, $default = null)
+        {
+            /** @var \Illuminate\Support\Testing\Fakes\MailFake $instance */
+            return $instance->unless($value, $callback, $default);
+        }
+
             }
     /**
      * @see \Illuminate\Notifications\ChannelManager
@@ -12672,7 +12597,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param \Illuminate\Support\Collection|mixed $notifiables
          * @param mixed $notification
-         * @param array|null $channels
          * @return void
          * @static
          */
@@ -12913,7 +12837,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the container instance used by the manager.
          *
-         * @param \Illuminate\Contracts\Container\Container $container
          * @return \Illuminate\Notifications\ChannelManager
          * @static
          */
@@ -13125,7 +13048,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Specify if notification should be serialized and restored when being "pushed" to the queue.
          *
-         * @param bool $serializeAndRestore
          * @return \Illuminate\Support\Testing\Fakes\NotificationFake
          * @static
          */
@@ -13210,6 +13132,7 @@ namespace Illuminate\Support\Facades {
      * @method static \Illuminate\Process\PendingProcess input(\Traversable|resource|string|int|float|bool|null $input)
      * @method static \Illuminate\Process\PendingProcess quietly()
      * @method static \Illuminate\Process\PendingProcess tty(bool $tty = true)
+     * @method static \Illuminate\Process\PendingProcess inheritStdio(bool $inheritStdio = true)
      * @method static \Illuminate\Process\PendingProcess options(array $options)
      * @method static \Illuminate\Contracts\Process\ProcessResult run(array|string|null $command = null, callable|null $output = null)
      * @method static \Illuminate\Process\InvokedProcess|\Illuminate\Process\FakeInvokedProcess start(array|string|null $command = null, callable|null $output = null)
@@ -13224,9 +13147,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new fake process response for testing purposes.
          *
-         * @param array|string $output
-         * @param array|string $errorOutput
-         * @param int $exitCode
          * @return \Illuminate\Process\FakeProcessResult
          * @static
          */
@@ -13251,7 +13171,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Begin describing a fake process sequence.
          *
-         * @param array $processes
          * @return \Illuminate\Process\FakeProcessSequence
          * @static
          */
@@ -13264,7 +13183,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Indicate that the process factory should fake processes.
          *
-         * @param \Closure|array|null $callback
          * @return \Illuminate\Process\Factory
          * @static
          */
@@ -13289,7 +13207,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Record the given process if processes should be recorded.
          *
-         * @param \Illuminate\Process\PendingProcess $process
          * @param \Illuminate\Contracts\Process\ProcessResult $result
          * @return \Illuminate\Process\Factory
          * @static
@@ -13303,7 +13220,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Record the given process.
          *
-         * @param \Illuminate\Process\PendingProcess $process
          * @param \Illuminate\Contracts\Process\ProcessResult $result
          * @return \Illuminate\Process\Factory
          * @static
@@ -13317,7 +13233,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Indicate that an exception should be thrown if any process is not faked.
          *
-         * @param bool $prevent
          * @return \Illuminate\Process\Factory
          * @static
          */
@@ -13356,7 +13271,6 @@ namespace Illuminate\Support\Facades {
          * Assert that a process was recorded a given number of times matching a given truth test.
          *
          * @param \Closure|array<array-key, string>|string $callback
-         * @param int $times
          * @return \Illuminate\Process\Factory
          * @static
          */
@@ -13420,7 +13334,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Start defining a pool of processes.
          *
-         * @param callable $callback
          * @return \Illuminate\Process\Pool
          * @static
          */
@@ -13433,7 +13346,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Start defining a series of piped processes.
          *
-         * @param callable|array $callback
          * @return \Illuminate\Contracts\Process\ProcessResult
          * @static
          */
@@ -13446,8 +13358,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Run a pool of processes and wait for them to finish executing.
          *
-         * @param callable $callback
-         * @param callable|null $output
          * @return \Illuminate\Process\ProcessPoolResults
          * @static
          */
@@ -13818,7 +13728,6 @@ namespace Illuminate\Support\Facades {
          * Add a queue connection resolver.
          *
          * @param string $driver
-         * @param \Closure $resolver
          * @return void
          * @static
          */
@@ -13832,7 +13741,6 @@ namespace Illuminate\Support\Facades {
          * Add a queue connection resolver.
          *
          * @param string $driver
-         * @param \Closure $resolver
          * @return void
          * @static
          */
@@ -14382,7 +14290,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $payload
          * @param \UnitEnum|string|null $queue
-         * @param array $options
          * @return mixed
          * @static
          */
@@ -14508,7 +14415,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Specify if jobs should be serialized and restored when being "pushed" to the queue.
          *
-         * @param bool $serializeAndRestore
          * @return \Illuminate\Support\Testing\Fakes\QueueFake
          * @static
          */
@@ -14545,7 +14451,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a callback to be invoked before pushing a job.
          *
-         * @param callable $callback
          * @return \Illuminate\Support\Testing\Fakes\QueueFake
          * @static
          */
@@ -14558,7 +14463,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register a callback to be invoked after pushing a job.
          *
-         * @param callable $callback
          * @return \Illuminate\Support\Testing\Fakes\QueueFake
          * @static
          */
@@ -14594,47 +14498,45 @@ namespace Illuminate\Support\Facades {
         }
 
         /**
-         * Release a reserved job back onto the queue after (n) seconds.
+         * Migrate the delayed jobs that are ready to the regular queue.
          *
-         * @param string $queue
-         * @param \Illuminate\Queue\Jobs\DatabaseJobRecord $job
-         * @param int $delay
-         * @return mixed
+         * @param string $from
+         * @param string $to
+         * @return array
          * @static
          */
-        public static function release($queue, $job, $delay)
+        public static function migrateExpiredJobs($from, $to)
         {
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
-            return $instance->release($queue, $job, $delay);
+            /** @var \Illuminate\Queue\RedisQueue $instance */
+            return $instance->migrateExpiredJobs($from, $to);
         }
 
         /**
          * Delete a reserved job from the queue.
          *
          * @param string $queue
-         * @param string $id
+         * @param \Illuminate\Queue\Jobs\RedisJob $job
          * @return void
-         * @throws \Throwable
          * @static
          */
-        public static function deleteReserved($queue, $id)
+        public static function deleteReserved($queue, $job)
         {
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
-            $instance->deleteReserved($queue, $id);
+            /** @var \Illuminate\Queue\RedisQueue $instance */
+            $instance->deleteReserved($queue, $job);
         }
 
         /**
          * Delete a reserved job from the reserved queue and release it.
          *
          * @param string $queue
-         * @param \Illuminate\Queue\Jobs\DatabaseJob $job
+         * @param \Illuminate\Queue\Jobs\RedisJob $job
          * @param int $delay
          * @return void
          * @static
          */
         public static function deleteAndRelease($queue, $job, $delay)
         {
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             $instance->deleteAndRelease($queue, $job, $delay);
         }
 
@@ -14647,7 +14549,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function clear($queue = null)
         {
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             return $instance->clear($queue);
         }
 
@@ -14660,20 +14562,32 @@ namespace Illuminate\Support\Facades {
          */
         public static function getQueue($queue)
         {
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             return $instance->getQueue($queue);
         }
 
         /**
-         * Get the underlying database instance.
+         * Get the connection for the queue.
          *
-         * @return \Illuminate\Database\Connection
+         * @return \Illuminate\Redis\Connections\Connection
          * @static
          */
-        public static function getDatabase()
+        public static function getConnection()
         {
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
-            return $instance->getDatabase();
+            /** @var \Illuminate\Queue\RedisQueue $instance */
+            return $instance->getConnection();
+        }
+
+        /**
+         * Get the underlying Redis instance.
+         *
+         * @return \Illuminate\Contracts\Redis\Factory
+         * @static
+         */
+        public static function getRedis()
+        {
+            /** @var \Illuminate\Queue\RedisQueue $instance */
+            return $instance->getRedis();
         }
 
         /**
@@ -14686,7 +14600,7 @@ namespace Illuminate\Support\Facades {
         public static function getJobTries($job)
         {
             //Method inherited from \Illuminate\Queue\Queue 
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             return $instance->getJobTries($job);
         }
 
@@ -14700,7 +14614,7 @@ namespace Illuminate\Support\Facades {
         public static function getJobBackoff($job)
         {
             //Method inherited from \Illuminate\Queue\Queue 
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             return $instance->getJobBackoff($job);
         }
 
@@ -14714,7 +14628,7 @@ namespace Illuminate\Support\Facades {
         public static function getJobExpiration($job)
         {
             //Method inherited from \Illuminate\Queue\Queue 
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             return $instance->getJobExpiration($job);
         }
 
@@ -14727,20 +14641,20 @@ namespace Illuminate\Support\Facades {
         public static function getConfig()
         {
             //Method inherited from \Illuminate\Queue\Queue 
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             return $instance->getConfig();
         }
 
         /**
          * Set the queue configuration array.
          *
-         * @return \Illuminate\Queue\DatabaseQueue
+         * @return \Illuminate\Queue\RedisQueue
          * @static
          */
         public static function setConfig($config)
         {
             //Method inherited from \Illuminate\Queue\Queue 
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             return $instance->setConfig($config);
         }
 
@@ -14753,7 +14667,7 @@ namespace Illuminate\Support\Facades {
         public static function getContainer()
         {
             //Method inherited from \Illuminate\Queue\Queue 
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             return $instance->getContainer();
         }
 
@@ -14766,7 +14680,7 @@ namespace Illuminate\Support\Facades {
         public static function setContainer($container)
         {
             //Method inherited from \Illuminate\Queue\Queue 
-            /** @var \Illuminate\Queue\DatabaseQueue $instance */
+            /** @var \Illuminate\Queue\RedisQueue $instance */
             $instance->setContainer($container);
         }
 
@@ -14779,7 +14693,6 @@ namespace Illuminate\Support\Facades {
          * Register a named rate limiter configuration.
          *
          * @param \UnitEnum|string $name
-         * @param \Closure $callback
          * @return \Illuminate\Cache\RateLimiter
          * @static
          */
@@ -14807,7 +14720,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $key
          * @param int $maxAttempts
-         * @param \Closure $callback
          * @param \DateTimeInterface|\DateInterval|int $decaySeconds
          * @return mixed
          * @static
@@ -15057,7 +14969,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new redirect response, while putting the current URL in the session.
          *
-         * @param string $path
+         * @param \Illuminate\Support\Uri|string $path
          * @param int $status
          * @param array $headers
          * @param bool|null $secure
@@ -15089,7 +15001,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new redirect response to the given path.
          *
-         * @param string $path
+         * @param \Illuminate\Support\Uri|string $path
          * @param int $status
          * @param array $headers
          * @param bool|null $secure
@@ -15105,7 +15017,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new redirect response to an external URL (no validation).
          *
-         * @param string $path
+         * @param \Illuminate\Support\Uri|string $path
          * @param int $status
          * @param array $headers
          * @return \Illuminate\Http\RedirectResponse
@@ -15120,7 +15032,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new redirect response to the given HTTPS path.
          *
-         * @param string $path
+         * @param \Illuminate\Support\Uri|string $path
          * @param int $status
          * @param array $headers
          * @return \Illuminate\Http\RedirectResponse
@@ -15390,7 +15302,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the full URL for the request with the added query string parameters.
          *
-         * @param array $query
          * @return string
          * @static
          */
@@ -15637,7 +15548,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Merge new input into the current request's input array.
          *
-         * @param array $input
          * @return \Illuminate\Http\Request
          * @static
          */
@@ -15650,7 +15560,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Merge new input into the request's input, but only when that key is missing from the request.
          *
-         * @param array $input
          * @return \Illuminate\Http\Request
          * @static
          */
@@ -15663,7 +15572,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Replace the input values for the current request.
          *
-         * @param array $input
          * @return \Illuminate\Http\Request
          * @static
          */
@@ -15678,9 +15586,6 @@ namespace Illuminate\Support\Facades {
          *
          * Instead, you may use the "input" method.
          *
-         * @param string $key
-         * @param mixed $default
-         * @return mixed
          * @deprecated use ->input() instead
          * @static
          */
@@ -15805,7 +15710,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the locale for the request instance.
          *
-         * @param string $locale
          * @return void
          * @static
          */
@@ -15818,7 +15722,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the default locale for the request instance.
          *
-         * @param string $locale
          * @return void
          * @static
          */
@@ -15896,7 +15799,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the user resolver callback.
          *
-         * @param \Closure $callback
          * @return \Illuminate\Http\Request
          * @static
          */
@@ -15921,7 +15823,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the route resolver callback.
          *
-         * @param \Closure $callback
          * @return \Illuminate\Http\Request
          * @static
          */
@@ -15934,7 +15835,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get all of the input and files for the request.
          *
-         * @return array
          * @static
          */
         public static function toArray()
@@ -15947,7 +15847,6 @@ namespace Illuminate\Support\Facades {
          * Determine if the given offset exists.
          *
          * @param string $offset
-         * @return bool
          * @static
          */
         public static function offsetExists($offset)
@@ -15960,7 +15859,6 @@ namespace Illuminate\Support\Facades {
          * Get the value at the given offset.
          *
          * @param string $offset
-         * @return mixed
          * @static
          */
         public static function offsetGet($offset)
@@ -15974,26 +15872,24 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $offset
          * @param mixed $value
-         * @return void
          * @static
          */
         public static function offsetSet($offset, $value)
         {
             /** @var \Illuminate\Http\Request $instance */
-            $instance->offsetSet($offset, $value);
+            return $instance->offsetSet($offset, $value);
         }
 
         /**
          * Remove the value at the given offset.
          *
          * @param string $offset
-         * @return void
          * @static
          */
         public static function offsetUnset($offset)
         {
             /** @var \Illuminate\Http\Request $instance */
-            $instance->offsetUnset($offset);
+            return $instance->offsetUnset($offset);
         }
 
         /**
@@ -16341,7 +16237,6 @@ namespace Illuminate\Support\Facades {
          * Retrieve input from the request as a Fluent object instance.
          *
          * @param array|string|null $key
-         * @param array $default
          * @return \Illuminate\Support\Fluent
          * @static
          */
@@ -18065,7 +17960,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param mixed $content
          * @param int $status
-         * @param array $headers
          * @return \Illuminate\Http\Response
          * @static
          */
@@ -18079,7 +17973,6 @@ namespace Illuminate\Support\Facades {
          * Create a new "no content" response.
          *
          * @param int $status
-         * @param array $headers
          * @return \Illuminate\Http\Response
          * @static
          */
@@ -18095,7 +17988,6 @@ namespace Illuminate\Support\Facades {
          * @param string|array $view
          * @param array $data
          * @param int $status
-         * @param array $headers
          * @return \Illuminate\Http\Response
          * @static
          */
@@ -18110,7 +18002,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param mixed $data
          * @param int $status
-         * @param array $headers
          * @param int $options
          * @return \Illuminate\Http\JsonResponse
          * @static
@@ -18127,7 +18018,6 @@ namespace Illuminate\Support\Facades {
          * @param string $callback
          * @param mixed $data
          * @param int $status
-         * @param array $headers
          * @param int $options
          * @return \Illuminate\Http\JsonResponse
          * @static
@@ -18143,7 +18033,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $content
          * @param int $status
-         * @param array $headers
          * @return \Illuminate\Http\Response
          * @static
          */
@@ -18156,9 +18045,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new event stream response.
          *
-         * @param \Closure $callback
-         * @param array $headers
-         * @param \Illuminate\Http\StreamedEvent|string|null $endStreamWith
          * @return \Symfony\Component\HttpFoundation\StreamedResponse
          * @static
          */
@@ -18173,7 +18059,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param callable|null $callback
          * @param int $status
-         * @param array $headers
          * @return \Symfony\Component\HttpFoundation\StreamedResponse
          * @static
          */
@@ -18204,7 +18089,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param callable $callback
          * @param string|null $name
-         * @param array $headers
          * @param string|null $disposition
          * @return \Symfony\Component\HttpFoundation\StreamedResponse
          * @throws \Illuminate\Routing\Exceptions\StreamedResponseException
@@ -18221,7 +18105,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param \SplFileInfo|string $file
          * @param string|null $name
-         * @param array $headers
          * @param string|null $disposition
          * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
          * @static
@@ -18236,7 +18119,6 @@ namespace Illuminate\Support\Facades {
          * Return the raw contents of a binary file.
          *
          * @param \SplFileInfo|string $file
-         * @param array $headers
          * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
          * @static
          */
@@ -18249,7 +18131,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new redirect response to the given path.
          *
-         * @param string $path
+         * @param \Illuminate\Support\Uri|string $path
          * @param int $status
          * @param array $headers
          * @param bool|null $secure
@@ -18297,7 +18179,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new redirect response, while putting the current URL in the session.
          *
-         * @param string $path
+         * @param \Illuminate\Support\Uri|string $path
          * @param int $status
          * @param array $headers
          * @param bool|null $secure
@@ -18564,7 +18446,6 @@ namespace Illuminate\Support\Facades {
          * @param string $view
          * @param array $data
          * @param int|array $status
-         * @param array $headers
          * @return \Illuminate\Routing\Route
          * @static
          */
@@ -18592,8 +18473,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register an array of resource controllers.
          *
-         * @param array $resources
-         * @param array $options
          * @return void
          * @static
          */
@@ -18606,8 +18485,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register an array of resource controllers that can be soft deleted.
          *
-         * @param array $resources
-         * @param array $options
          * @return void
          * @static
          */
@@ -18622,7 +18499,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $name
          * @param string $controller
-         * @param array $options
          * @return \Illuminate\Routing\PendingResourceRegistration
          * @static
          */
@@ -18635,8 +18511,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register an array of API resource controllers.
          *
-         * @param array $resources
-         * @param array $options
          * @return void
          * @static
          */
@@ -18651,7 +18525,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $name
          * @param string $controller
-         * @param array $options
          * @return \Illuminate\Routing\PendingResourceRegistration
          * @static
          */
@@ -18664,8 +18537,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register an array of singleton resource controllers.
          *
-         * @param array $singletons
-         * @param array $options
          * @return void
          * @static
          */
@@ -18680,7 +18551,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $name
          * @param string $controller
-         * @param array $options
          * @return \Illuminate\Routing\PendingSingletonResourceRegistration
          * @static
          */
@@ -18693,8 +18563,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register an array of API singleton resource controllers.
          *
-         * @param array $singletons
-         * @param array $options
          * @return void
          * @static
          */
@@ -18709,7 +18577,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $name
          * @param string $controller
-         * @param array $options
          * @return \Illuminate\Routing\PendingSingletonResourceRegistration
          * @static
          */
@@ -18722,7 +18589,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a route group with shared attributes.
          *
-         * @param array $attributes
          * @param \Closure|array|string $routes
          * @return \Illuminate\Routing\Router
          * @static
@@ -18805,7 +18671,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Dispatch the request to the application.
          *
-         * @param \Illuminate\Http\Request $request
          * @return \Symfony\Component\HttpFoundation\Response
          * @static
          */
@@ -18818,7 +18683,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Dispatch the request to a route and return the response.
          *
-         * @param \Illuminate\Http\Request $request
          * @return \Symfony\Component\HttpFoundation\Response
          * @static
          */
@@ -18831,7 +18695,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Gather the middleware for the given route with resolved class names.
          *
-         * @param \Illuminate\Routing\Route $route
          * @return array
          * @static
          */
@@ -18844,8 +18707,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Resolve a flat array of middleware classes from the provided array.
          *
-         * @param array $middleware
-         * @param array $excluded
          * @return array
          * @static
          */
@@ -18993,7 +18854,6 @@ namespace Illuminate\Support\Facades {
          * Register a group of middleware.
          *
          * @param string $name
-         * @param array $middleware
          * @return \Illuminate\Routing\Router
          * @static
          */
@@ -19080,7 +18940,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $key
          * @param string $class
-         * @param \Closure|null $callback
          * @return void
          * @static
          */
@@ -19321,7 +19180,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the global resource parameter mapping.
          *
-         * @param array $parameters
          * @return void
          * @static
          */
@@ -19334,7 +19192,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get or set the verbs used in the resource URIs.
          *
-         * @param array $verbs
          * @return array|null
          * @static
          */
@@ -19359,7 +19216,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the route collection instance.
          *
-         * @param \Illuminate\Routing\RouteCollection $routes
          * @return void
          * @static
          */
@@ -19372,7 +19228,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the compiled route collection instance.
          *
-         * @param array $routes
          * @return void
          * @static
          */
@@ -19385,7 +19240,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Remove any duplicate middleware from the given array.
          *
-         * @param array $middleware
          * @return array
          * @static
          */
@@ -19397,7 +19251,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the container instance used by the router.
          *
-         * @param \Illuminate\Container\Container $container
          * @return \Illuminate\Routing\Router
          * @static
          */
@@ -19610,7 +19463,6 @@ namespace Illuminate\Support\Facades {
          * Add a new callback event to the schedule.
          *
          * @param string|callable $callback
-         * @param array $parameters
          * @return \Illuminate\Console\Scheduling\CallbackEvent
          * @static
          */
@@ -19624,7 +19476,6 @@ namespace Illuminate\Support\Facades {
          * Add a new Artisan command event to the schedule.
          *
          * @param \Symfony\Component\Console\Command\Command|string $command
-         * @param array $parameters
          * @return \Illuminate\Console\Scheduling\Event
          * @static
          */
@@ -19653,7 +19504,6 @@ namespace Illuminate\Support\Facades {
          * Add a new command event to the schedule.
          *
          * @param string $command
-         * @param array $parameters
          * @return \Illuminate\Console\Scheduling\Event
          * @static
          */
@@ -19666,7 +19516,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create new schedule group.
          *
-         * @param \Closure $events
          * @return void
          * @throws \RuntimeException
          * @static
@@ -19694,8 +19543,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the server is allowed to run this event.
          *
-         * @param \Illuminate\Console\Scheduling\Event $event
-         * @param \DateTimeInterface $time
          * @return bool
          * @static
          */
@@ -19772,7 +19619,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the schedule has been interrupted since the given time.
          *
-         * @param \DateTimeInterface $time
          * @return bool
          * @static
          */
@@ -19880,62 +19726,6 @@ namespace Illuminate\Support\Facades {
      */
     class Schema {
         /**
-         * Create a database in the schema.
-         *
-         * @param string $name
-         * @return bool
-         * @static
-         */
-        public static function createDatabase($name)
-        {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            return $instance->createDatabase($name);
-        }
-
-        /**
-         * Drop a database from the schema if the database exists.
-         *
-         * @param string $name
-         * @return bool
-         * @static
-         */
-        public static function dropDatabaseIfExists($name)
-        {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            return $instance->dropDatabaseIfExists($name);
-        }
-
-        /**
-         * @inheritDoc
-         * @static
-         */
-        public static function getTables($schema = null)
-        {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            return $instance->getTables($schema);
-        }
-
-        /**
-         * @inheritDoc
-         * @static
-         */
-        public static function getViews($schema = null)
-        {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            return $instance->getViews($schema);
-        }
-
-        /**
-         * @inheritDoc
-         * @static
-         */
-        public static function getColumns($table)
-        {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            return $instance->getColumns($table);
-        }
-
-        /**
          * Drop all tables from the database.
          *
          * @return void
@@ -19943,7 +19733,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function dropAllTables()
         {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->dropAllTables();
         }
 
@@ -19955,47 +19745,20 @@ namespace Illuminate\Support\Facades {
          */
         public static function dropAllViews()
         {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->dropAllViews();
         }
 
         /**
-         * Get the value for the given pragma name or set the given value.
+         * Get the default schema name for the connection.
          *
-         * @param string $key
-         * @param mixed $value
-         * @return mixed
+         * @return string|null
          * @static
          */
-        public static function pragma($key, $value = null)
+        public static function getCurrentSchemaName()
         {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            return $instance->pragma($key, $value);
-        }
-
-        /**
-         * Empty the database file.
-         *
-         * @param string|null $path
-         * @return void
-         * @static
-         */
-        public static function refreshDatabaseFile($path = null)
-        {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            $instance->refreshDatabaseFile($path);
-        }
-
-        /**
-         * Get the names of current schemas for the connection.
-         *
-         * @return string[]
-         * @static
-         */
-        public static function getCurrentSchemaListing()
-        {
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            return $instance->getCurrentSchemaListing();
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
+            return $instance->getCurrentSchemaName();
         }
 
         /**
@@ -20008,7 +19771,7 @@ namespace Illuminate\Support\Facades {
         public static function defaultStringLength($length)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            \Illuminate\Database\Schema\SQLiteBuilder::defaultStringLength($length);
+            \Illuminate\Database\Schema\SqlServerBuilder::defaultStringLength($length);
         }
 
         /**
@@ -20019,13 +19782,12 @@ namespace Illuminate\Support\Facades {
         public static function defaultTimePrecision($precision)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            return \Illuminate\Database\Schema\SQLiteBuilder::defaultTimePrecision($precision);
+            return \Illuminate\Database\Schema\SqlServerBuilder::defaultTimePrecision($precision);
         }
 
         /**
          * Set the default morph key type for migrations.
          *
-         * @param string $type
          * @return void
          * @throws \InvalidArgumentException
          * @static
@@ -20033,7 +19795,7 @@ namespace Illuminate\Support\Facades {
         public static function defaultMorphKeyType($type)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            \Illuminate\Database\Schema\SQLiteBuilder::defaultMorphKeyType($type);
+            \Illuminate\Database\Schema\SqlServerBuilder::defaultMorphKeyType($type);
         }
 
         /**
@@ -20045,7 +19807,7 @@ namespace Illuminate\Support\Facades {
         public static function morphUsingUuids()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            \Illuminate\Database\Schema\SQLiteBuilder::morphUsingUuids();
+            \Illuminate\Database\Schema\SqlServerBuilder::morphUsingUuids();
         }
 
         /**
@@ -20057,7 +19819,35 @@ namespace Illuminate\Support\Facades {
         public static function morphUsingUlids()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            \Illuminate\Database\Schema\SQLiteBuilder::morphUsingUlids();
+            \Illuminate\Database\Schema\SqlServerBuilder::morphUsingUlids();
+        }
+
+        /**
+         * Create a database in the schema.
+         *
+         * @param string $name
+         * @return bool
+         * @static
+         */
+        public static function createDatabase($name)
+        {
+            //Method inherited from \Illuminate\Database\Schema\Builder 
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
+            return $instance->createDatabase($name);
+        }
+
+        /**
+         * Drop a database from the schema if the database exists.
+         *
+         * @param string $name
+         * @return bool
+         * @static
+         */
+        public static function dropDatabaseIfExists($name)
+        {
+            //Method inherited from \Illuminate\Database\Schema\Builder 
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
+            return $instance->dropDatabaseIfExists($name);
         }
 
         /**
@@ -20069,7 +19859,7 @@ namespace Illuminate\Support\Facades {
         public static function getSchemas()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getSchemas();
         }
 
@@ -20083,7 +19873,7 @@ namespace Illuminate\Support\Facades {
         public static function hasTable($table)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->hasTable($table);
         }
 
@@ -20097,8 +19887,22 @@ namespace Illuminate\Support\Facades {
         public static function hasView($view)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->hasView($view);
+        }
+
+        /**
+         * Get the tables that belong to the connection.
+         *
+         * @param string|string[]|null $schema
+         * @return \Illuminate\Database\Schema\list<array{name: string, schema: string|null, schema_qualified_name: string, size: int|null, comment: string|null, collation: string|null, engine: string|null}>
+         * @static
+         */
+        public static function getTables($schema = null)
+        {
+            //Method inherited from \Illuminate\Database\Schema\Builder 
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
+            return $instance->getTables($schema);
         }
 
         /**
@@ -20112,8 +19916,22 @@ namespace Illuminate\Support\Facades {
         public static function getTableListing($schema = null, $schemaQualified = true)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getTableListing($schema, $schemaQualified);
+        }
+
+        /**
+         * Get the views that belong to the connection.
+         *
+         * @param string|string[]|null $schema
+         * @return \Illuminate\Database\Schema\list<array{name: string, schema: string|null, schema_qualified_name: string, definition: string}>
+         * @static
+         */
+        public static function getViews($schema = null)
+        {
+            //Method inherited from \Illuminate\Database\Schema\Builder 
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
+            return $instance->getViews($schema);
         }
 
         /**
@@ -20126,7 +19944,7 @@ namespace Illuminate\Support\Facades {
         public static function getTypes($schema = null)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getTypes($schema);
         }
 
@@ -20141,7 +19959,7 @@ namespace Illuminate\Support\Facades {
         public static function hasColumn($table, $column)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->hasColumn($table, $column);
         }
 
@@ -20156,73 +19974,59 @@ namespace Illuminate\Support\Facades {
         public static function hasColumns($table, $columns)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->hasColumns($table, $columns);
         }
 
         /**
          * Execute a table builder callback if the given table has a given column.
          *
-         * @param string $table
-         * @param string $column
-         * @param \Closure $callback
          * @return void
          * @static
          */
         public static function whenTableHasColumn($table, $column, $callback)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->whenTableHasColumn($table, $column, $callback);
         }
 
         /**
          * Execute a table builder callback if the given table doesn't have a given column.
          *
-         * @param string $table
-         * @param string $column
-         * @param \Closure $callback
          * @return void
          * @static
          */
         public static function whenTableDoesntHaveColumn($table, $column, $callback)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->whenTableDoesntHaveColumn($table, $column, $callback);
         }
 
         /**
          * Execute a table builder callback if the given table has a given index.
          *
-         * @param string $table
-         * @param string|array $index
-         * @param \Closure $callback
-         * @param string|null $type
          * @return void
          * @static
          */
         public static function whenTableHasIndex($table, $index, $callback, $type = null)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->whenTableHasIndex($table, $index, $callback, $type);
         }
 
         /**
          * Execute a table builder callback if the given table doesn't have a given index.
          *
-         * @param string $table
-         * @param string|array $index
-         * @param \Closure $callback
-         * @param string|null $type
          * @return void
          * @static
          */
         public static function whenTableDoesntHaveIndex($table, $index, $callback, $type = null)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->whenTableDoesntHaveIndex($table, $index, $callback, $type);
         }
 
@@ -20239,7 +20043,7 @@ namespace Illuminate\Support\Facades {
         public static function getColumnType($table, $column, $fullDefinition = false)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getColumnType($table, $column, $fullDefinition);
         }
 
@@ -20253,7 +20057,7 @@ namespace Illuminate\Support\Facades {
         public static function getColumnListing($table)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getColumnListing($table);
         }
 
@@ -20268,8 +20072,22 @@ namespace Illuminate\Support\Facades {
         public static function getColumn($table, $column)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getColumn($table, $column);
+        }
+
+        /**
+         * Get the columns for a given table.
+         *
+         * @param string $table
+         * @return \Illuminate\Database\Schema\list<array{name: string, type: string, type_name: string, collation: string|null, nullable: bool, default: mixed, auto_increment: bool, comment: string|null, generation: array{type: string, expression: string|null}|null}>
+         * @static
+         */
+        public static function getColumns($table)
+        {
+            //Method inherited from \Illuminate\Database\Schema\Builder 
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
+            return $instance->getColumns($table);
         }
 
         /**
@@ -20282,7 +20100,7 @@ namespace Illuminate\Support\Facades {
         public static function getIndexes($table)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getIndexes($table);
         }
 
@@ -20296,7 +20114,7 @@ namespace Illuminate\Support\Facades {
         public static function getIndexListing($table)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getIndexListing($table);
         }
 
@@ -20312,7 +20130,7 @@ namespace Illuminate\Support\Facades {
         public static function hasIndex($table, $index, $type = null)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->hasIndex($table, $index, $type);
         }
 
@@ -20327,7 +20145,7 @@ namespace Illuminate\Support\Facades {
         public static function hasForeignKey($table, $foreignKey)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->hasForeignKey($table, $foreignKey);
         }
 
@@ -20341,7 +20159,7 @@ namespace Illuminate\Support\Facades {
         public static function getForeignKeys($table)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getForeignKeys($table);
         }
 
@@ -20349,14 +20167,13 @@ namespace Illuminate\Support\Facades {
          * Modify a table on the schema.
          *
          * @param string $table
-         * @param \Closure $callback
          * @return void
          * @static
          */
         public static function table($table, $callback)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->table($table, $callback);
         }
 
@@ -20364,14 +20181,13 @@ namespace Illuminate\Support\Facades {
          * Create a new table on the schema.
          *
          * @param string $table
-         * @param \Closure $callback
          * @return void
          * @static
          */
         public static function create($table, $callback)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->create($table, $callback);
         }
 
@@ -20385,7 +20201,7 @@ namespace Illuminate\Support\Facades {
         public static function drop($table)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->drop($table);
         }
 
@@ -20399,7 +20215,7 @@ namespace Illuminate\Support\Facades {
         public static function dropIfExists($table)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->dropIfExists($table);
         }
 
@@ -20414,7 +20230,7 @@ namespace Illuminate\Support\Facades {
         public static function dropColumns($table, $columns)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->dropColumns($table, $columns);
         }
 
@@ -20428,7 +20244,7 @@ namespace Illuminate\Support\Facades {
         public static function dropAllTypes()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->dropAllTypes();
         }
 
@@ -20443,7 +20259,7 @@ namespace Illuminate\Support\Facades {
         public static function rename($from, $to)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->rename($from, $to);
         }
 
@@ -20456,7 +20272,7 @@ namespace Illuminate\Support\Facades {
         public static function enableForeignKeyConstraints()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->enableForeignKeyConstraints();
         }
 
@@ -20469,7 +20285,7 @@ namespace Illuminate\Support\Facades {
         public static function disableForeignKeyConstraints()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->disableForeignKeyConstraints();
         }
 
@@ -20484,7 +20300,7 @@ namespace Illuminate\Support\Facades {
         public static function withoutForeignKeyConstraints($callback)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->withoutForeignKeyConstraints($callback);
         }
 
@@ -20498,7 +20314,7 @@ namespace Illuminate\Support\Facades {
         public static function ensureVectorExtensionExists($schema = null)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->ensureVectorExtensionExists($schema);
         }
 
@@ -20514,21 +20330,21 @@ namespace Illuminate\Support\Facades {
         public static function ensureExtensionExists($name, $schema = null)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->ensureExtensionExists($name, $schema);
         }
 
         /**
-         * Get the default schema name for the connection.
+         * Get the names of the current schemas for the connection.
          *
-         * @return string|null
+         * @return string[]|null
          * @static
          */
-        public static function getCurrentSchemaName()
+        public static function getCurrentSchemaListing()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
-            return $instance->getCurrentSchemaName();
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
+            return $instance->getCurrentSchemaListing();
         }
 
         /**
@@ -20543,7 +20359,7 @@ namespace Illuminate\Support\Facades {
         public static function parseSchemaAndTable($reference, $withDefaultSchema = null)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->parseSchemaAndTable($reference, $withDefaultSchema);
         }
 
@@ -20556,7 +20372,7 @@ namespace Illuminate\Support\Facades {
         public static function getConnection()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             return $instance->getConnection();
         }
 
@@ -20570,7 +20386,7 @@ namespace Illuminate\Support\Facades {
         public static function blueprintResolver($resolver)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            /** @var \Illuminate\Database\Schema\SQLiteBuilder $instance */
+            /** @var \Illuminate\Database\Schema\SqlServerBuilder $instance */
             $instance->blueprintResolver($resolver);
         }
 
@@ -20586,7 +20402,7 @@ namespace Illuminate\Support\Facades {
         public static function macro($name, $macro)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            \Illuminate\Database\Schema\SQLiteBuilder::macro($name, $macro);
+            \Illuminate\Database\Schema\SqlServerBuilder::macro($name, $macro);
         }
 
         /**
@@ -20601,7 +20417,7 @@ namespace Illuminate\Support\Facades {
         public static function mixin($mixin, $replace = true)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            \Illuminate\Database\Schema\SQLiteBuilder::mixin($mixin, $replace);
+            \Illuminate\Database\Schema\SqlServerBuilder::mixin($mixin, $replace);
         }
 
         /**
@@ -20614,7 +20430,7 @@ namespace Illuminate\Support\Facades {
         public static function hasMacro($name)
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            return \Illuminate\Database\Schema\SQLiteBuilder::hasMacro($name);
+            return \Illuminate\Database\Schema\SqlServerBuilder::hasMacro($name);
         }
 
         /**
@@ -20626,7 +20442,7 @@ namespace Illuminate\Support\Facades {
         public static function flushMacros()
         {
             //Method inherited from \Illuminate\Database\Schema\Builder 
-            \Illuminate\Database\Schema\SQLiteBuilder::flushMacros();
+            \Illuminate\Database\Schema\SqlServerBuilder::flushMacros();
         }
 
             }
@@ -20778,7 +20594,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the container instance used by the manager.
          *
-         * @param \Illuminate\Contracts\Container\Container $container
          * @return \Illuminate\Session\SessionManager
          * @static
          */
@@ -20853,7 +20668,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get a subset of the session data.
          *
-         * @param array $keys
          * @return array
          * @static
          */
@@ -20866,7 +20680,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get all the session data except for a specified array of items.
          *
-         * @param array $keys
          * @return array
          * @static
          */
@@ -20986,7 +20799,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Replace the given session attributes entirely.
          *
-         * @param array $attributes
          * @return void
          * @static
          */
@@ -21014,7 +20826,6 @@ namespace Illuminate\Support\Facades {
          * Get an item from the session, or store the default value.
          *
          * @param \UnitEnum|string $key
-         * @param \Closure $callback
          * @return mixed
          * @static
          */
@@ -21122,7 +20933,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Flash an input array to the session.
          *
-         * @param array $value
          * @return void
          * @static
          */
@@ -21446,7 +21256,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the underlying session handler implementation.
          *
-         * @param \SessionHandlerInterface $handler
          * @return \SessionHandlerInterface
          * @static
          */
@@ -21598,8 +21407,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create an instance of the local driver.
          *
-         * @param array $config
-         * @param string $name
          * @return \Illuminate\Filesystem\LocalFilesystemAdapter
          * @static
          */
@@ -21612,7 +21419,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create an instance of the ftp driver.
          *
-         * @param array $config
          * @return \Illuminate\Filesystem\LocalFilesystemAdapter
          * @static
          */
@@ -21625,7 +21431,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create an instance of the sftp driver.
          *
-         * @param array $config
          * @return \Illuminate\Filesystem\LocalFilesystemAdapter
          * @static
          */
@@ -21638,7 +21443,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create an instance of the Amazon S3 driver.
          *
-         * @param array $config
          * @return \Illuminate\Contracts\Filesystem\Cloud
          * @static
          */
@@ -21651,8 +21455,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a read-through filesystem driver.
          *
-         * @param array $config
-         * @param string $name
          * @return \Illuminate\Filesystem\LocalFilesystemAdapter
          * @static
          */
@@ -21665,7 +21467,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a scoped driver.
          *
-         * @param array $config
          * @return \Illuminate\Filesystem\LocalFilesystemAdapter
          * @throws \InvalidArgumentException
          * @static
@@ -21744,7 +21545,6 @@ namespace Illuminate\Support\Facades {
          * Register a custom driver creator Closure.
          *
          * @param string $driver
-         * @param \Closure $callback
          * @param-closure-this $this  $callback
          * @return \Illuminate\Filesystem\FilesystemManager
          * @static
@@ -21797,7 +21597,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $path
          * @param \DateTimeInterface $expiration
-         * @param array $options
          * @return string
          * @throws \RuntimeException
          * @static
@@ -21813,7 +21612,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $path
          * @param \DateTimeInterface $expiration
-         * @param array $options
          * @return array
          * @throws \RuntimeException
          * @static
@@ -21827,7 +21625,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Specify the name of the disk the adapter is managing.
          *
-         * @param string $disk
          * @return \Illuminate\Filesystem\LocalFilesystemAdapter
          * @static
          */
@@ -21840,8 +21637,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Indicate that signed URLs should serve the corresponding files.
          *
-         * @param bool $serve
-         * @param \Closure|null $urlGeneratorResolver
          * @return \Illuminate\Filesystem\LocalFilesystemAdapter
          * @static
          */
@@ -22089,7 +21884,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $path
          * @param string|null $name
-         * @param array $headers
          * @param string|null $disposition
          * @return \Symfony\Component\HttpFoundation\StreamedResponse
          * @throws UnableToRetrieveMetadata
@@ -22105,10 +21899,8 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a streamed download response for a given file.
          *
-         * @param \Illuminate\Http\Request $request
          * @param string $path
          * @param string|null $name
-         * @param array $headers
          * @return \Symfony\Component\HttpFoundation\StreamedResponse
          * @throws UnableToRetrieveMetadata
          * @static
@@ -22125,7 +21917,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $path
          * @param string|null $name
-         * @param array $headers
          * @return \Symfony\Component\HttpFoundation\StreamedResponse
          * @throws UnableToRetrieveMetadata
          * @static
@@ -22415,7 +22206,6 @@ namespace Illuminate\Support\Facades {
          *
          * @param string $path
          * @param resource $resource
-         * @param array $options
          * @return bool
          * @static
          */
@@ -22446,7 +22236,7 @@ namespace Illuminate\Support\Facades {
          *
          * @param string|null $directory
          * @param bool $recursive
-         * @return array<string>
+         * @return list<string>
          * @static
          */
         public static function files($directory = null, $recursive = false)
@@ -22460,7 +22250,7 @@ namespace Illuminate\Support\Facades {
          * Get all of the files from the given directory (recursive).
          *
          * @param string|null $directory
-         * @return array<string>
+         * @return list<string>
          * @static
          */
         public static function allFiles($directory = null)
@@ -22475,7 +22265,7 @@ namespace Illuminate\Support\Facades {
          *
          * @param string|null $directory
          * @param bool $recursive
-         * @return array<string>
+         * @return list<string>
          * @static
          */
         public static function directories($directory = null, $recursive = false)
@@ -22489,7 +22279,7 @@ namespace Illuminate\Support\Facades {
          * Get all the directories within a given directory (recursive).
          *
          * @param string|null $directory
-         * @return array<string>
+         * @return list<string>
          * @static
          */
         public static function allDirectories($directory = null)
@@ -22569,7 +22359,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Define a custom callback that generates file download responses.
          *
-         * @param \Closure $callback
          * @return void
          * @static
          */
@@ -22583,7 +22372,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Define a custom temporary URL builder callback.
          *
-         * @param \Closure $callback
          * @return void
          * @static
          */
@@ -22597,7 +22385,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Define a custom temporary upload URL builder callback.
          *
-         * @param \Closure $callback
          * @return void
          * @static
          */
@@ -22870,9 +22657,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the given request has a valid signature.
          *
-         * @param \Illuminate\Http\Request $request
          * @param bool $absolute
-         * @param \Closure|array $ignoreQuery
          * @return bool
          * @static
          */
@@ -22885,8 +22670,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the given request has a valid signature for a relative URL.
          *
-         * @param \Illuminate\Http\Request $request
-         * @param \Closure|array $ignoreQuery
          * @return bool
          * @static
          */
@@ -22899,9 +22682,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the signature from the given request matches the URL.
          *
-         * @param \Illuminate\Http\Request $request
          * @param bool $absolute
-         * @param \Closure|array $ignoreQuery
          * @return bool
          * @static
          */
@@ -22914,7 +22695,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the expires timestamp from the given request is not from the past.
          *
-         * @param \Illuminate\Http\Request $request
          * @return bool
          * @static
          */
@@ -23030,7 +22810,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the default named parameters used by the URL generator.
          *
-         * @param array $defaults
          * @return void
          * @static
          */
@@ -23081,7 +22860,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the URL origin for all generated URLs.
          *
-         * @param string|null $root
          * @return void
          * @static
          */
@@ -23108,7 +22886,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the URL origin for all generated asset URLs.
          *
-         * @param string|null $root
          * @return void
          * @static
          */
@@ -23121,7 +22898,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set a callback to be used to format the host of generated URLs.
          *
-         * @param \Closure $callback
          * @return \Illuminate\Routing\UrlGenerator
          * @static
          */
@@ -23134,7 +22910,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set a callback to be used to format the path of generated URLs.
          *
-         * @param \Closure $callback
          * @return \Illuminate\Routing\UrlGenerator
          * @static
          */
@@ -23171,7 +22946,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the current request instance.
          *
-         * @param \Illuminate\Http\Request $request
          * @return void
          * @static
          */
@@ -23184,7 +22958,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the route collection.
          *
-         * @param \Illuminate\Routing\RouteCollectionInterface $routes
          * @return \Illuminate\Routing\UrlGenerator
          * @static
          */
@@ -23197,7 +22970,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the session resolver for the generator.
          *
-         * @param callable $sessionResolver
          * @return \Illuminate\Routing\UrlGenerator
          * @static
          */
@@ -23210,7 +22982,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the encryption key resolver.
          *
-         * @param callable $keyResolver
          * @return \Illuminate\Routing\UrlGenerator
          * @static
          */
@@ -23223,7 +22994,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Clone a new instance of the URL generator with a different encryption key resolver.
          *
-         * @param callable $keyResolver
          * @return \Illuminate\Routing\UrlGenerator
          * @static
          */
@@ -23236,7 +23006,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the callback that should be used to attempt to resolve missing named routes.
          *
-         * @param callable $missingNamedRouteResolver
          * @return \Illuminate\Routing\UrlGenerator
          * @static
          */
@@ -23330,10 +23099,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new Validator instance.
          *
-         * @param array $data
-         * @param array $rules
-         * @param array $messages
-         * @param array $attributes
          * @return \Illuminate\Validation\Validator
          * @static
          */
@@ -23346,10 +23111,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Validate the given data against the provided rules.
          *
-         * @param array $data
-         * @param array $rules
-         * @param array $messages
-         * @param array $attributes
          * @return array
          * @throws \Illuminate\Validation\ValidationException
          * @static
@@ -23459,7 +23220,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the Validator instance resolver.
          *
-         * @param \Closure $resolver
          * @return void
          * @static
          */
@@ -23496,7 +23256,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the Presence Verifier implementation.
          *
-         * @param \Illuminate\Validation\PresenceVerifierInterface $presenceVerifier
          * @return void
          * @static
          */
@@ -23521,7 +23280,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the container instance used by the validation factory.
          *
-         * @param \Illuminate\Contracts\Container\Container $container
          * @return \Illuminate\Validation\Factory
          * @static
          */
@@ -23569,7 +23327,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the first view that actually exists from the given list.
          *
-         * @param array $views
          * @param \Illuminate\Contracts\Support\Arrayable|array $data
          * @param array $mergeData
          * @return \Illuminate\Contracts\View\View
@@ -23710,7 +23467,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Determine if the given once token has been rendered.
          *
-         * @param string $id
          * @return bool
          * @static
          */
@@ -23723,7 +23479,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Mark the given once token as having been rendered.
          *
-         * @param string $id
          * @return void
          * @static
          */
@@ -23879,7 +23634,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the view finder instance.
          *
-         * @param \Illuminate\View\ViewFinderInterface $finder
          * @return void
          * @static
          */
@@ -23916,7 +23670,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the event dispatcher instance.
          *
-         * @param \Illuminate\Contracts\Events\Dispatcher $events
          * @return void
          * @static
          */
@@ -23941,7 +23694,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the IoC container instance.
          *
-         * @param \Illuminate\Contracts\Container\Container $container
          * @return void
          * @static
          */
@@ -24032,7 +23784,6 @@ namespace Illuminate\Support\Facades {
          * Start a component rendering process.
          *
          * @param \Illuminate\Contracts\View\View|\Illuminate\Contracts\Support\Htmlable|\Closure|string $view
-         * @param array $data
          * @return void
          * @static
          */
@@ -24045,8 +23796,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Get the first view that actually exists from the given list, and start a component.
          *
-         * @param array $names
-         * @param array $data
          * @return void
          * @static
          */
@@ -24126,7 +23875,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Register multiple view composers via an array.
          *
-         * @param array $composers
          * @return array
          * @static
          */
@@ -25226,7 +24974,76 @@ namespace Illuminate\Http {
             }
     }
 
+namespace Laravel\Fortify\Http\Requests {
+    /**
+     */
+    class LoginRequest extends \Illuminate\Foundation\Http\FormRequest {
+            }
+    }
+
+namespace Illuminate\Foundation\Http {
+    /**
+     */
+    class FormRequest extends \Illuminate\Http\Request {
+            }
+    }
+
 namespace Illuminate\Routing {
+    /**
+     * @mixin \Illuminate\Routing\RouteRegistrar
+     */
+    class Router {
+        /**
+         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
+         * @param mixed $roles
+         * @static
+         */
+        public static function role($roles = [])
+        {
+            return \Illuminate\Routing\Router::role($roles);
+        }
+
+        /**
+         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
+         * @param mixed $permissions
+         * @static
+         */
+        public static function permission($permissions = [])
+        {
+            return \Illuminate\Routing\Router::permission($permissions);
+        }
+
+        /**
+         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
+         * @param mixed $rolesOrPermissions
+         * @static
+         */
+        public static function roleOrPermission($rolesOrPermissions = [])
+        {
+            return \Illuminate\Routing\Router::roleOrPermission($rolesOrPermissions);
+        }
+
+        /**
+         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
+         * @param mixed $permissions
+         * @static
+         */
+        public static function canAny($permissions = [])
+        {
+            return \Illuminate\Routing\Router::canAny($permissions);
+        }
+
+        /**
+         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
+         * @param mixed $permissions
+         * @static
+         */
+        public static function canAll($permissions = [])
+        {
+            return \Illuminate\Routing\Router::canAll($permissions);
+        }
+
+            }
     /**
      */
     class Route {
@@ -25357,61 +25174,6 @@ namespace Illuminate\Routing {
         }
 
             }
-    /**
-     * @mixin \Illuminate\Routing\RouteRegistrar
-     */
-    class Router {
-        /**
-         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
-         * @param mixed $roles
-         * @static
-         */
-        public static function role($roles = [])
-        {
-            return \Illuminate\Routing\Router::role($roles);
-        }
-
-        /**
-         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
-         * @param mixed $permissions
-         * @static
-         */
-        public static function permission($permissions = [])
-        {
-            return \Illuminate\Routing\Router::permission($permissions);
-        }
-
-        /**
-         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
-         * @param mixed $rolesOrPermissions
-         * @static
-         */
-        public static function roleOrPermission($rolesOrPermissions = [])
-        {
-            return \Illuminate\Routing\Router::roleOrPermission($rolesOrPermissions);
-        }
-
-        /**
-         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
-         * @param mixed $permissions
-         * @static
-         */
-        public static function canAny($permissions = [])
-        {
-            return \Illuminate\Routing\Router::canAny($permissions);
-        }
-
-        /**
-         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
-         * @param mixed $permissions
-         * @static
-         */
-        public static function canAll($permissions = [])
-        {
-            return \Illuminate\Routing\Router::canAll($permissions);
-        }
-
-            }
     }
 
 
@@ -25442,7 +25204,6 @@ namespace  {
     class Eloquent extends \Illuminate\Database\Eloquent\Model {        /**
          * Create and return an un-saved model instance.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -25482,7 +25243,6 @@ namespace  {
         /**
          * Remove all or passed registered global scopes.
          *
-         * @param array|null $scopes
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -25495,7 +25255,6 @@ namespace  {
         /**
          * Remove all global scopes except the given scopes.
          *
-         * @param array $scopes
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -25673,7 +25432,6 @@ namespace  {
         /**
          * Create a collection of models from plain arrays.
          *
-         * @param array $items
          * @return \Illuminate\Database\Eloquent\Collection<int, TModel>
          * @static
          */
@@ -25844,7 +25602,6 @@ namespace  {
         /**
          * Get the first record matching the attributes or instantiate it.
          *
-         * @param array $attributes
          * @param (\Closure(): array)|array $values
          * @return TModel
          * @static
@@ -25858,7 +25615,6 @@ namespace  {
         /**
          * Get the first record matching the attributes. If the record is not found, create it.
          *
-         * @param array $attributes
          * @param (\Closure(): array)|array $values
          * @return TModel
          * @static
@@ -25872,7 +25628,6 @@ namespace  {
         /**
          * Attempt to create the record. If a unique constraint violation occurs, attempt to find the matching record.
          *
-         * @param array $attributes
          * @param (\Closure(): array)|array $values
          * @return TModel
          * @throws \Illuminate\Database\UniqueConstraintViolationException
@@ -25887,7 +25642,6 @@ namespace  {
         /**
          * Create or update a record matching the attributes, and fill it with values.
          *
-         * @param array $attributes
          * @param (\Closure(): array)|array $values
          * @return TModel
          * @static
@@ -25901,8 +25655,6 @@ namespace  {
         /**
          * Create a record matching the attributes, or increment the existing record.
          *
-         * @param array $attributes
-         * @param array $extra
          * @return TModel
          * @static
          */
@@ -26040,7 +25792,6 @@ namespace  {
         /**
          * Register a closure to be invoked after the query is executed.
          *
-         * @param \Closure $callback
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -26151,7 +25902,6 @@ namespace  {
         /**
          * Save a new model and return the instance.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -26164,7 +25914,6 @@ namespace  {
         /**
          * Save a new model and return the instance without raising model events.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -26177,7 +25926,6 @@ namespace  {
         /**
          * Save a new model and return the instance. Allow mass-assignment.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -26190,7 +25938,6 @@ namespace  {
         /**
          * Save a new model instance with mass assignment without raising model events.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -26203,7 +25950,6 @@ namespace  {
         /**
          * Insert new records or update the existing ones.
          *
-         * @param array $values
          * @param array|string $uniqueBy
          * @param array|null $update
          * @return int
@@ -26218,7 +25964,6 @@ namespace  {
         /**
          * Register a replacement for the default delete function.
          *
-         * @param \Closure $callback
          * @return void
          * @static
          */
@@ -26297,7 +26042,6 @@ namespace  {
          *
          * The given key / value pairs will also be added as where conditions to the query.
          *
-         * @param \Illuminate\Contracts\Database\Query\Expression|array|string $attributes
          * @param mixed $value
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
@@ -26387,7 +26131,6 @@ namespace  {
         /**
          * Set the relationships being eagerly loaded.
          *
-         * @param array $eagerLoad
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -26400,7 +26143,6 @@ namespace  {
         /**
          * Indicate that the given relationships should not be eagerly loaded.
          *
-         * @param array $relations
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -26537,7 +26279,6 @@ namespace  {
         /**
          * Register a closure to be invoked on a clone.
          *
-         * @param \Closure $callback
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -29213,7 +28954,6 @@ namespace  {
          * Add a "having not between" clause to the query.
          *
          * @param string $column
-         * @param iterable $values
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -29227,7 +28967,6 @@ namespace  {
          * Add an "or having between" clause to the query.
          *
          * @param string $column
-         * @param iterable $values
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -29241,7 +28980,6 @@ namespace  {
          * Add an "or having not between" clause to the query.
          *
          * @param string $column
-         * @param iterable $values
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -29567,7 +29305,6 @@ namespace  {
         /**
          * Set a query execution timeout in seconds.
          *
-         * @param int|null $seconds
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @throws InvalidArgumentException
          * @static
@@ -30034,7 +29771,6 @@ namespace  {
         /**
          * Merge an array of bindings into our bindings.
          *
-         * @param self $query
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */

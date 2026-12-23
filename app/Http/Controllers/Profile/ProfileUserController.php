@@ -23,40 +23,40 @@ class ProfileUserController extends Controller
         $domain = DomainController::first()->dnsDomain;
         $rooms = Room::all();
 
-        $roles = Role::all()->select('name', 'id')->toArray();
+        $roles = Role::all()->select("name", "id")->toArray();
 
-        return view('profile.profile', compact('user', 'domain', 'roles', 'rooms'));
+        return view("profile.profile", compact("user", "domain", "roles", "rooms"));
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
         // Only the profile owner (or an admin) may change this profile.
-        Gate::authorize('update', $user);
+        Gate::authorize("update", $user);
 
         $isSelf = $request->user()->is($user);
 
         // Decide what is editable from the stored model, never from request input.
         if ($user->ldap) {
             $validated = $request->validate([
-                'profile_icon' => ['required', 'url:http,https'],
+                "profile_icon" => ["required", "url:http,https"]
             ]);
         } else {
             $rules = [
-                'email' => ['required', 'email', 'max:255', "unique:users,email,{$user->id}"],
-                'profile_icon' => ['required', 'url:http,https'],
-                'name' => ['required', 'string', 'max:255'],
+                "email" => ["required", "email", "max:255", "unique:users,email,{$user->id}"],
+                "profile_icon" => ["required", "url:http,https"],
+                "name" => ["required", "string", "max:255"]
             ];
 
             // Passwords can only be changed by the account owner.
             if ($isSelf) {
-                $rules['password'] = ['nullable', Password::min(8)];
+                $rules["password"] = ["nullable", Password::min(8)];
             }
 
             $validated = $request->validate($rules);
 
             // The "hashed" cast on User hashes this; blank means "leave unchanged".
-            if (blank($validated['password'] ?? null)) {
-                unset($validated['password']);
+            if (blank($validated["password"] ?? null)) {
+                unset($validated["password"]);
             }
         }
 
@@ -64,6 +64,6 @@ class ProfileUserController extends Controller
 
         Logger::updatedProfile(Auth::user(), $user);
 
-        return redirect()->back()->with('success', 'Profile updated successfully!');
+        return redirect()->back()->with("success", "Profile updated successfully!");
     }
 }

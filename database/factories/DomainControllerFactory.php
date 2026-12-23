@@ -18,14 +18,14 @@ class DomainControllerFactory extends Factory
     public function definition(): array
     {
         return [
-            'domain_name' => fake()->domainName(),
-            'ip_address' => fake()->ipv4(),
-            'username' => fake()->userName(),
-            'password' => fake()->password(),
-            'port' => fake()->numberBetween(1, 65535),
-            'use_tls' => fake()->boolean(),
-            'use_starttls' => fake()->boolean(),
-            'skip_certificate_verification' => fake()->boolean(),
+            "domain_name" => fake()->domainName(),
+            "ip_address" => fake()->ipv4(),
+            "username" => fake()->userName(),
+            "password" => fake()->password(),
+            "port" => fake()->numberBetween(1, 65535),
+            "use_tls" => fake()->boolean(),
+            "use_starttls" => fake()->boolean(),
+            "skip_certificate_verification" => fake()->boolean()
         ];
     }
 }

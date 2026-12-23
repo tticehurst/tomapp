@@ -17,20 +17,20 @@ class RoomModelTest extends TestCase
         $user = User::factory()->create();
         $room = Room::factory()->create();
 
-        $user->managedRooms()->attach($room, ['created_by' => $user->id]);
-        $this->assertDatabaseHas('room_managers', [
-            'room_id' => $room->id,
-            'user_id' => $user->id,
-            'created_by' => $user->id,
+        $user->managedRooms()->attach($room, ["created_by" => $user->id]);
+        $this->assertDatabaseHas("room_managers", [
+            "room_id" => $room->id,
+            "user_id" => $user->id,
+            "created_by" => $user->id
         ]);
         $this->assertInstanceOf(BelongsToMany::class, $room->managedBy());
 
-        $this->assertTrue($room->managedBy()->where('users.id', $user->id)->exists());
+        $this->assertTrue($room->managedBy()->where("users.id", $user->id)->exists());
         $this->assertCount(1, $room->managedBy);
 
-        $this->assertDatabaseHas('room_managers', [
-            'room_id' => $room->id,
-            'user_id' => $user->id,
+        $this->assertDatabaseHas("room_managers", [
+            "room_id" => $room->id,
+            "user_id" => $user->id
         ]);
     }
 }

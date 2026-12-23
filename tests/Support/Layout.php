@@ -15,7 +15,7 @@ final class Layout
 
     public const MIN_MISSING_COLUMN_WIDTH = 30;
 
-    public const GAP = '  ';
+    public const GAP = "  ";
 
     public function __construct(
         public readonly int $nameWidth,
@@ -24,7 +24,7 @@ final class Layout
         public readonly int $linesWidth,
         public readonly int $leftColumnsWidth,
         public readonly int $missingWidth,
-        public readonly int $ruleWidth,
+        public readonly int $ruleWidth
     ) {}
 
     /** @param FileCoverage[] $files */
@@ -32,21 +32,27 @@ final class Layout
     {
         // 'TOTAL' is printed in the name column too, so it must always fit.
         $nameWidth = self::widest(
-            \array_map(fn (FileCoverage $f) => $f->name, $files),
-            \max(\strlen('File'), \strlen('TOTAL')),
+            \array_map(fn(FileCoverage $f) => $f->name, $files),
+            \max(\strlen("File"), \strlen("TOTAL"))
         );
-        $coveredWidth = self::widest(\array_map(fn (FileCoverage $f) => (string) $f->covered, $files), 1);
-        $totalWidth = self::widest(\array_map(fn (FileCoverage $f) => (string) $f->total, $files), 1);
-        $linesWidth = \max(\strlen('Lines'), $coveredWidth + \strlen(' / ') + $totalWidth);
+        $coveredWidth = self::widest(\array_map(fn(FileCoverage $f) => (string) $f->covered, $files), 1);
+        $totalWidth = self::widest(\array_map(fn(FileCoverage $f) => (string) $f->total, $files), 1);
+        $linesWidth = \max(\strlen("Lines"), $coveredWidth + \strlen(" / ") + $totalWidth);
 
         $gapWidth = \strlen(self::GAP);
 
         // icon | cover % | bar | file | lines | missing lines
-        $leftColumnsWidth = self::ICON_WIDTH + $gapWidth
-            + self::PERCENT_COLUMN_WIDTH + $gapWidth
-            + self::BAR_WIDTH + $gapWidth
-            + $nameWidth + $gapWidth
-            + $linesWidth + $gapWidth;
+        $leftColumnsWidth =
+            self::ICON_WIDTH +
+            $gapWidth +
+            self::PERCENT_COLUMN_WIDTH +
+            $gapWidth +
+            self::BAR_WIDTH +
+            $gapWidth +
+            $nameWidth +
+            $gapWidth +
+            $linesWidth +
+            $gapWidth;
 
         $missingWidth = \max(self::MIN_MISSING_COLUMN_WIDTH, $terminalWidth - $leftColumnsWidth);
 
@@ -57,7 +63,7 @@ final class Layout
             linesWidth: $linesWidth,
             leftColumnsWidth: $leftColumnsWidth,
             missingWidth: $missingWidth,
-            ruleWidth: \min($terminalWidth, $leftColumnsWidth + $missingWidth),
+            ruleWidth: \min($terminalWidth, $leftColumnsWidth + $missingWidth)
         );
     }
 
@@ -69,6 +75,6 @@ final class Layout
      */
     private static function widest(array $strings, int $minimum = 0): int
     {
-        return \max([$minimum, ...\array_map('strlen', $strings)]);
+        return \max([$minimum, ...\array_map("strlen", $strings)]);
     }
 }

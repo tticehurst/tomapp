@@ -15,100 +15,103 @@ class AdminUserControllerTest extends TestCase
      */
     public function test_update_function_with_valid_entries(): void
     {
-        $userAdmin = User::factory()->create()->assignRole('admin');
+        $userAdmin = User::factory()->create()->assignRole("admin");
 
         $userNormal = User::factory()->create();
-        $roleId = Role::where('name', 'lecturer')->first()->id;
+        $roleId = Role::where("name", "lecturer")->first()->id;
 
         if ($userAdmin instanceof User && $userNormal instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.roles', $userNormal), [
-                'roles' => [$roleId],
+            $this->actingAs($userAdmin)->patch(route("admin.user.roles", $userNormal), [
+                "roles" => [$roleId]
             ]);
 
-            $this->assertTrue($userNormal->hasRole('lecturer'));
+            $this->assertTrue($userNormal->hasRole("lecturer"));
         }
     }
 
     public function test_update_function_setting_same_values(): void
     {
-        $userAdmin = User::factory()->create()->assignRole('admin');
+        $userAdmin = User::factory()->create()->assignRole("admin");
         $userNormal = User::factory()->create();
-        $startingRoleIds = $userNormal->roles->pluck('id')->toArray();
+        $startingRoleIds = $userNormal->roles->pluck("id")->toArray();
 
         if ($userAdmin instanceof User && $userNormal instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.roles', $userNormal), [
-                'roles' => [],
+            $this->actingAs($userAdmin)->patch(route("admin.user.roles", $userNormal), [
+                "roles" => []
             ]);
 
-            $this->assertTrue($userNormal->roles->pluck('id')->toArray() === $startingRoleIds);
+            $this->assertTrue($userNormal->roles->pluck("id")->toArray() === $startingRoleIds);
         }
     }
 
     public function test_update_function_first_user_can_not_be_removed_as_admin(): void
     {
-
-        $userAdmin = User::factory()->create()->assignRole('admin');
+        $userAdmin = User::factory()->create()->assignRole("admin");
 
         if ($userAdmin instanceof User) {
-            $this->actingAs($userAdmin)->patch(route('admin.user.roles', parameters: $userAdmin), [
-                'roles' => [],
+            $this->actingAs($userAdmin)->patch(route("admin.user.roles", parameters: $userAdmin), [
+                "roles" => []
             ]);
 
-            $this->assertTrue($userAdmin->hasRole('admin'));
+            $this->assertTrue($userAdmin->hasRole("admin"));
         }
     }
 
     public function test_pagination_works_when_searching_for_users(): void
     {
-        $userAdmin = User::factory()->create(['name' => 'user'])->assignRole('admin');
-        User::factory()->count(10)->create(['name' => 'Another user'.fake()->unique()->numberBetween(1, 100)]);
+        $userAdmin = User::factory()
+            ->create(["name" => "user"])
+            ->assignRole("admin");
+        User::factory()
+            ->count(10)
+            ->create(["name" => "Another user" . fake()->unique()->numberBetween(1, 100)]);
 
         if ($userAdmin instanceof User) {
             $this->actingAs($userAdmin);
         }
 
-        $response = $this->get(route('admin', ['q' => 'User']));
+        $response = $this->get(route("admin", ["q" => "User"]));
 
         $response->assertStatus(200);
 
-        $response->assertViewHas('users', function ($users) {
+        $response->assertViewHas("users", function ($users) {
             return $users->count() === 5 && $users->total() === 11;
         });
     }
 
     public function test_admin_can_delete_a_user_without_losing_audit_history(): void
     {
-        $admin = User::factory()->create()->assignRole('admin');
+        $admin = User::factory()->create()->assignRole("admin");
         $target = User::factory()->create();
         $managedUser = User::factory()->create();
         $updatedUser = User::factory()->create();
-        $updatedUser->forceFill(['updated_by' => $target->id])->saveQuietly();
+        $updatedUser->forceFill(["updated_by" => $target->id])->saveQuietly();
         $room = Room::factory()->create();
-        $managedUser->managedRooms()->attach($room, ['created_by' => $target->id]);
+        $managedUser->managedRooms()->attach($room, ["created_by" => $target->id]);
         $log = Log::factory()->create([
-            'actor_id' => $target->id,
-            'target_user_id' => $target->id,
+            "actor_id" => $target->id,
+            "target_user_id" => $target->id
         ]);
 
         $this->actingAs($admin)
-            ->delete(route('admin.user.destroy', $target))
-            ->assertRedirect(route('admin'))
-            ->assertSessionHas('success', "User deleted successfully. ({$target->name})");
+            ->delete(route("admin.user.destroy", $target))
+            ->assertRedirect(route("admin"))
+            ->assertSessionHas("success", "User deleted successfully. ({$target->name})");
 
-        $this->assertDatabaseMissing('users', ['id' => $target->id]);
-        $this->assertDatabaseHas('users', [
-            'id' => $updatedUser->id,
-            'updated_by' => null,
+        $this->assertDatabaseMissing("users", ["id" => $target->id]);
+        $this->assertDatabaseHas("users", [
+            "id" => $updatedUser->id,
+            "updated_by" => null
         ]);
-        $this->assertDatabaseHas('logs', [
-            'id' => $log->id,
-            'actor_id' => null,
-            'target_user_id' => null,
+        $this->assertDatabaseHas("logs", [
+            "id" => $log->id,
+            "actor_id" => null,
+            "target_user_id" => null
         ]);
-        $this->assertDatabaseHas('room_managers', [
-            'user_id' => $managedUser->id,
-            'room_id' => $room->id,
-            'created_by' => null,
+        $this->assertDatabaseHas("room_managers", [
+            "user_id" => $managedUser->id,
+            "room_id" => $room->id,
+            "created_by" => null
         ]);
     }
 }

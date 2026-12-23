@@ -2,20 +2,20 @@
 
 return [
     // Every permission that should exist
-    'permissions' => [
+    "permissions" => [
         // access
-        'access admin',
-        'access inventory',
-        'access reports',
+        "access admin",
+        "access inventory",
+        "access reports",
         // reports
-        'reports:rooms',
-        'reports:my students',
-        'reports:my rooms',
+        "reports:rooms",
+        "reports:my students",
+        "reports:my rooms"
     ],
 
     // Role => permissions. Use ['*'] for "all permissions"
-    'roles' => [
-        'admin' => ['*'],
-        'lecturer' => ['access reports', 'reports:my students', 'reports:my rooms']
-    ],
+    "roles" => [
+        "admin" => ["*"],
+        "lecturer" => ["access reports", "reports:my students", "reports:my rooms"]
+    ]
 ];

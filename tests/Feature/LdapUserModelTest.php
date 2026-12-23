@@ -18,8 +18,8 @@ class LdapUserModelTest extends TestCase
     public static function objectClassesProvider(): array
     {
         return [
-            'openldap' => ['openldap', ['inetOrgPerson']],
-            'activedirectory' => ['activedirectory', ['top', 'person', 'organizationalPerson', 'user']],
+            "openldap" => ["openldap", ["inetOrgPerson"]],
+            "activedirectory" => ["activedirectory", ["top", "person", "organizationalPerson", "user"]]
         ];
     }
 
@@ -27,73 +27,65 @@ class LdapUserModelTest extends TestCase
     public static function globalScopeProvider(): array
     {
         return [
-            'openldap has no scope' => ['openldap', false],
-            'activedirectory has the scope' => ['activedirectory', true],
+            "openldap has no scope" => ["openldap", false],
+            "activedirectory has the scope" => ["activedirectory", true]
         ];
     }
 
     /** @param list<string> $expectedClasses */
-    #[DataProvider('objectClassesProvider')]
+    #[DataProvider("objectClassesProvider")]
     public function test_object_classes_match_directory_type(string $directoryType, array $expectedClasses): void
     {
-        DomainController::query()->update(['directory_type' => $directoryType]);
+        DomainController::query()->update(["directory_type" => $directoryType]);
         LdapUser::clearBootedModels();
-        new LdapUser;
+        new LdapUser();
 
         $this->assertEquals($expectedClasses, LdapUser::$objectClasses);
     }
 
-    #[DataProvider('globalScopeProvider')]
+    #[DataProvider("globalScopeProvider")]
     public function test_global_scope_is_only_applied_for_non_openldap(string $directoryType, bool $expectScope): void
     {
-        DomainController::query()->update(['directory_type' => $directoryType]);
+        DomainController::query()->update(["directory_type" => $directoryType]);
         LdapUser::clearBootedModels();
-        new LdapUser;
+        new LdapUser();
 
-        $scopes = (new LdapUser)->newQueryWithoutScopes()->getModel()->getGlobalScopes();
+        $scopes = new LdapUser()->newQueryWithoutScopes()->getModel()->getGlobalScopes();
 
         if ($expectScope) {
-            $this->assertArrayHasKey('is_person', $scopes);
+            $this->assertArrayHasKey("is_person", $scopes);
         } else {
-            $this->assertArrayNotHasKey('is_person', $scopes);
+            $this->assertArrayNotHasKey("is_person", $scopes);
         }
     }
 
     public function test_can_authenticate_trait_is_used(): void
     {
-        $this->assertContains(
-            CanAuthenticate::class,
-            class_uses_recursive(LdapUser::class)
-        );
+        $this->assertContains(CanAuthenticate::class, class_uses_recursive(LdapUser::class));
     }
 
     public function test_global_scope_where_clause_is_applied(): void
     {
-        DomainController::query()->update(['directory_type' => 'activedirectory']);
+        DomainController::query()->update(["directory_type" => "activedirectory"]);
 
         LdapUser::clearBootedModels();
 
-        $ldapUser = new LdapUser;
+        $ldapUser = new LdapUser();
         $scopes = $ldapUser->newQueryWithoutScopes()->getModel()->getGlobalScopes();
 
         $mockQuery = $this->createMock(Builder::class);
-        $mockQuery->expects($this->once())
-            ->method('where')
-            ->with('objectCategory', '=', 'person');
+        $mockQuery->expects($this->once())->method("where")->with("objectCategory", "=", "person");
 
-        ($scopes['is_person'])($mockQuery);
+        $scopes["is_person"]($mockQuery);
     }
 
     public function test_get_stable_identifier_returns_converted_guid_for_activedirectory(): void
     {
-        DomainController::query()->update(['directory_type' => 'activedirectory']);
+        DomainController::query()->update(["directory_type" => "activedirectory"]);
         LdapUser::clearBootedModels();
-        $ldapUser = new LdapUser;
-        $ldapUser->setAttribute('objectguid', 'some-guid-value');
+        $ldapUser = new LdapUser();
+        $ldapUser->setAttribute("objectguid", "some-guid-value");
 
-        $this->assertEquals(
-            $ldapUser->getConvertedGuid('some-guid-value'),
-            $ldapUser->getStableIdentifier()
-        );
+        $this->assertEquals($ldapUser->getConvertedGuid("some-guid-value"), $ldapUser->getStableIdentifier());
     }
 }

@@ -17,40 +17,40 @@ class SyncPermissionsAndRolesCommandTest extends TestCase
     {
         parent::setUp();
 
-        Permission::findOrCreate('existing.permission');
-        Role::findOrCreate('existing-role');
+        Permission::findOrCreate("existing.permission");
+        Role::findOrCreate("existing-role");
     }
 
     public function test_it_fails_when_no_permissions_are_defined_in_config(): void
     {
         config([
-            'permissions.permissions' => [],
-            'permissions.roles' => [],
+            "permissions.permissions" => [],
+            "permissions.roles" => []
         ]);
 
-        $this->artisan('tomapp:sync-permissions-and-roles')
-            ->expectsOutputToContain('No permissions found in config/permissions.php')
+        $this->artisan("tomapp:sync-permissions-and-roles")
+            ->expectsOutputToContain("No permissions found in config/permissions.php")
             ->assertExitCode(Command::FAILURE);
 
         // The guard must bail out before the transaction/prune runs.
-        $this->assertDatabaseHas('permissions', ['name' => 'existing.permission']);
-        $this->assertDatabaseHas('roles', ['name' => 'existing-role']);
+        $this->assertDatabaseHas("permissions", ["name" => "existing.permission"]);
+        $this->assertDatabaseHas("roles", ["name" => "existing-role"]);
     }
 
     public function test_it_fails_when_permissions_exist_but_no_roles_are_defined(): void
     {
         config([
-            'permissions.permissions' => ['reports.view', 'reports.export'],
-            'permissions.roles' => [],
+            "permissions.permissions" => ["reports.view", "reports.export"],
+            "permissions.roles" => []
         ]);
 
-        $this->artisan('tomapp:sync-permissions-and-roles')
-            ->expectsOutputToContain('No roles found in config/permissions.php. Refusing to continue.')
+        $this->artisan("tomapp:sync-permissions-and-roles")
+            ->expectsOutputToContain("No roles found in config/permissions.php. Refusing to continue.")
             ->assertExitCode(SyncPermissionsAndRoles::FAILURE);
 
         // Nothing created, nothing pruned.
-        $this->assertDatabaseMissing('permissions', ['name' => 'reports.view']);
-        $this->assertDatabaseHas('permissions', ['name' => 'existing.permission']);
-        $this->assertDatabaseHas('roles', ['name' => 'existing-role']);
+        $this->assertDatabaseMissing("permissions", ["name" => "reports.view"]);
+        $this->assertDatabaseHas("permissions", ["name" => "existing.permission"]);
+        $this->assertDatabaseHas("roles", ["name" => "existing-role"]);
     }
 }

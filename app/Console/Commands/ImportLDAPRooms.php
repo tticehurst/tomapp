@@ -7,26 +7,26 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('tomapp:import-ldap-rooms')]
-#[Description('Imports rooms from ldap into DB')]
+#[Signature("tomapp:import-ldap-rooms")]
+#[Description("Imports rooms from ldap into DB")]
 class ImportLDAPRooms extends Command
 {
     public function handle(ImportLDAPRoomsService $importLDAPRooms): int
     {
         $result = $importLDAPRooms->import();
 
-        if (! $result['success']) {
-            $this->error($result['message']);
+        if (!$result["success"]) {
+            $this->error($result["message"]);
 
             return self::FAILURE;
         }
 
-        $this->info($result['message']);
+        $this->info($result["message"]);
 
-        if (isset($result['imported']) && isset($result['imported_string'])) {
-            $this->info("Imported:\n\n{$result['imported_string']}\nTotal: {$result['imported']}");
-            $this->info("Skipped: {$result['skipped']}");
-            $this->info("Updated: {$result['updated']}");
+        if (isset($result["imported"]) && isset($result["imported_string"])) {
+            $this->info("Imported:\n\n{$result["imported_string"]}\nTotal: {$result["imported"]}");
+            $this->info("Skipped: {$result["skipped"]}");
+            $this->info("Updated: {$result["updated"]}");
         }
 
         return self::SUCCESS;

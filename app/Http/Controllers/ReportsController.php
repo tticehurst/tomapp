@@ -23,8 +23,8 @@ class ReportsController extends Controller
      * @var array<string, class-string<Report>>
      */
     private const array GENERATORS = [
-        'demo' => DemoReport::class,
-        'my rooms' => MyRoomsReport::class,
+        "demo" => DemoReport::class,
+        "my rooms" => MyRoomsReport::class
     ];
 
     /**
@@ -38,7 +38,7 @@ class ReportsController extends Controller
      */
     private function reports(): array
     {
-        return config('reports');
+        return config("reports");
     }
 
     /**
@@ -52,20 +52,19 @@ class ReportsController extends Controller
      */
     private function canView(User $user, array $report): bool
     {
-        if ($user->hasRole('admin')) {
+        if ($user->hasRole("admin")) {
             return true;
         }
 
-        $roles = $report['roles'] ?? [];
-        $permission = $report['permission'] ?? null;
+        $roles = $report["roles"] ?? [];
+        $permission = $report["permission"] ?? null;
 
         // No restrictions defined = open to any logged-in user
-        if (empty($roles) && ! $permission) {
+        if (empty($roles) && !$permission) {
             return true;
         }
 
-        return (! empty($roles) && $user->hasAnyRole($roles))
-            || ($permission && $user->can($permission));
+        return (!empty($roles) && $user->hasAnyRole($roles)) || ($permission && $user->can($permission));
     }
 
     /**
@@ -73,7 +72,7 @@ class ReportsController extends Controller
      */
     private function supportsFormat(array $report, string $format): bool
     {
-        return \in_array($format, $report['formats'] ?? ['pdf'], true);
+        return \in_array($format, $report["formats"] ?? ["pdf"], true);
     }
 
     public function index(Request $request): View
@@ -81,29 +80,28 @@ class ReportsController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $reports = collect($this->reports())
-            ->filter(fn (array $report) => $this->canView($user, $report));
+        $reports = collect($this->reports())->filter(fn(array $report) => $this->canView($user, $report));
 
-        $supports = fn (string $format) => fn (array $report) => $this->supportsFormat($report, $format);
+        $supports = fn(string $format) => fn(array $report) => $this->supportsFormat($report, $format);
 
-        return view('reports.reports', [
-            'reports' => $reports->all(),
-            'reportsThatCanBePdf' => $reports->filter($supports('pdf'))->all(),
-            'reportsThatCanBeCSV' => $reports->filter($supports('csv'))->all(),
+        return view("reports.reports", [
+            "reports" => $reports->all(),
+            "reportsThatCanBePdf" => $reports->filter($supports("pdf"))->all(),
+            "reportsThatCanBeCSV" => $reports->filter($supports("csv"))->all()
         ]);
     }
 
     public function generatePdf(Request $request, ReportGenerator $reports, string $report): Response|RedirectResponse
     {
-        return $this->generate($request, $reports, $report, 'pdf');
+        return $this->generate($request, $reports, $report, "pdf");
     }
 
     public function generateCsv(Request $request, ReportGenerator $reports, string $report): Response|RedirectResponse
     {
         // Optional ?table=Heading picks which table to export when a report has several.
-        $options = array_filter(['table' => $request->query('table')], is_string(...));
+        $options = array_filter(["table" => $request->query("table")], is_string(...));
 
-        return $this->generate($request, $reports, $report, 'csv', $options);
+        return $this->generate($request, $reports, $report, "csv", $options);
     }
 
     /**
@@ -114,20 +112,20 @@ class ReportsController extends Controller
         ReportGenerator $reports,
         string $report,
         string $format,
-        array $options = [],
+        array $options = []
     ): Response|RedirectResponse {
         /** @var User $user */
         $user = $request->user();
 
         $definition = $this->reports()[$report] ?? abort(404);
 
-        if (! $this->canView($user, $definition)) {
+        if (!$this->canView($user, $definition)) {
             LoggerService::reportGenerateFail($user, $report);
 
             abort(403);
         }
 
-        if (! $this->supportsFormat($definition, $format)) {
+        if (!$this->supportsFormat($definition, $format)) {
             abort(404);
         }
 
@@ -136,14 +134,14 @@ class ReportsController extends Controller
         $generator = self::GENERATORS[$report] ?? null;
 
         if ($generator === null) {
-            return back()->withErrors(['report' => 'Report not implemented yet.']);
+            return back()->withErrors(["report" => "Report not implemented yet."]);
         }
 
         try {
             return $reports->response(app($generator)->build($user), $format, $options);
         } catch (InvalidArgumentException $e) {
             // e.g. the report has no table to export as CSV, or an unknown ?table= name
-            return back()->withErrors(['report' => $e->getMessage()]);
+            return back()->withErrors(["report" => $e->getMessage()]);
         }
     }
 }

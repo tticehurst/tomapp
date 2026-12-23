@@ -12,140 +12,174 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use LdapRecord\Auth\BindException;
 use LdapRecord\LdapRecordException;
+use Symfony\Component\HttpFoundation\Response;
 
 class LoginController extends Controller
 {
+    public function __construct(private LoginResponseContract $loginResponse) {}
+
     public function index(): View
     {
-        $localAuthEnabled = Setting::get('local_auth_enabled');
+        $localAuthEnabled = Setting::get("local_auth_enabled");
 
-        return view('auth.login', compact('localAuthEnabled'));
+        return view("auth.login", compact("localAuthEnabled"));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): Response
     {
+        $request->session()->forget(["login.id", "login.remember"]);
+
         $data = $request->validate([
-            'password' => ['required'],
-            'auth_type' => ['required', 'string', 'lowercase', 'in:local,ldap'],
-            'email' => [$request->auth_type === 'local' ? 'required' : 'nullable', 'email'],
-            'username' => [$request->auth_type === 'ldap' ? 'required' : 'nullable', 'string'],
+            "password" => ["required"],
+            "auth_type" => ["required", "string", "lowercase", "in:local,ldap"],
+            "email" => [$request->auth_type === "local" ? "required" : "nullable", "email"],
+            "username" => [$request->auth_type === "ldap" ? "required" : "nullable", "string"]
         ]);
 
-        if ($data['auth_type'] === 'ldap') {
+        if ($data["auth_type"] === "ldap") {
             return $this->ldapLogin($request, $data);
-        } elseif (! Setting::get('local_auth_enabled')) {
-            return back()->withErrors(['auth_type' => 'Local authentication is currently disabled.'])->onlyInput('auth_type');
+        } elseif (!Setting::get("local_auth_enabled")) {
+            return back()
+                ->withErrors(["auth_type" => "Local authentication is currently disabled."])
+                ->onlyInput("auth_type");
         }
 
         return $this->localLogin($request, $data);
-
     }
 
     /**
      * @param  array{username: string, password: string, auth_type: string, email: null, username: string}  $data
      */
-    private function ldapLogin(Request $request, array $data): RedirectResponse
+    private function ldapLogin(Request $request, array $data): Response
     {
         $directoryType = DomainController::first()->directory_type;
-        $usernameAttr = ($directoryType === 'activedirectory') ? 'samaccountname' : 'uid';
+        $usernameAttr = $directoryType === "activedirectory" ? "samaccountname" : "uid";
 
         $credentials = [
-            $usernameAttr => $data['username'],
-            'password' => $data['password'],
+            $usernameAttr => $data["username"],
+            "password" => $data["password"]
         ];
 
         try {
-            $ldapProvider = Auth::createUserProvider('ldap');
+            $ldapProvider = Auth::createUserProvider("ldap");
             /** @var LdapUser|null $ldapUser */
             $ldapUser = $ldapProvider->retrieveByCredentials($credentials);
 
-            if (! $ldapUser || ! $ldapProvider->validateCredentials($ldapUser, $credentials)) {
-                Logger::failedLogin($data['username'], ldap: true);
+            if (!$ldapUser || !$ldapProvider->validateCredentials($ldapUser, $credentials)) {
+                Logger::failedLogin($data["username"], ldap: true);
 
                 return back()
-                    ->withInput($request->only('username', 'auth_type'))
-                    ->withErrors(['username' => 'These credentials do not match our records.']);
+                    ->withInput($request->only("username", "auth_type"))
+                    ->withErrors(["username" => "These credentials do not match our records."]);
             }
 
-            $email = $ldapUser->getFirstAttribute('mail');
+            $email = $ldapUser->getFirstAttribute("mail");
 
-            if (! $email) {
+            if (!$email) {
                 return back()
-                    ->withInput($request->only('username', 'auth_type'))
-                    ->withErrors(['username' => 'Your LDAP account does not have an email address configured.']);
+                    ->withInput($request->only("username", "auth_type"))
+                    ->withErrors(["username" => "Your LDAP account does not have an email address configured."]);
             }
 
-            $existingUser = User::where('email', $email)->first();
+            $existingUser = User::where("email", $email)->first();
 
-            if ($existingUser && ! $existingUser->ldap) {
+            if ($existingUser && !$existingUser->ldap) {
                 return back()
-                    ->withInput($request->only('username', 'auth_type'))
-                    ->withErrors(['username' => 'An account with this email already exists. Please use local authentication.']);
+                    ->withInput($request->only("username", "auth_type"))
+                    ->withErrors([
+                        "username" => "An account with this email already exists. Please use local authentication."
+                    ]);
             }
 
-            $name = $ldapUser->getName() ?? $data['username'];
+            $name = $ldapUser->getName() ?? $data["username"];
             $ldapIdentifier = $ldapUser->getStableIdentifier();
-            $existingUser = ($ldapIdentifier
-                ? User::where('ldap_identifier', $ldapIdentifier)->first()
-                : null) ?? User::where('email', $email)->first();
+            $existingUser =
+                ($ldapIdentifier ? User::where("ldap_identifier", $ldapIdentifier)->first() : null) ??
+                User::where("email", $email)->first();
 
-            if ($existingUser && ! $existingUser->ldap) {
+            if ($existingUser && !$existingUser->ldap) {
                 return back()
-                    ->withInput($request->only('username', 'auth_type'))
-                    ->withErrors(['username' => 'An account with this email already exists. Please use local authentication.']);
+                    ->withInput($request->only("username", "auth_type"))
+                    ->withErrors([
+                        "username" => "An account with this email already exists. Please use local authentication."
+                    ]);
             }
 
-            $user = User::updateOrCreate(
-                $existingUser ? ['id' => $existingUser->id] : ['email' => $email],
-                ['name' => $name, 'email' => $email, 'ldap' => true, 'ldap_identifier' => $ldapIdentifier]
-            );
+            $user = User::updateOrCreate($existingUser ? ["id" => $existingUser->id] : ["email" => $email], [
+                "name" => $name,
+                "email" => $email,
+                "ldap" => true,
+                "ldap_identifier" => $ldapIdentifier
+            ]);
 
-            if (! $user->hasVerifiedEmail()) {
+            if (!$user->hasVerifiedEmail()) {
                 $user->markEmailAsVerified();
             }
 
-            Auth::login($user, $request->boolean('remember'));
+            if ($user->hasEnabledTwoFactorAuthentication()) {
+                return $this->beginTwoFactorChallenge($request, $user);
+            }
+
+            Auth::login($user, $request->boolean("remember"));
             $request->session()->regenerate();
-            $user->logged_in_at = now();
-            $user->save();
 
-            Logger::login($user);
-
-            return redirect()->intended('/')->with('success', "Welcome back {$user->name}!");
-
-        } catch (BindException|LdapRecordException) {
+            return $this->loginResponse->toResponse($request);
+        } catch (BindException | LdapRecordException) {
             return back()
-                ->withInput($request->only('username', 'auth_type'))
-                ->withErrors(['username' => 'LDAP authentication failed. Please check your bind.']);
+                ->withInput($request->only("username", "auth_type"))
+                ->withErrors(["username" => "LDAP authentication failed. Please check your bind."]);
         }
     }
 
     /**
      * @param  array{username: string, password: string, auth_type: string, email: string, username: string}  $data
      */
-    private function localLogin(Request $request, array $data): RedirectResponse
+    private function localLogin(Request $request, array $data): Response
     {
         $credentials = [
-            'email' => $data['email'],
-            'password' => $data['password'],
+            "email" => $data["email"],
+            "password" => $data["password"]
         ];
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        $user = User::where("email", $data["email"])->first();
 
-            Auth::user()->logged_in_at = now();
-            Auth::user()->save();
+        if ($user?->hasEnabledTwoFactorAuthentication()) {
+            if (Auth::validate($credentials)) {
+                return $this->beginTwoFactorChallenge($request, $user);
+            }
 
-            Logger::login(Auth::user());
+            Logger::failedLogin($data["email"]);
 
-            return redirect()->intended('/')->with('success', 'Welcome back '.Auth::user()->name.'!');
+            return back()
+                ->withErrors(["email" => "These credentials do not match our records."])
+                ->onlyInput("email");
         }
 
-        Logger::failedLogin($data['email']);
+        if (Auth::attempt($credentials, $request->boolean("remember"))) {
+            $request->session()->regenerate();
 
-        return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
+            return $this->loginResponse->toResponse($request);
+        }
+
+        Logger::failedLogin($data["email"]);
+
+        return back()
+            ->withErrors(["email" => "These credentials do not match our records."])
+            ->onlyInput("email");
+    }
+
+    private function beginTwoFactorChallenge(Request $request, User $user): RedirectResponse
+    {
+        $request->session()->regenerate();
+        $request->session()->put([
+            "login.id" => $user->getKey(),
+            "login.remember" => $request->boolean("remember")
+        ]);
+
+        return redirect()->route("two-factor.login");
     }
 
     public function logout(Request $request): RedirectResponse
@@ -160,6 +194,6 @@ class LoginController extends Controller
             Logger::logout($user);
         }
 
-        return redirect()->route('welcome')->with('success', 'You have been logged out!');
+        return redirect()->route("welcome")->with("success", "You have been logged out!");
     }
 }
