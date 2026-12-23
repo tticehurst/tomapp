@@ -16,10 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\TwoFactorAuthenticatedSessionController;
 
-$a = [
-    "a" => "b",
-    "c" => "d"
-];
 Route::get("/", fn() => view("welcome"))
     ->name("welcome")
     ->middleware(["auth", "verified"]);

@@ -16,11 +16,6 @@ class LoginResponse implements LoginResponseContract, TwoFactorLoginResponseCont
     {
         $user = $request->user();
 
-        $a = [
-            "a" => "b",
-            "c" => "d"
-        ];
-
         if (!($user instanceof User)) {
             throw new LogicException("Login completed without an authenticated user.");
         }
