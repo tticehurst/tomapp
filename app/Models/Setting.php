@@ -56,4 +56,12 @@ class Setting extends Model
     {
         return $this->belongsTo(User::class, "updated_by");
     }
+
+    /**
+     * @return BelongsTo<SettingCategory, Setting>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(SettingCategory::class, "category_id");
+    }
 }
