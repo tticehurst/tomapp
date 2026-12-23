@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Reports\ReportDocument;
 use App\Reports\ReportRenderer;
+use Closure;
 use DateTimeInterface;
 use InvalidArgumentException;
 use RuntimeException;
@@ -21,17 +22,32 @@ use Stringable;
  */
 class CsvReportRenderer implements ReportRenderer
 {
+    private readonly Closure $streamFactory;
+
+    private readonly Closure $streamReader;
+
     /**
      * @param  bool  $bom  Prepend a UTF-8 BOM so Excel detects the encoding.
      *                     Leave off for pandas/R/scripts.
      */
-    public function __construct(private readonly bool $bom = false) {}
+    public function __construct(
+        private readonly bool $bom = false,
+        ?Closure $streamFactory = null,
+        ?Closure $streamReader = null,
+    ) {
+        $this->streamFactory = $streamFactory
+            ?? fn () => fopen('php://temp', 'r+');
+
+        $this->streamReader = $streamReader
+            ?? fn ($stream) => stream_get_contents($stream);
+    }
 
     public function render(ReportDocument $document, string $filename, array $options = []): string
     {
         $table = $this->table($document, $options['table'] ?? null);
 
-        $stream = fopen('php://temp', 'r+');
+        $stream = ($this->streamFactory)();
+
         if ($stream === false) {
             throw new RuntimeException('Could not open a temporary stream for CSV export.');
         }
@@ -40,15 +56,24 @@ class CsvReportRenderer implements ReportRenderer
             fwrite($stream, "\xEF\xBB\xBF");
         }
 
-        $this->writeRow($stream, array_map(fn (array $column) => $column[0], $table['columns']));
+        $this->writeRow(
+            $stream,
+            array_map(fn (array $column) => $column[0], $table['columns'])
+        );
 
         foreach ($table['rows'] as $row) {
-            $this->writeRow($stream, array_map($this->normalise(...), $row));
+            $this->writeRow(
+                $stream,
+                array_map($this->normalise(...), $row)
+            );
         }
 
         rewind($stream);
-        $csv = stream_get_contents($stream);
+
+        $csv = ($this->streamReader)($stream);
+
         fclose($stream);
+
         if ($csv === false) {
             throw new RuntimeException('Could not read the temporary CSV stream.');
         }
@@ -82,7 +107,9 @@ class CsvReportRenderer implements ReportRenderer
         ));
 
         if ($tables === []) {
-            throw new InvalidArgumentException("Report [{$document->title}] has no table to export as CSV.");
+            throw new InvalidArgumentException(
+                "Report [{$document->title}] has no table to export as CSV."
+            );
         }
 
         if ($heading === null) {
@@ -97,7 +124,9 @@ class CsvReportRenderer implements ReportRenderer
 
         $available = implode(', ', array_column($tables, 'heading'));
 
-        throw new InvalidArgumentException("No table [$heading] in report [{$document->title}]. Available: $available.");
+        throw new InvalidArgumentException(
+            "No table [$heading] in report [{$document->title}]. Available: $available."
+        );
     }
 
     /**
@@ -114,10 +143,10 @@ class CsvReportRenderer implements ReportRenderer
     {
         return match (true) {
             $value === null => '',
-            is_bool($value) => $value ? 'true' : 'false',
+            \is_bool($value) => $value ? 'true' : 'false',
             $value instanceof DateTimeInterface => $value->format(DATE_ATOM),
             $value instanceof Stringable => (string) $value,
-            is_scalar($value) => $value,
+            \is_scalar($value) => $value,
             default => json_encode($value),
         };
     }

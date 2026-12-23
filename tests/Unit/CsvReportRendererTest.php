@@ -7,6 +7,7 @@ use App\Services\CsvReportRenderer;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Stringable;
 
 class CsvReportRendererTest extends TestCase
@@ -121,5 +122,39 @@ class CsvReportRendererTest extends TestCase
                 $exception->getMessage(),
             );
         }
+    }
+
+    public function test_runtime_exception_raised_if_temp_stream_can_not_be_created(): void
+    {
+        $renderer = new CsvReportRenderer(
+            streamFactory: fn () => false,
+        );
+
+        $document = ReportDocument::make('abcd');
+        $document->table('Data', [['A', 100]], [['one']]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs(
+            'Could not open a temporary stream for CSV export.'
+        );
+
+        $renderer->render($document, '');
+    }
+
+    public function test_runtime_exception_raised_if_temp_stream_can_not_be_read(): void
+    {
+        $renderer = new CsvReportRenderer(
+            streamReader: fn () => false,
+        );
+
+        $document = ReportDocument::make('abcd');
+        $document->table('Data', [['A', 100]], [['one']]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs(
+            'Could not read the temporary CSV stream.'
+        );
+
+        $renderer->render($document, '');
     }
 }
