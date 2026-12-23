@@ -17,10 +17,7 @@ final class ReportDocument
     /** @var list<array<string, mixed>> */
     private array $sections = [];
 
-    public function __construct(
-        public readonly string $title,
-        public readonly ?string $subtitle = null,
-    ) {}
+    public function __construct(public readonly string $title, public readonly ?string $subtitle = null) {}
 
     public static function make(string $title, ?string $subtitle = null): self
     {
@@ -34,7 +31,7 @@ final class ReportDocument
      */
     public function keyValue(string $heading, array $pairs): self
     {
-        return $this->add('key_value', $heading, ['pairs' => $pairs]);
+        return $this->add("key_value", $heading, ["pairs" => $pairs]);
     }
 
     /**
@@ -44,7 +41,7 @@ final class ReportDocument
      */
     public function list(string $heading, iterable $items): self
     {
-        return $this->add('list', $heading, ['items' => collect($items)->all()]);
+        return $this->add("list", $heading, ["items" => collect($items)->all()]);
     }
 
     /**
@@ -53,12 +50,12 @@ final class ReportDocument
      * @param  list<array{0: string, 1: int}>  $columns  [label, width %] - widths should total 100
      * @param  iterable<array<int|string, mixed>>  $rows
      */
-    public function table(string $heading, array $columns, iterable $rows, string $empty = 'No data.'): self
+    public function table(string $heading, array $columns, iterable $rows, string $empty = "No data."): self
     {
-        return $this->add('table', $heading, [
-            'columns' => $columns,
-            'rows' => collect($rows)->map(fn ($row) => array_values((array) $row))->all(),
-            'empty' => $empty,
+        return $this->add("table", $heading, [
+            "columns" => $columns,
+            "rows" => collect($rows)->map(fn($row) => array_values((array) $row))->all(),
+            "empty" => $empty
         ]);
     }
 
@@ -67,7 +64,7 @@ final class ReportDocument
      */
     public function text(string $heading, string $body): self
     {
-        return $this->add('text', $heading, ['body' => $body]);
+        return $this->add("text", $heading, ["body" => $body]);
     }
 
     /**
@@ -83,7 +80,7 @@ final class ReportDocument
      */
     private function add(string $type, string $heading, array $data): self
     {
-        $this->sections[] = ['type' => $type, 'heading' => $heading] + $data;
+        $this->sections[] = ["type" => $type, "heading" => $heading] + $data;
 
         return $this;
     }

@@ -19,15 +19,15 @@ class AccessLevelMiddlewareTest extends TestCase
     protected function signInWithAccessLevel(string $level): User
     {
         $user = User::factory()->create([
-            'email' => 'first.last@example.com',
-            'password' => bcrypt('password'),
+            "email" => "first.last@example.com",
+            "password" => bcrypt("password")
         ]);
 
         if ($user instanceof User) {
             match ($level) {
-                'admin' => $user->assignRole('admin'),
-                'inventory' => $user->givePermissionTo('access inventory'),
-                default => null,
+                "admin" => $user->assignRole("admin"),
+                "inventory" => $user->givePermissionTo("access inventory"),
+                default => null
             };
 
             $this->actingAs($user);
@@ -42,10 +42,10 @@ class AccessLevelMiddlewareTest extends TestCase
     public static function protectedUrisProvider(): array
     {
         return [
-            'index' => ['/'],
-            'inventory page' => ['/inventory'],
-            'admin page' => ['/admin'],
-            'profile page' => ['/profile'],
+            "index" => ["/"],
+            "inventory page" => ["/inventory"],
+            "admin page" => ["/admin"],
+            "profile page" => ["/profile"]
         ];
     }
 
@@ -53,40 +53,43 @@ class AccessLevelMiddlewareTest extends TestCase
     public static function accessLevelProvider(): array
     {
         return [
-            'no access level: inventory is forbidden' => ['none', '/inventory', 403],
-            'no access level: admin is forbidden' => ['none', '/admin', 403],
-            'no access level: profile is allowed' => ['none', '/profile', 200],
-            'admin role: admin is allowed' => ['admin', '/admin', 200],
-            'admin role: inventory is allowed' => ['admin', '/inventory', 200],
-            'inventory permission: inventory is allowed' => ['inventory', '/inventory', 200],
-            'inventory permission: admin is forbidden' => ['inventory', '/admin', 403],
+            "no access level: inventory is forbidden" => ["none", "/inventory", 403],
+            "no access level: admin is forbidden" => ["none", "/admin", 403],
+            "no access level: profile is allowed" => ["none", "/profile", 200],
+            "admin role: admin is allowed" => ["admin", "/admin", 200],
+            "admin role: inventory is allowed" => ["admin", "/inventory", 200],
+            "inventory permission: inventory is allowed" => ["inventory", "/inventory", 200],
+            "inventory permission: admin is forbidden" => ["inventory", "/admin", 403]
         ];
     }
 
     // actual tests
 
-    #[DataProvider('protectedUrisProvider')]
+    #[DataProvider("protectedUrisProvider")]
     public function test_unauthenticated_user_is_redirected_to_login(string $uri): void
     {
         $response = $this->get($uri);
-        $response->assertStatus(302)->assertRedirectToRoute('login');
+        $response->assertStatus(302)->assertRedirectToRoute("login");
     }
 
     public function test_unauthenticated_user_can_get_login_page(): void
     {
-        $response = $this->get('/login');
+        $response = $this->get("/login");
         $response->assertStatus(200);
     }
 
     public function test_unauthenticated_user_cannot_get_register_page(): void
     {
-        $response = $this->get('/register');
+        $response = $this->get("/register");
         $response->assertStatus(302);
     }
 
-    #[DataProvider('accessLevelProvider')]
-    public function test_authenticated_user_access_by_access_level(string $level, string $uri, int $expectedStatus): void
-    {
+    #[DataProvider("accessLevelProvider")]
+    public function test_authenticated_user_access_by_access_level(
+        string $level,
+        string $uri,
+        int $expectedStatus
+    ): void {
         $this->signInWithAccessLevel($level);
 
         $response = $this->get($uri);

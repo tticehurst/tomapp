@@ -19,30 +19,29 @@ class LdapUser extends Model implements Authenticatable
     {
         parent::boot();
 
-        $type = DomainController::value('directory_type');
+        $type = DomainController::value("directory_type");
 
-        static::$objectClasses = ($type === 'openldap')
-            ? ['inetOrgPerson']
-            : ['top', 'person', 'organizationalPerson', 'user'];
+        static::$objectClasses =
+            $type === "openldap" ? ["inetOrgPerson"] : ["top", "person", "organizationalPerson", "user"];
 
-        if ($type === 'openldap') {
-            static::addGlobalScope('operational_attributes', function (Builder $query) {
-                $query->addSelect(['*', 'entryuuid']);
+        if ($type === "openldap") {
+            static::addGlobalScope("operational_attributes", function (Builder $query) {
+                $query->addSelect(["*", "entryuuid"]);
             });
         } else {
-            static::addGlobalScope('is_person', function (Builder $query) {
-                $query->where('objectCategory', '=', 'person');
+            static::addGlobalScope("is_person", function (Builder $query) {
+                $query->where("objectCategory", "=", "person");
             });
         }
     }
 
     public function getStableIdentifier(): ?string
     {
-        if (DomainController::value('directory_type') === 'activedirectory') {
-            return $this->getConvertedGuid($this->getFirstAttribute('objectguid'));
+        if (DomainController::value("directory_type") === "activedirectory") {
+            return $this->getConvertedGuid($this->getFirstAttribute("objectguid"));
         }
 
-        $identifier = $this->getFirstAttribute('entryuuid');
+        $identifier = $this->getFirstAttribute("entryuuid");
 
         return is_scalar($identifier) ? (string) $identifier : null;
     }

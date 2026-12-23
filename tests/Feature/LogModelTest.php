@@ -15,24 +15,27 @@ class LogModelTest extends TestCase
     {
         $password = fake()->unique()->password();
         $user = User::factory()->create([
-            'password' => $password,
+            "password" => $password
         ]);
 
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => $password,
-            'auth_type' => 'local',
-        ],
+        $response = $this->post(
+            "/login",
             [
-                'X-Forwarded-For' => '192.168.1.1',
-            ]);
+                "email" => $user->email,
+                "password" => $password,
+                "auth_type" => "local"
+            ],
+            [
+                "X-Forwarded-For" => "192.168.1.1"
+            ]
+        );
 
-        $response->assertRedirectToRoute('welcome');
-        $response->assertSessionHas('success');
+        $response->assertRedirectToRoute("welcome");
+        $response->assertSessionHas("success");
         $this->assertAuthenticatedAs($user);
 
         $log = Log::latest()->first();
         $this->assertNotNull($log);
-        $this->assertEquals('127.0.0.1', $log->ip_address);
+        $this->assertEquals("127.0.0.1", $log->ip_address);
     }
 }

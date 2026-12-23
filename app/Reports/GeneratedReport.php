@@ -11,6 +11,6 @@ final readonly class GeneratedReport
         public string $filename,
         public string $contents,
         public string $contentType,
-        public string $disposition,
+        public string $disposition
     ) {}
 }

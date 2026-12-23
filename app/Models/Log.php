@@ -23,7 +23,6 @@ use Illuminate\Support\Carbon;
  * @property-read User|null $actor
  * @property-read Room|null $room
  * @property-read User|null $targetUser
- *
  * @method static \Database\Factories\LogFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log newQuery()
@@ -38,17 +37,16 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log whereTargetRoomId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log whereTargetUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log whereUpdatedAt($value)
- *
  * @mixin \Eloquent
  */
-#[Fillable(['log_content', 'action', 'actor_id', 'target_room_id', 'target_user_id', 'target_ticket_id', 'ldap'])]
+#[Fillable(["log_content", "action", "actor_id", "target_room_id", "target_user_id", "target_ticket_id", "ldap"])]
 class Log extends Model
 {
     /** @use HasFactory<LogFactory> */
     use HasFactory;
 
     protected $casts = [
-        'ldap' => 'boolean',
+        "ldap" => "boolean"
     ];
 
     /**
@@ -56,7 +54,7 @@ class Log extends Model
      */
     public function actor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'actor_id');
+        return $this->belongsTo(User::class, "actor_id");
     }
 
     /**
@@ -64,7 +62,7 @@ class Log extends Model
      */
     public function room(): BelongsTo
     {
-        return $this->belongsTo(Room::class, 'target_room_id');
+        return $this->belongsTo(Room::class, "target_room_id");
     }
 
     /**
@@ -72,7 +70,7 @@ class Log extends Model
      */
     public function targetUser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'target_user_id');
+        return $this->belongsTo(User::class, "target_user_id");
     }
 
     // public function ticket()

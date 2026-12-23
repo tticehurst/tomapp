@@ -29,23 +29,21 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Fortify::twoFactorChallengeView('auth.two-factor-challenge');
+        Fortify::twoFactorChallengeView("auth.two-factor-challenge");
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
-        RateLimiter::for('login', function (Request $request) {
+        RateLimiter::for("login", function (Request $request) {
             return Limit::perMinute(5)->by(app(LoginRateLimiter::class)->throttleKeyFor($request));
         });
 
-        RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        RateLimiter::for("two-factor", function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get("login.id"));
         });
 
-        RateLimiter::for('passkeys', function (Request $request) {
-            $credentialId = $request->input('credential.id');
+        RateLimiter::for("passkeys", function (Request $request) {
+            $credentialId = $request->input("credential.id");
 
-            return Limit::perMinute(10)->by(
-                ($credentialId ?: $request->session()->getId()).'|'.$request->ip()
-            );
+            return Limit::perMinute(10)->by(($credentialId ?: $request->session()->getId()) . "|" . $request->ip());
         });
     }
 }

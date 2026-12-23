@@ -16,7 +16,6 @@ use Illuminate\Support\Carbon;
  * @property string|null $valid_entries
  * @property int $sort_order
  * @property-read User|null $updatedBy
- *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting query()
@@ -27,19 +26,18 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereUpdatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereValidEntries($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereValue($value)
- *
  * @mixin \Eloquent
  */
-#[Fillable(['key', 'value', 'updated_by'])]
+#[Fillable(["key", "value", "updated_by"])]
 class Setting extends Model
 {
     public $incrementing = false;
 
     public $timestamps = true;
 
-    public $primaryKey = 'key';
+    public $primaryKey = "key";
 
-    public $keyType = 'string';
+    public $keyType = "string";
 
     public static function get(string $key, mixed $default = null): mixed
     {
@@ -48,7 +46,7 @@ class Setting extends Model
 
     public static function set(string $key, mixed $value): void
     {
-        static::updateOrCreate(['key' => $key], ['value' => $value]);
+        static::updateOrCreate(["key" => $key], ["value" => $value]);
     }
 
     /**
@@ -56,6 +54,6 @@ class Setting extends Model
      */
     public function updatedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'updated_by');
+        return $this->belongsTo(User::class, "updated_by");
     }
 }

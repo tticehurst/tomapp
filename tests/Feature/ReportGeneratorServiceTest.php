@@ -14,6 +14,6 @@ class ReportGeneratorServiceTest extends TestCase
     {
         $generator = new ReportGenerator(app());
 
-        $this->assertSame(['pdf', 'csv'], $generator->formats());
+        $this->assertSame(["pdf", "csv"], $generator->formats());
     }
 }

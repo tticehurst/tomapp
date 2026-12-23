@@ -19,131 +19,144 @@ class AdminSettingController extends Controller
 {
     public function update(Request $request): RedirectResponse
     {
-        $rules = Setting::all()->keyBy('key')->map(function (Setting $setting) {
-            $validEntries = json_decode($setting->valid_entries, true);
+        $rules = Setting::all()
+            ->keyBy("key")
+            ->map(function (Setting $setting) {
+                $validEntries = json_decode($setting->valid_entries, true);
 
-            return $validEntries
-                ? ['sometimes', 'in:'.implode(',', $validEntries)]
-                : ['sometimes', 'string'];
-        })->mapWithKeys(fn ($rule, $key) => ["settings.$key" => $rule])->all();
+                return $validEntries ? ["sometimes", "in:" . implode(",", $validEntries)] : ["sometimes", "string"];
+            })
+            ->mapWithKeys(fn($rule, $key) => ["settings.$key" => $rule])
+            ->all();
 
-        foreach ($request->validate($rules)['settings'] as $key => $value) {
+        foreach ($request->validate($rules)["settings"] as $key => $value) {
             Setting::set($key, $value);
         }
 
-        return response()->redirectToRoute('admin')->with('success', 'Settings updated.');
+        return response()->redirectToRoute("admin")->with("success", "Settings updated.");
     }
 
     public function updateLdap(Request $request, LdapConnectionService $ldap): RedirectResponse
     {
         $validated = $request->validate([
-            'ip_address' => ['required', 'string', 'max:255'],
-            'port' => ['required', 'integer', 'between:1,65535'],
-            'domain_name' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'max:255'],
-            'ldap_password' => ['nullable', 'string', 'max:255'],
-            'use_tls' => ['sometimes', 'boolean'],
-            'use_starttls' => ['sometimes', 'boolean'],
-            'skip_certificate_verification' => ['sometimes', 'boolean'],
+            "ip_address" => ["required", "string", "max:255"],
+            "port" => ["required", "integer", "between:1,65535"],
+            "domain_name" => ["required", "string", "max:255"],
+            "username" => ["required", "string", "max:255"],
+            "ldap_password" => ["nullable", "string", "max:255"],
+            "use_tls" => ["sometimes", "boolean"],
+            "use_starttls" => ["sometimes", "boolean"],
+            "skip_certificate_verification" => ["sometimes", "boolean"]
         ]);
 
-        if (($validated['use_tls'] ?? false) && ($validated['use_starttls'] ?? false)) {
-            return back()->withInput()->withErrors([
-                'use_tls' => 'Choose either LDAPS or StartTLS, not both.',
-            ]);
+        if (($validated["use_tls"] ?? false) && ($validated["use_starttls"] ?? false)) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    "use_tls" => "Choose either LDAPS or StartTLS, not both."
+                ]);
         }
 
-        if (! ($validated['use_tls'] ?? false) && ! ($validated['use_starttls'] ?? false)) {
-            return back()->withInput()->withErrors([
-                'use_tls' => 'Select either LDAPS or StartTLS.',
-            ]);
+        if (!($validated["use_tls"] ?? false) && !($validated["use_starttls"] ?? false)) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    "use_tls" => "Select either LDAPS or StartTLS."
+                ]);
         }
 
         $domainController = DomainController::firstOrFail();
-        $password = $validated['ldap_password'] ?? $domainController->password;
+        $password = $validated["ldap_password"] ?? $domainController->password;
 
         try {
             $connection = $ldap->fromConfiguration([
-                'ip_address' => $validated['ip_address'],
-                'port' => (int) $validated['port'],
-                'domain_name' => $validated['domain_name'],
-                'username' => $validated['username'],
-                'password' => $password,
-                'use_tls' => (bool) ($validated['use_tls'] ?? false),
-                'use_starttls' => (bool) ($validated['use_starttls'] ?? false),
-                'skip_certificate_verification' => (bool) ($validated['skip_certificate_verification'] ?? false),
+                "ip_address" => $validated["ip_address"],
+                "port" => (int) $validated["port"],
+                "domain_name" => $validated["domain_name"],
+                "username" => $validated["username"],
+                "password" => $password,
+                "use_tls" => (bool) ($validated["use_tls"] ?? false),
+                "use_starttls" => (bool) ($validated["use_starttls"] ?? false),
+                "skip_certificate_verification" => (bool) ($validated["skip_certificate_verification"] ?? false)
             ]);
 
             $connection->connect();
-            $baseDn = $connection->query()
-                ->setDn($validated['domain_name'])
-                ->read()
-                ->first();
+            $baseDn = $connection->query()->setDn($validated["domain_name"])->read()->first();
 
-            if (! $baseDn) {
-                return back()->withInput()->withErrors([
-                    'domain_name' => 'Could not read users from the LDAP directory. Check the domain and directory type.',
-                ]);
+            if (!$baseDn) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        "domain_name" =>
+                            "Could not read users from the LDAP directory. Check the domain and directory type."
+                    ]);
             }
 
             $detectedDirectoryType = $ldap->detectDirectoryType($connection);
 
             $newDirectoryUsers = null;
 
-            if ($domainController->domain_name !== $validated['domain_name']) {
-                $newDirectoryUsers = $ldap->getUserIdentifiers(
-                    $connection,
-                    $detectedDirectoryType
-                );
+            if ($domainController->domain_name !== $validated["domain_name"]) {
+                $newDirectoryUsers = $ldap->getUserIdentifiers($connection, $detectedDirectoryType);
             }
         } catch (BindException) {
-            return back()->withInput()->withErrors([
-                'ldap_password' => 'LDAP bind failed. Check the username and password.',
-            ]);
+            return back()
+                ->withInput()
+                ->withErrors([
+                    "ldap_password" => "LDAP bind failed. Check the username and password."
+                ]);
         } catch (ConnectionException) {
-            return back()->withInput()->withErrors([
-                'ip_address' => 'Could not connect to the LDAP server. Check the address, port, and TLS settings.',
-            ]);
+            return back()
+                ->withInput()
+                ->withErrors([
+                    "ip_address" => "Could not connect to the LDAP server. Check the address, port, and TLS settings."
+                ]);
         } catch (LdapRecordException) {
-            return back()->withInput()->withErrors([
-                'domain_name' => 'Could not read users from the LDAP directory. Check the domain and directory type.',
-            ]);
+            return back()
+                ->withInput()
+                ->withErrors([
+                    "domain_name" =>
+                        "Could not read users from the LDAP directory. Check the domain and directory type."
+                ]);
         } catch (\Throwable) {
-            return back()->withInput()->withErrors([
-                'domain_name' => 'Could not verify the LDAP directory type.',
-            ]);
+            return back()
+                ->withInput()
+                ->withErrors([
+                    "domain_name" => "Could not verify the LDAP directory type."
+                ]);
         }
 
         $domainController->fill([
-            'ip_address' => $validated['ip_address'],
-            'port' => $validated['port'],
-            'domain_name' => $validated['domain_name'],
-            'username' => $validated['username'],
-            'use_tls' => (bool) ($validated['use_tls'] ?? false),
-            'use_starttls' => (bool) ($validated['use_starttls'] ?? false),
-            'skip_certificate_verification' => (bool) ($validated['skip_certificate_verification'] ?? false),
-            'directory_type' => $detectedDirectoryType,
-            'updated_by' => Auth::id(),
+            "ip_address" => $validated["ip_address"],
+            "port" => $validated["port"],
+            "domain_name" => $validated["domain_name"],
+            "username" => $validated["username"],
+            "use_tls" => (bool) ($validated["use_tls"] ?? false),
+            "use_starttls" => (bool) ($validated["use_starttls"] ?? false),
+            "skip_certificate_verification" => (bool) ($validated["skip_certificate_verification"] ?? false),
+            "directory_type" => $detectedDirectoryType,
+            "updated_by" => Auth::id()
         ]);
 
-        if (($validated['ldap_password'] ?? null) !== null && $validated['ldap_password'] !== '') {
+        if (($validated["ldap_password"] ?? null) !== null && $validated["ldap_password"] !== "") {
             $domainController->password = $password;
         }
 
         $domainController->saveOrFail();
 
         if ($newDirectoryUsers !== null) {
-            $usersToDelete = User::query()->where('ldap', true);
+            $usersToDelete = User::query()->where("ldap", true);
 
-            if ($newDirectoryUsers['identifiers'] !== []) {
+            if ($newDirectoryUsers["identifiers"] !== []) {
                 $usersToDelete->where(function ($query) use ($newDirectoryUsers): void {
-                    $query->whereNull('ldap_identifier')
-                        ->orWhereNotIn('ldap_identifier', $newDirectoryUsers['identifiers']);
+                    $query
+                        ->whereNull("ldap_identifier")
+                        ->orWhereNotIn("ldap_identifier", $newDirectoryUsers["identifiers"]);
                 });
             }
 
-            if ($newDirectoryUsers['emails'] !== []) {
-                $usersToDelete->whereNotIn('email', $newDirectoryUsers['emails']);
+            if ($newDirectoryUsers["emails"] !== []) {
+                $usersToDelete->whereNotIn("email", $newDirectoryUsers["emails"]);
             }
 
             $usersToDelete->delete();
@@ -152,6 +165,6 @@ class AdminSettingController extends Controller
         LdapConnectionManager::registerFromDatabase();
         LdapConnectionManager::clearCachedStatus();
 
-        return response()->redirectToRoute('admin')->with('success', 'LDAP settings updated.');
+        return response()->redirectToRoute("admin")->with("success", "LDAP settings updated.");
     }
 }

@@ -56,7 +56,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read User|null $updatedBy
  * @property-read Collection<int, User> $updatedUsers
  * @property-read int|null $updated_users_count
- *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newQuery()
@@ -83,11 +82,10 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutPermission($permissions)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutRole($roles, ?string $guard = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutTeam($teams)
- *
  * @mixin \Eloquent
  */
-#[Fillable(['name', 'email', 'password', 'profile_icon', 'updated_by', 'ldap', 'ldap_identifier'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(["name", "email", "password", "profile_icon", "updated_by", "ldap", "ldap_identifier"])]
+#[Hidden(["password", "remember_token"])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -101,9 +99,9 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'logged_in_at' => 'datetime',
+            "email_verified_at" => "datetime",
+            "password" => "hashed",
+            "logged_in_at" => "datetime"
         ];
     }
 
@@ -112,7 +110,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function updatedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'updated_by');
+        return $this->belongsTo(User::class, "updated_by");
     }
 
     /**
@@ -120,7 +118,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function updatedUsers(): HasMany
     {
-        return $this->hasMany(User::class, 'updated_by');
+        return $this->hasMany(User::class, "updated_by");
     }
 
     /**
@@ -128,37 +126,35 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function managedRooms(): BelongsToMany
     {
-        return $this->belongsToMany(Room::class, 'room_managers', 'user_id', 'room_id')
-            ->withPivot('created_by')
+        return $this->belongsToMany(Room::class, "room_managers", "user_id", "room_id")
+            ->withPivot("created_by")
             ->withTimestamps();
     }
 
     protected static function booted(): void
     {
         static::creating(function (User $user) {
-            if (! $user->profile_icon) {
+            if (!$user->profile_icon) {
                 $uuid = $user->email ?? Str::uuid();
                 $user->profile_icon = "https://avatars.laravel.cloud/{$uuid}";
             }
 
-            if (User::first('id') === $user->id) {
+            if (User::first("id") === $user->id) {
                 $user->logged_in_at = now();
             }
         });
 
         static::created(function (User $user): void {
-            if (! $user->ldap && ! $user->ldap_identifier) {
-                $user->forceFill(['ldap_identifier' => (string) $user->id])->saveQuietly();
+            if (!$user->ldap && !$user->ldap_identifier) {
+                $user->forceFill(["ldap_identifier" => (string) $user->id])->saveQuietly();
             }
 
             // $user->email_verified_at = now();
 
             // event(new Registered($user));
-
         });
         static::updating(function (User $user) {
             $user->updated_by = Auth::user()?->id;
         });
-
     }
 }

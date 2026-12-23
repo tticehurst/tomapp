@@ -14,7 +14,7 @@ class NewLdapConnectionTest extends TestCase
     {
         DomainController::query()->delete();
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessageIsOrContains('No Domain Controller found in the database.');
+        $this->expectExceptionMessageIsOrContains("No Domain Controller found in the database.");
 
         NewLdapConnection::connect();
     }
@@ -24,20 +24,20 @@ class NewLdapConnectionTest extends TestCase
         $connection = $this->createMock(Connection::class);
         $query = $this->createMock(Builder::class);
 
-        $connection->expects($this->once())->method('query')->willReturn($query);
-        $query->expects($this->once())->method('setDn')->with('')->willReturnSelf();
-        $query->expects($this->once())->method('read')->willReturnSelf();
-        $query->expects($this->once())->method('whereHas')->with('objectclass')->willReturnSelf();
+        $connection->expects($this->once())->method("query")->willReturn($query);
+        $query->expects($this->once())->method("setDn")->with("")->willReturnSelf();
+        $query->expects($this->once())->method("read")->willReturnSelf();
+        $query->expects($this->once())->method("whereHas")->with("objectclass")->willReturnSelf();
 
         $rootDseEntry = [
-            'forestfunctionality' => ['7'],
+            "forestfunctionality" => ["7"]
         ];
 
-        $query->expects($this->once())->method('first')->willReturn($rootDseEntry);
+        $query->expects($this->once())->method("first")->willReturn($rootDseEntry);
 
         $directoryType = NewLdapConnection::detectDirectoryType($connection);
 
-        $this->assertEquals('activedirectory', $directoryType);
+        $this->assertEquals("activedirectory", $directoryType);
     }
 
     public function test_get_user_identifiers_for_active_directory(): void
@@ -45,23 +45,27 @@ class NewLdapConnectionTest extends TestCase
         $connection = $this->createMock(Connection::class);
         $query = $this->createMock(Builder::class);
 
-        $connection->expects($this->once())->method('query')->willReturn($query);
-        $query->expects($this->exactly(2))->method('where')->willReturnSelf();
-        $query->expects($this->once())->method('recursive')->willReturnSelf();
-        $query->expects($this->once())->method('get')->with(['objectguid', 'entryuuid', 'mail'])->willReturn([
-            [
-                'objectguid' => [hex2bin('33221100554477668899aabbccddeeff')],
-                'mail' => ['user@example.test'],
-            ],
-            [
-                'objectguid' => [hex2bin('33221100554477668899aabbccddeeff')],
-                'mail' => [''],
-            ],
-        ]);
+        $connection->expects($this->once())->method("query")->willReturn($query);
+        $query->expects($this->exactly(2))->method("where")->willReturnSelf();
+        $query->expects($this->once())->method("recursive")->willReturnSelf();
+        $query
+            ->expects($this->once())
+            ->method("get")
+            ->with(["objectguid", "entryuuid", "mail"])
+            ->willReturn([
+                [
+                    "objectguid" => [hex2bin("33221100554477668899aabbccddeeff")],
+                    "mail" => ["user@example.test"]
+                ],
+                [
+                    "objectguid" => [hex2bin("33221100554477668899aabbccddeeff")],
+                    "mail" => [""]
+                ]
+            ]);
 
-        $directory = NewLdapConnection::getUserIdentifiers($connection, 'activedirectory');
+        $directory = NewLdapConnection::getUserIdentifiers($connection, "activedirectory");
 
-        $this->assertCount(1, $directory['identifiers']);
-        $this->assertCount(1, $directory['emails']);
+        $this->assertCount(1, $directory["identifiers"]);
+        $this->assertCount(1, $directory["emails"]);
     }
 }

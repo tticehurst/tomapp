@@ -1,7 +1,7 @@
 <x-layout.layout>
     <div class="flex flex-row gap-2">
         <x-card data-pest="my-rooms-card">
-            <x-slot name="header">My rooms</x-slot>
+            <x-slot name="header">My rooms {{ $abcd }}</x-slot>
         </x-card>
 
         <x-card data-pest="my-students-card">

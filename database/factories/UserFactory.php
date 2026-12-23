@@ -13,9 +13,9 @@ use Laravel\Fortify\Fortify;
  */
 class UserFactory extends Factory
 {
-    public const TWO_FACTOR_SECRET = 'JBSWY3DPEHPK3PXP';
+    public const TWO_FACTOR_SECRET = "JBSWY3DPEHPK3PXP";
 
-    public const TWO_FACTOR_RECOVERY_CODE = 'test-recovery-code';
+    public const TWO_FACTOR_RECOVERY_CODE = "test-recovery-code";
 
     /**
      * The current password being used by the factory.
@@ -30,12 +30,12 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
-            'ldap_identifier' => fake()->unique()->uuid(),
+            "name" => fake()->name(),
+            "email" => fake()->unique()->safeEmail(),
+            "email_verified_at" => now(),
+            "password" => (static::$password ??= Hash::make("password")),
+            "remember_token" => Str::random(10),
+            "ldap_identifier" => fake()->unique()->uuid()
         ];
     }
 
@@ -44,9 +44,11 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(
+            fn(array $attributes) => [
+                "email_verified_at" => null
+            ]
+        );
     }
 
     /**
@@ -58,12 +60,11 @@ class UserFactory extends Factory
             $encrypter = Fortify::currentEncrypter();
 
             $user->forceFill([
-                'two_factor_secret' => $encrypter->encrypt(self::TWO_FACTOR_SECRET),
-                'two_factor_recovery_codes' => $encrypter->encrypt(json_encode(
-                    [self::TWO_FACTOR_RECOVERY_CODE],
-                    JSON_THROW_ON_ERROR,
-                )),
-                'two_factor_confirmed_at' => now(),
+                "two_factor_secret" => $encrypter->encrypt(self::TWO_FACTOR_SECRET),
+                "two_factor_recovery_codes" => $encrypter->encrypt(
+                    json_encode([self::TWO_FACTOR_RECOVERY_CODE], JSON_THROW_ON_ERROR)
+                ),
+                "two_factor_confirmed_at" => now()
             ]);
         });
     }

@@ -16,7 +16,7 @@ class UserModelTest extends TestCase
     public function test_casts_return_expected_data_types(): void
     {
         $user = User::factory()->create([
-            'password' => 'password',
+            "password" => "password"
         ]);
         $user->email_verified_at = now();
         $user->logged_in_at = now();
@@ -24,8 +24,8 @@ class UserModelTest extends TestCase
         $user->save();
 
         $this->assertInstanceOf(\DateTime::class, $user->email_verified_at);
-        $this->assertNotEquals('password', $user->password);
-        $this->assertTrue(Hash::check('password', $user->password));
+        $this->assertNotEquals("password", $user->password);
+        $this->assertTrue(Hash::check("password", $user->password));
         $this->assertInstanceOf(\DateTime::class, $user->logged_in_at);
     }
 
@@ -41,7 +41,7 @@ class UserModelTest extends TestCase
     {
         $updater = User::factory()->create();
         $user = User::factory()->create([
-            'updated_by' => $updater->id,
+            "updated_by" => $updater->id
         ]);
 
         $this->assertTrue($user->updatedBy()->getRelated() instanceof User);
@@ -52,10 +52,10 @@ class UserModelTest extends TestCase
     {
         $updater = User::factory()->create();
         $user1 = User::factory()->create([
-            'updated_by' => $updater->id,
+            "updated_by" => $updater->id
         ]);
         $user2 = User::factory()->create([
-            'updated_by' => $updater->id,
+            "updated_by" => $updater->id
         ]);
 
         $this->assertTrue($updater->updatedUsers->count() === 2);
@@ -73,13 +73,13 @@ class UserModelTest extends TestCase
         $room2 = Room::factory()->create();
 
         $user->managedRooms()->attach([
-            $room1->id => ['created_by' => $user->id],
-            $room2->id => ['created_by' => $user->id],
+            $room1->id => ["created_by" => $user->id],
+            $room2->id => ["created_by" => $user->id]
         ]);
 
         $this->assertCount(2, $user->managedRooms);
         $this->assertTrue($user->managedRooms->contains($room1));
         $this->assertTrue($user->managedRooms->contains($room2));
-        $user->managedRooms->each(fn ($room) => $this->assertInstanceOf(Room::class, $room));
+        $user->managedRooms->each(fn($room) => $this->assertInstanceOf(Room::class, $room));
     }
 }

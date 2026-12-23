@@ -8,6 +8,6 @@ class UserPolicy
 {
     public function update(User $actor, User $target): bool
     {
-        return $actor->is($target) || $actor->hasRole('admin');
+        return $actor->is($target) || $actor->hasRole("admin");
     }
 }

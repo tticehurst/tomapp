@@ -19,10 +19,10 @@ class LogFactory extends Factory
     public function definition(): array
     {
         return [
-            'log_content' => fake()->sentence(),
-            'action' => fake()->randomElement(['test_action_1', 'test_action_2']),
-            'actor_id' => User::factory(), // This creates a user automatically
-            'ldap' => fake()->boolean(),
+            "log_content" => fake()->sentence(),
+            "action" => fake()->randomElement(["test_action_1", "test_action_2"]),
+            "actor_id" => User::factory(), // This creates a user automatically
+            "ldap" => fake()->boolean()
         ];
     }
 }

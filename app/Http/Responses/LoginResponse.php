@@ -16,8 +16,13 @@ class LoginResponse implements LoginResponseContract, TwoFactorLoginResponseCont
     {
         $user = $request->user();
 
-        if (! $user instanceof User) {
-            throw new LogicException('Login completed without an authenticated user.');
+        $a = [
+            "a" => "b",
+            "c" => "d"
+        ];
+
+        if (!($user instanceof User)) {
+            throw new LogicException("Login completed without an authenticated user.");
         }
 
         $user->logged_in_at = now();
@@ -25,7 +30,9 @@ class LoginResponse implements LoginResponseContract, TwoFactorLoginResponseCont
         Logger::login($user);
 
         return $request->wantsJson()
-            ? new JsonResponse('', 204)
-            : redirect()->intended('/')->with('success', "Welcome back {$user->name}!");
+            ? new JsonResponse("", 204)
+            : redirect()
+                ->intended("/")
+                ->with("success", "Welcome back {$user->name}!");
     }
 }

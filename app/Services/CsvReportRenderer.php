@@ -33,39 +33,31 @@ class CsvReportRenderer implements ReportRenderer
     public function __construct(
         private readonly bool $bom = false,
         ?Closure $streamFactory = null,
-        ?Closure $streamReader = null,
+        ?Closure $streamReader = null
     ) {
-        $this->streamFactory = $streamFactory
-            ?? fn () => fopen('php://temp', 'r+');
+        $this->streamFactory = $streamFactory ?? fn() => fopen("php://temp", "r+");
 
-        $this->streamReader = $streamReader
-            ?? fn ($stream) => stream_get_contents($stream);
+        $this->streamReader = $streamReader ?? fn($stream) => stream_get_contents($stream);
     }
 
     public function render(ReportDocument $document, string $filename, array $options = []): string
     {
-        $table = $this->table($document, $options['table'] ?? null);
+        $table = $this->table($document, $options["table"] ?? null);
 
         $stream = ($this->streamFactory)();
 
         if ($stream === false) {
-            throw new RuntimeException('Could not open a temporary stream for CSV export.');
+            throw new RuntimeException("Could not open a temporary stream for CSV export.");
         }
 
         if ($this->bom) {
             fwrite($stream, "\xEF\xBB\xBF");
         }
 
-        $this->writeRow(
-            $stream,
-            array_map(fn (array $column) => $column[0], $table['columns'])
-        );
+        $this->writeRow($stream, array_map(fn(array $column) => $column[0], $table["columns"]));
 
-        foreach ($table['rows'] as $row) {
-            $this->writeRow(
-                $stream,
-                array_map($this->normalise(...), $row)
-            );
+        foreach ($table["rows"] as $row) {
+            $this->writeRow($stream, array_map($this->normalise(...), $row));
         }
 
         rewind($stream);
@@ -75,7 +67,7 @@ class CsvReportRenderer implements ReportRenderer
         fclose($stream);
 
         if ($csv === false) {
-            throw new RuntimeException('Could not read the temporary CSV stream.');
+            throw new RuntimeException("Could not read the temporary CSV stream.");
         }
 
         return $csv;
@@ -83,17 +75,17 @@ class CsvReportRenderer implements ReportRenderer
 
     public function extension(): string
     {
-        return 'csv';
+        return "csv";
     }
 
     public function contentType(): string
     {
-        return 'text/csv; charset=UTF-8';
+        return "text/csv; charset=UTF-8";
     }
 
     public function disposition(): string
     {
-        return 'attachment';
+        return "attachment";
     }
 
     /**
@@ -101,15 +93,10 @@ class CsvReportRenderer implements ReportRenderer
      */
     private function table(ReportDocument $document, ?string $heading): array
     {
-        $tables = array_values(array_filter(
-            $document->sections(),
-            fn (array $section) => $section['type'] === 'table',
-        ));
+        $tables = array_values(array_filter($document->sections(), fn(array $section) => $section["type"] === "table"));
 
         if ($tables === []) {
-            throw new InvalidArgumentException(
-                "Report [{$document->title}] has no table to export as CSV."
-            );
+            throw new InvalidArgumentException("Report [{$document->title}] has no table to export as CSV.");
         }
 
         if ($heading === null) {
@@ -117,12 +104,12 @@ class CsvReportRenderer implements ReportRenderer
         }
 
         foreach ($tables as $table) {
-            if (strcasecmp($table['heading'], $heading) === 0) {
+            if (strcasecmp($table["heading"], $heading) === 0) {
                 return $table;
             }
         }
 
-        $available = implode(', ', array_column($tables, 'heading'));
+        $available = implode(", ", array_column($tables, "heading"));
 
         throw new InvalidArgumentException(
             "No table [$heading] in report [{$document->title}]. Available: $available."
@@ -136,18 +123,18 @@ class CsvReportRenderer implements ReportRenderer
     private function writeRow($stream, array $fields): void
     {
         // Empty escape char: the legacy "\" escape is deprecated and corrupts values ending in a backslash.
-        fputcsv($stream, $fields, ',', '"', '', "\n");
+        fputcsv($stream, $fields, ",", '"', "", "\n");
     }
 
     private function normalise(mixed $value): string|int|float
     {
         return match (true) {
-            $value === null => '',
-            \is_bool($value) => $value ? 'true' : 'false',
+            $value === null => "",
+            \is_bool($value) => $value ? "true" : "false",
             $value instanceof DateTimeInterface => $value->format(DATE_ATOM),
             $value instanceof Stringable => (string) $value,
             \is_scalar($value) => $value,
-            default => json_encode($value),
+            default => json_encode($value)
         };
     }
 }

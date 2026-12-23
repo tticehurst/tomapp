@@ -25,8 +25,8 @@ class ReportGenerator
 {
     /** @var array<string, class-string<ReportRenderer>|ReportRenderer> */
     private array $renderers = [
-        'pdf' => PdfReportRenderer::class,
-        'csv' => CsvReportRenderer::class,
+        "pdf" => PdfReportRenderer::class,
+        "csv" => CsvReportRenderer::class
     ];
 
     public function __construct(private readonly Container $container) {}
@@ -45,13 +45,13 @@ class ReportGenerator
     public function generate(ReportDocument $document, string $format, array $options = []): GeneratedReport
     {
         $renderer = $this->renderer($format);
-        $filename = Str::slug($document->title).'-'.now()->format('Y-m-d-His').'.'.$renderer->extension();
+        $filename = Str::slug($document->title) . "-" . now()->format("Y-m-d-His") . "." . $renderer->extension();
 
         return new GeneratedReport(
             filename: $filename,
             contents: $renderer->render($document, $filename, $options),
             contentType: $renderer->contentType(),
-            disposition: $renderer->disposition(),
+            disposition: $renderer->disposition()
         );
     }
 
@@ -63,14 +63,14 @@ class ReportGenerator
         ReportDocument $document,
         string $format,
         array $options = [],
-        ?string $disposition = null,
+        ?string $disposition = null
     ): Response {
         $report = $this->generate($document, $format, $options);
 
         return response($report->contents, 200, [
-            'Content-Type' => $report->contentType,
-            'Content-Disposition' => ($disposition ?? $report->disposition).'; filename="'.$report->filename.'"',
-            'Content-Length' => strlen($report->contents),
+            "Content-Type" => $report->contentType,
+            "Content-Disposition" => ($disposition ?? $report->disposition) . '; filename="' . $report->filename . '"',
+            "Content-Length" => strlen($report->contents)
         ]);
     }
 
@@ -78,9 +78,10 @@ class ReportGenerator
     {
         $format = strtolower($format);
 
-        $renderer = $this->renderers[$format]
-            ?? throw new InvalidArgumentException(
-                "Unsupported report format [$format]. Supported: ".implode(', ', $this->formats()).'.'
+        $renderer =
+            $this->renderers[$format] ??
+            throw new InvalidArgumentException(
+                "Unsupported report format [$format]. Supported: " . implode(", ", $this->formats()) . "."
             );
 
         if (is_string($renderer)) {

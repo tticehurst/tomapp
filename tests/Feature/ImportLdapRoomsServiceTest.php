@@ -19,7 +19,7 @@ class ImportLdapRoomsServiceTest extends TestCase
     {
         /** @var DomainController&MockInterface $dc */
         $dc = Mockery::mock(DomainController::class);
-        $dc->shouldReceive('getRooms')->once()->andReturn(collect($rooms));
+        $dc->shouldReceive("getRooms")->once()->andReturn(collect($rooms));
 
         return $dc;
     }
@@ -27,60 +27,59 @@ class ImportLdapRoomsServiceTest extends TestCase
     private function makeService(?DomainController $dc): ImportLDAPRoomsService
     {
         /** @var ImportLDAPRoomsService&MockInterface $service */
-        $service = Mockery::mock(ImportLDAPRoomsService::class)
-            ->makePartial()
-            ->shouldAllowMockingProtectedMethods();
+        $service = Mockery::mock(ImportLDAPRoomsService::class)->makePartial()->shouldAllowMockingProtectedMethods();
 
-        $service->shouldReceive('getDomainController')
-            ->once()
-            ->andReturn($dc);
+        $service->shouldReceive("getDomainController")->once()->andReturn($dc);
 
         return $service;
     }
 
     public function test_no_rooms_message_returned_if_rooms_array_is_empty(): void
     {
-        Meta::set('setup_complete', true);
+        Meta::set("setup_complete", true);
 
         $result = $this->makeService($this->fakeDcWithRooms([]))->import();
 
-        $this->assertSame([
-            'success' => true,
-            'message' => 'No rooms found in LDAP.',
-            'imported' => 0,
-        ], $result);
+        $this->assertSame(
+            [
+                "success" => true,
+                "message" => "No rooms found in LDAP.",
+                "imported" => 0
+            ],
+            $result
+        );
     }
 
     public function test_error_returned_if_no_domain_controller_configured(): void
     {
-        Meta::set('setup_complete', true);
+        Meta::set("setup_complete", true);
 
         $result = $this->makeService(null)->import();
 
-        $this->assertFalse($result['success']);
-        $this->assertSame('No domain controller configured.', $result['message']);
+        $this->assertFalse($result["success"]);
+        $this->assertSame("No domain controller configured.", $result["message"]);
     }
 
     public function test_rooms_missing_from_ldap_are_deactivated_and_seen_rooms_stay_active(): void
     {
-        Meta::set('setup_complete', true);
+        Meta::set("setup_complete", true);
 
         $seen = Room::create([
-            'ldap_identifier' => 'guid-seen',
-            'room_name' => 'Room A',
-            'room_dn' => 'CN=Room A,OU=Rooms,DC=test,DC=internal',
-            'room_active' => true,
+            "ldap_identifier" => "guid-seen",
+            "room_name" => "Room A",
+            "room_dn" => "CN=Room A,OU=Rooms,DC=test,DC=internal",
+            "room_active" => true
         ]);
 
         $gone = Room::create([
-            'ldap_identifier' => 'guid-gone',
-            'room_name' => 'Room B',
-            'room_dn' => 'CN=Room B,OU=Rooms,DC=test,DC=internal',
-            'room_active' => true,
+            "ldap_identifier" => "guid-gone",
+            "room_name" => "Room B",
+            "room_dn" => "CN=Room B,OU=Rooms,DC=test,DC=internal",
+            "room_active" => true
         ]);
 
         $dc = $this->fakeDcWithRooms([
-            ['guid' => 'guid-seen', 'name' => 'Room A', 'dn' => 'CN=Room A,OU=Rooms,DC=test,DC=internal'],
+            ["guid" => "guid-seen", "name" => "Room A", "dn" => "CN=Room A,OU=Rooms,DC=test,DC=internal"]
         ]);
 
         $this->makeService($dc)->import();
@@ -91,17 +90,17 @@ class ImportLdapRoomsServiceTest extends TestCase
 
     public function test_rooms_without_an_ldap_identifier_are_not_deactivated(): void
     {
-        Meta::set('setup_complete', true);
+        Meta::set("setup_complete", true);
 
         $manual = Room::create([
-            'ldap_identifier' => null,
-            'room_name' => 'Manual Room',
-            'room_dn' => 'CN=Manual,OU=Rooms,DC=test,DC=internal',
-            'room_active' => true,
+            "ldap_identifier" => null,
+            "room_name" => "Manual Room",
+            "room_dn" => "CN=Manual,OU=Rooms,DC=test,DC=internal",
+            "room_active" => true
         ]);
 
         $dc = $this->fakeDcWithRooms([
-            ['guid' => 'guid-other', 'name' => 'Other', 'dn' => 'CN=Other,OU=Rooms,DC=test,DC=internal'],
+            ["guid" => "guid-other", "name" => "Other", "dn" => "CN=Other,OU=Rooms,DC=test,DC=internal"]
         ]);
 
         $this->makeService($dc)->import();
@@ -111,84 +110,84 @@ class ImportLdapRoomsServiceTest extends TestCase
 
     public function test_ldap_entries_without_a_guid_are_skipped(): void
     {
-        Meta::set('setup_complete', true);
+        Meta::set("setup_complete", true);
 
         $dc = $this->fakeDcWithRooms([
-            ['guid' => '', 'name' => 'No Guid', 'dn' => 'CN=NoGuid,OU=Rooms,DC=test,DC=internal'],
+            ["guid" => "", "name" => "No Guid", "dn" => "CN=NoGuid,OU=Rooms,DC=test,DC=internal"]
         ]);
 
         $result = $this->makeService($dc)->import();
 
-        $this->assertSame(1, $result['skipped']);
-        $this->assertSame(0, $result['imported']);
-        $this->assertDatabaseMissing('rooms', ['room_name' => 'No Guid']); // adjust table name if needed
+        $this->assertSame(1, $result["skipped"]);
+        $this->assertSame(0, $result["imported"]);
+        $this->assertDatabaseMissing("rooms", ["room_name" => "No Guid"]); // adjust table name if needed
     }
 
     public function test_existing_room_is_updated_when_ldap_values_have_changed(): void
     {
-        Meta::set('setup_complete', true);
+        Meta::set("setup_complete", true);
 
         $room = Room::create([
-            'ldap_identifier' => 'guid-1',
-            'room_name' => 'Old Name',
-            'room_dn' => 'CN=Old Name,OU=Rooms,DC=test,DC=internal',
-            'room_active' => true,
+            "ldap_identifier" => "guid-1",
+            "room_name" => "Old Name",
+            "room_dn" => "CN=Old Name,OU=Rooms,DC=test,DC=internal",
+            "room_active" => true
         ]);
 
         $dc = $this->fakeDcWithRooms([
-            ['guid' => 'guid-1', 'name' => 'New Name', 'dn' => 'CN=New Name,OU=Rooms,DC=test,DC=internal'],
+            ["guid" => "guid-1", "name" => "New Name", "dn" => "CN=New Name,OU=Rooms,DC=test,DC=internal"]
         ]);
 
         $result = $this->makeService($dc)->import();
 
-        $this->assertSame(1, $result['updated']);
-        $this->assertSame(0, $result['imported']);
-        $this->assertSame(0, $result['skipped']);
+        $this->assertSame(1, $result["updated"]);
+        $this->assertSame(0, $result["imported"]);
+        $this->assertSame(0, $result["skipped"]);
 
         $room->refresh();
-        $this->assertSame('New Name', $room->room_name);
-        $this->assertSame('CN=New Name,OU=Rooms,DC=test,DC=internal', $room->room_dn);
+        $this->assertSame("New Name", $room->room_name);
+        $this->assertSame("CN=New Name,OU=Rooms,DC=test,DC=internal", $room->room_dn);
     }
 
     public function test_existing_room_matched_by_name_gets_its_ldap_identifier_set(): void
     {
-        Meta::set('setup_complete', true);
+        Meta::set("setup_complete", true);
 
         $room = Room::create([
-            'ldap_identifier' => null,
-            'room_name' => 'Room A',
-            'room_dn' => 'CN=Room A,OU=Rooms,DC=test,DC=internal',
-            'room_active' => true,
+            "ldap_identifier" => null,
+            "room_name" => "Room A",
+            "room_dn" => "CN=Room A,OU=Rooms,DC=test,DC=internal",
+            "room_active" => true
         ]);
 
         $dc = $this->fakeDcWithRooms([
-            ['guid' => 'guid-a', 'name' => 'Room A', 'dn' => 'CN=Room A,OU=Rooms,DC=test,DC=internal'],
+            ["guid" => "guid-a", "name" => "Room A", "dn" => "CN=Room A,OU=Rooms,DC=test,DC=internal"]
         ]);
 
         $result = $this->makeService($dc)->import();
 
-        $this->assertSame(1, $result['updated']);
-        $this->assertSame('guid-a', $room->fresh()->ldap_identifier);
+        $this->assertSame(1, $result["updated"]);
+        $this->assertSame("guid-a", $room->fresh()->ldap_identifier);
     }
 
     public function test_existing_room_is_skipped_when_nothing_has_changed(): void
     {
-        Meta::set('setup_complete', true);
+        Meta::set("setup_complete", true);
 
         Room::create([
-            'ldap_identifier' => 'guid-1',
-            'room_name' => 'Room A',
-            'room_dn' => 'CN=Room A,OU=Rooms,DC=test,DC=internal',
-            'room_active' => true,
+            "ldap_identifier" => "guid-1",
+            "room_name" => "Room A",
+            "room_dn" => "CN=Room A,OU=Rooms,DC=test,DC=internal",
+            "room_active" => true
         ]);
 
         $dc = $this->fakeDcWithRooms([
-            ['guid' => 'guid-1', 'name' => 'Room A', 'dn' => 'CN=Room A,OU=Rooms,DC=test,DC=internal'],
+            ["guid" => "guid-1", "name" => "Room A", "dn" => "CN=Room A,OU=Rooms,DC=test,DC=internal"]
         ]);
 
         $result = $this->makeService($dc)->import();
 
-        $this->assertSame(0, $result['updated']);
-        $this->assertSame(1, $result['skipped']);
+        $this->assertSame(0, $result["updated"]);
+        $this->assertSame(1, $result["skipped"]);
     }
 }

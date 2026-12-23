@@ -22,7 +22,6 @@ use Illuminate\Support\Carbon;
  * @property string|null $ldap_identifier
  * @property-read Collection<int, User> $managedBy
  * @property-read int|null $managed_by_count
- *
  * @method static \Database\Factories\RoomFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room newQuery()
@@ -35,10 +34,9 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomDn($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereUpdatedAt($value)
- *
  * @mixin \Eloquent
  */
-#[Fillable(['room_name', 'room_description', 'room_dn', 'room_active', 'ldap_identifier'])]
+#[Fillable(["room_name", "room_description", "room_dn", "room_active", "ldap_identifier"])]
 class Room extends Model
 {
     /** @use HasFactory<RoomFactory> */
@@ -47,8 +45,8 @@ class Room extends Model
     protected function casts(): array
     {
         return [
-            'room_active' => 'boolean',
-            'room_dn' => 'string',
+            "room_active" => "boolean",
+            "room_dn" => "string"
         ];
     }
 
@@ -65,8 +63,8 @@ class Room extends Model
      */
     public function managedBy(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'room_managers', 'room_id', 'user_id')
-            ->withPivot('created_by')
+        return $this->belongsToMany(User::class, "room_managers", "room_id", "user_id")
+            ->withPivot("created_by")
             ->withTimestamps();
     }
 

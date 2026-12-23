@@ -18,22 +18,22 @@ class Setup
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $setupDone = Cache::rememberForever('setup_complete', fn () => (bool) Meta::get('setup_complete', 0));
+        $setupDone = Cache::rememberForever("setup_complete", fn() => (bool) Meta::get("setup_complete", 0));
 
-        if (! $setupDone && ! $request->routeIs('setup', 'setup.store', 'setup.test-ldap')) {
-            return redirect()->route('setup');
+        if (!$setupDone && !$request->routeIs("setup", "setup.store", "setup.test-ldap")) {
+            return redirect()->route("setup");
         }
 
-        if ($setupDone && $request->routeIs('setup.test-ldap')) {
+        if ($setupDone && $request->routeIs("setup.test-ldap")) {
             $user = $request->user();
 
-            if (! $user instanceof User || (! $user->hasRole('admin') && ! $user->can('access admin'))) {
-                return redirect()->route('welcome');
+            if (!($user instanceof User) || (!$user->hasRole("admin") && !$user->can("access admin"))) {
+                return redirect()->route("welcome");
             }
         }
 
-        if ($setupDone && $request->routeIs('setup', 'setup.store')) {
-            return redirect()->route('welcome');
+        if ($setupDone && $request->routeIs("setup", "setup.store")) {
+            return redirect()->route("welcome");
         }
 
         return $next($request);

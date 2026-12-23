@@ -27,7 +27,6 @@
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.11",
         "laravel/pail": "^1.2.5",
-        "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "pestphp/pest": "^5.0",
@@ -72,12 +71,10 @@
             "php artisan ide-helper:models --write"
         ],
         "pint": [
-            "vendor/bin/pint --test",
-            "vendor/bin/pint --blade --test"
+            "pnpm exec prettier --check \"**/*.php\""
         ],
         "pint:fix": [
-            "vendor/bin/pint",
-            "vendor/bin/pint --blade"
+            "pnpm exec prettier --write \"**/*.php\""
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
