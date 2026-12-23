@@ -32,18 +32,6 @@ class ReportGenerator
     public function __construct(private readonly Container $container) {}
 
     /**
-     * Register (or replace) a renderer for a format.
-     *
-     * @param  class-string<ReportRenderer>|ReportRenderer  $renderer
-     */
-    public function extend(string $format, string|ReportRenderer $renderer): static
-    {
-        $this->renderers[strtolower($format)] = $renderer;
-
-        return $this;
-    }
-
-    /**
      * @return list<string>
      */
     public function formats(): array
