@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <div class="flex flex-row gap-6 flex-wrap">
+    <div class="flex flex-row flex-wrap gap-6">
         <x-card>
             <x-slot name="header">Profile</x-slot>
 

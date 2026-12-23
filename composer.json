@@ -72,7 +72,12 @@
             "php artisan ide-helper:models --write"
         ],
         "pint": [
-            "vendor/bin/pint --test"
+            "vendor/bin/pint --test",
+            "vendor/bin/pint --blade --test"
+        ],
+        "pint:fix": [
+            "vendor/bin/pint",
+            "vendor/bin/pint --blade"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

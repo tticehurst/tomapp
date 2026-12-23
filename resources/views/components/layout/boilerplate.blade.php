@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="{{ $theme }}">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ config('app.name') }}</title>
     <script>
-        (function() {
+        (function () {
             try {
                 const storedTheme = localStorage.getItem('theme');
                 if (storedTheme) {
@@ -20,14 +19,15 @@
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-
 </head>
 
-<body class="min-h-screen flex flex-col bg-base-200 font-sans text-sm" x-data="{ sidebarOpen: window.innerWidth >= 768 }">
+<body
+    class="flex min-h-screen flex-col bg-base-200 font-sans text-sm"
+    x-data="{ sidebarOpen: window.innerWidth >= 768 }"
+>
     @if (session('success'))
-        <div class="toast toast-top toast-center z-50">
-            <div class="alert alert-success shadow-md animate-fade-out">
+        <div class="toast toast-center toast-top z-50">
+            <div class="alert animate-fade-out alert-success shadow-md">
                 <x-heroicon-o-check-circle class="h-5 w-5 shrink-0 stroke-current" aria-hidden="true" />
                 @if (is_array(session('success')))
                     <ul>
@@ -43,9 +43,8 @@
     @endif
 
     @if ($ldapConnectionError ?? session('ldap_connection_error'))
-        <div class="toast toast-top toast-center z-50">
+        <div class="toast toast-center toast-top z-50">
             <div class="flex flex-col gap-2">
-
                 <div class="alert alert-error shadow-md">
                     <x-heroicon-o-x-circle class="h-5 w-5 shrink-0 stroke-current" aria-hidden="true" />
                     <span>{{ $ldapConnectionError ?? session('ldap_connection_error') }}</span>
@@ -54,10 +53,10 @@
         </div>
     @endif
     @if ($errors->isNotEmpty())
-        <div class="toast toast-top toast-center z-50">
+        <div class="toast toast-center toast-top z-50">
             <div class="flex flex-col gap-2">
                 @foreach ($errors->all() as $error)
-                    <div class="alert alert-error shadow-md animate-fade-out">
+                    <div class="alert animate-fade-out alert-error shadow-md">
                         <x-heroicon-o-x-circle class="h-5 w-5 shrink-0 stroke-current" aria-hidden="true" />
                         <span>{{ $error }}</span>
                     </div>

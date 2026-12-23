@@ -8,5 +8,4 @@
             <x-slot name="header">My students</x-slot>
         </x-card>
     </div>
-
 </x-layout.layout>

@@ -1,7 +1,7 @@
 <x-layout.layout>
     <x-card class="max-w-full">
         <x-slot name="header">
-            <div class="flex items-center justify-between w-full">
+            <div class="flex w-full items-center justify-between">
                 <div>
                     <h2 class="text-xl font-semibold">Available Reports</h2>
                     <p class="text-sm font-normal text-base-content/60">
@@ -29,7 +29,7 @@
                     @if (isset($reportsThatCanBePdf[$key]))
                         <form method="POST" action="{{ route('reports.generate.pdf', $key) }}" target="_blank">
                             @csrf
-                            <button type="submit" class="btn btn-primary btn-sm gap-2">
+                            <button type="submit" class="btn gap-2 btn-primary btn-sm">
                                 <x-heroicon-o-arrow-down-tray class="size-4" aria-hidden="true" />
                                 PDF
                             </button>
@@ -39,7 +39,7 @@
                     @if (isset($reportsThatCanBeCSV[$key]))
                         <form method="POST" action="{{ route('reports.generate.csv', $key) }}" target="_blank">
                             @csrf
-                            <button type="submit" class="btn btn-secondary btn-sm gap-2">
+                            <button type="submit" class="btn gap-2 btn-secondary btn-sm">
                                 <x-heroicon-o-arrow-down-tray class="size-4" aria-hidden="true" />
                                 CSV
                             </button>

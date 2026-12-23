@@ -1,7 +1,5 @@
-<nav class="flex flex-col h-full whitespace-nowrap">
-    <p class="text-xs font-semibold uppercase tracking-widest text-base-content/40 px-4 pt-3 pb-1">
-        Navigation
-    </p>
+<nav class="flex h-full flex-col whitespace-nowrap">
+    <p class="px-4 pt-3 pb-1 text-xs font-semibold tracking-widest text-base-content/40 uppercase">Navigation</p>
 
     <x-layout.sidebar.sidebar-link data-pest="sidebar-home" href="/">
         <x-slot name="icon">
@@ -25,7 +23,7 @@
             Admin
         </x-layout.sidebar.sidebar-link>
 
-        <div class="border-t border-base-content/15 my-2 m-2"></div>
+        <div class="m-2 my-2 border-t border-base-content/15"></div>
         <x-layout.sidebar.sidebar-link data-pest="sidebar-reports" href="/reports" access="reports">
             <x-slot name="icon">
                 <x-heroicon-o-document-text class="h-4 w-4" aria-hidden="true" />
@@ -57,27 +55,39 @@
         {{-- {{ $slot ?? '' }} --}}
     @endauth
 
-    <div x-data="{
-        isDark: document.documentElement.getAttribute('data-theme') === 'dark',
-    }" x-init="const observer = new MutationObserver(() => {
-        isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });"
-        class="mt-auto border-t border-base-content/10 p-4 w-full overflow-hidden">
-        <div class="flex items-center justify-between gap-2 group w-full">
-
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="shrink-0 h-4 w-4">
-                    <x-heroicon-o-sun x-show="!isDark" class="h-4 w-4 text-orange-400" aria-hidden="true" />
-                    <x-heroicon-o-moon x-show="isDark" x-cloak class="h-4 w-4 text-indigo-300"
-                        aria-hidden="true" />
+    <div
+        x-data="{
+            isDark: document.documentElement.getAttribute('data-theme') === 'dark',
+        }"
+        x-init="
+            const observer = new MutationObserver(() => {
+                isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            });
+            observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        "
+        class="mt-auto w-full overflow-hidden border-t border-base-content/10 p-4"
+    >
+        <div class="group flex w-full items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-3">
+                <div class="h-4 w-4 shrink-0">
+                    <x-heroicon-o-sun x-show="! isDark" class="h-4 w-4 text-orange-400" aria-hidden="true" />
+                    <x-heroicon-o-moon x-show="isDark" x-cloak class="h-4 w-4 text-indigo-300" aria-hidden="true" />
                 </div>
-                <span data-pest="sidebar-theme-text" class="text-sm font-medium truncate"
-                    x-text="isDark ? 'Dark Mode' : 'Light Mode'"></span>
+                <span
+                    data-pest="sidebar-theme-text"
+                    class="truncate text-sm font-medium"
+                    x-text="isDark ? 'Dark Mode' : 'Light Mode'"
+                ></span>
             </div>
 
-            <input data-pest="sidebar-theme-toggle" type="checkbox" class="toggle toggle-primary toggle-sm shrink-0"
-                data-toggle-theme="dark,light" data-act-class="ACTIVECLASS" x-model="isDark" />
+            <input
+                data-pest="sidebar-theme-toggle"
+                type="checkbox"
+                class="toggle shrink-0 toggle-primary toggle-sm"
+                data-toggle-theme="dark,light"
+                data-act-class="ACTIVECLASS"
+                x-model="isDark"
+            />
         </div>
     </div>
 </nav>
