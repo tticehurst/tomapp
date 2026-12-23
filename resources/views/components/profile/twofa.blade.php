@@ -24,7 +24,6 @@
         class="flex flex-col gap-4"
     >
         <div class="flex items-center gap-2">
-            <span class="font-semibold">Status</span>
             <x-common.status-badge type="success" text="Enabled" x-show="enabled" x-cloak />
             <x-common.status-badge type="warning" text="Setup incomplete" x-show="! enabled && pending" x-cloak />
             <x-common.status-badge type="error" text="Disabled" x-show="! enabled && ! pending" x-cloak />
