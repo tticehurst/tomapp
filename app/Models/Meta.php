@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property string $key
  * @property string $value
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Meta newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Meta newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Meta query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Meta whereKey($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Meta whereValue($value)
+ *
  * @mixin \Eloquent
  */
 #[Fillable(['key', 'value'])]

@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property string $log_content
  * @property int|null $actor_id
  * @property int|null $target_room_id
@@ -19,9 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $action
  * @property bool $ldap
  * @property string|null $ip_address
- * @property-read \App\Models\User|null $actor
- * @property-read \App\Models\Room|null $room
- * @property-read \App\Models\User|null $targetUser
+ * @property-read User|null $actor
+ * @property-read Room|null $room
+ * @property-read User|null $targetUser
+ *
  * @method static \Database\Factories\LogFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log newQuery()
@@ -36,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log whereTargetRoomId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log whereTargetUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Log whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 #[Fillable(['log_content', 'action', 'actor_id', 'target_room_id', 'target_user_id', 'target_ticket_id', 'ldap'])]

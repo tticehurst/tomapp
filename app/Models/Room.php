@@ -4,22 +4,25 @@ namespace App\Models;
 
 use Database\Factories\RoomFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property string $room_name
  * @property string|null $room_description
  * @property bool $room_active
  * @property string|null $room_dn
  * @property string|null $ldap_identifier
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $managedBy
+ * @property-read Collection<int, User> $managedBy
  * @property-read int|null $managed_by_count
+ *
  * @method static \Database\Factories\RoomFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room newQuery()
@@ -32,6 +35,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomDn($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereRoomName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 #[Fillable(['room_name', 'room_description', 'room_dn', 'room_active', 'ldap_identifier'])]

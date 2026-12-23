@@ -38,6 +38,11 @@ class LoginControllerTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $this->assertArrayHasKey('success', session()->all());
+        $this->assertNotNull($user->fresh()->logged_in_at);
+        $this->assertDatabaseHas('logs', [
+            'actor_id' => $user->id,
+            'action' => 'login',
+        ]);
         $response->assertRedirect('/');
     }
 

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use LdapRecord\Container;
 use LdapRecord\Models\Attributes\DistinguishedName;
@@ -19,8 +20,8 @@ use LdapRecord\Models\Attributes\Guid;
 /**
  * @property-read string|null $dnsDomain
  * @property int $id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property string $domain_name
  * @property string $ip_address
  * @property string $username
@@ -32,7 +33,8 @@ use LdapRecord\Models\Attributes\Guid;
  * @property bool $use_starttls
  * @property string $directory_type
  * @property-read string $dns_domain
- * @property-read \App\Models\User|null $updatedBy
+ * @property-read User|null $updatedBy
+ *
  * @method static \Database\Factories\DomainControllerFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController newQuery()
@@ -50,6 +52,7 @@ use LdapRecord\Models\Attributes\Guid;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereUseStarttls($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereUseTls($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DomainController whereUsername($value)
+ *
  * @mixin \Eloquent
  */
 class DomainController extends Model

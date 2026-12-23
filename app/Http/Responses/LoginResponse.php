@@ -5,17 +5,19 @@ namespace App\Http\Responses;
 use App\Models\User;
 use App\Services\LoggerService as Logger;
 use Illuminate\Http\JsonResponse;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
 use LogicException;
+use Symfony\Component\HttpFoundation\Response;
 
-class TwoFactorLoginResponse implements TwoFactorLoginResponseContract
+class LoginResponse implements LoginResponseContract, TwoFactorLoginResponseContract
 {
-    public function toResponse($request)
+    public function toResponse($request): Response
     {
         $user = $request->user();
 
         if (! $user instanceof User) {
-            throw new LogicException('Two-factor login completed without an authenticated user.');
+            throw new LogicException('Login completed without an authenticated user.');
         }
 
         $user->logged_in_at = now();

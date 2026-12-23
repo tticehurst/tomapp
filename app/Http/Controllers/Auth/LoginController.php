@@ -12,11 +12,15 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use LdapRecord\Auth\BindException;
 use LdapRecord\LdapRecordException;
+use Symfony\Component\HttpFoundation\Response;
 
 class LoginController extends Controller
 {
+    public function __construct(private LoginResponseContract $loginResponse) {}
+
     public function index(): View
     {
         $localAuthEnabled = Setting::get('local_auth_enabled');
@@ -24,7 +28,7 @@ class LoginController extends Controller
         return view('auth.login', compact('localAuthEnabled'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): Response
     {
         $request->session()->forget(['login.id', 'login.remember']);
 
@@ -48,7 +52,7 @@ class LoginController extends Controller
     /**
      * @param  array{username: string, password: string, auth_type: string, email: null, username: string}  $data
      */
-    private function ldapLogin(Request $request, array $data): RedirectResponse
+    private function ldapLogin(Request $request, array $data): Response
     {
         $directoryType = DomainController::first()->directory_type;
         $usernameAttr = ($directoryType === 'activedirectory') ? 'samaccountname' : 'uid';
@@ -114,12 +118,8 @@ class LoginController extends Controller
 
             Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
-            $user->logged_in_at = now();
-            $user->save();
 
-            Logger::login($user);
-
-            return redirect()->intended('/')->with('success', "Welcome back {$user->name}!");
+            return $this->loginResponse->toResponse($request);
 
         } catch (BindException|LdapRecordException) {
             return back()
@@ -131,7 +131,7 @@ class LoginController extends Controller
     /**
      * @param  array{username: string, password: string, auth_type: string, email: string, username: string}  $data
      */
-    private function localLogin(Request $request, array $data): RedirectResponse
+    private function localLogin(Request $request, array $data): Response
     {
         $credentials = [
             'email' => $data['email'],
@@ -153,12 +153,7 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            Auth::user()->logged_in_at = now();
-            Auth::user()->save();
-
-            Logger::login(Auth::user());
-
-            return redirect()->intended('/')->with('success', 'Welcome back '.Auth::user()->name.'!');
+            return $this->loginResponse->toResponse($request);
         }
 
         Logger::failedLogin($data['email']);
