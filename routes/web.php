@@ -68,10 +68,13 @@ Route::middleware(["auth", "verified", "permission:access:settings"])->group(
     fn() => [Route::get("/settings", [SettingController::class, "index"])->name("settings")]
 );
 
+Route::middleware(["auth", "verified", "permission:access:logs"])->group(
+    fn() => [Route::get("/logs", [AdminLogController::class, "index"])->name("logs")]
+);
+
 Route::middleware(["auth", "verified", "role_or_permission:admin|access:admin"])->group(
     fn() => [
         Route::get("/admin", [AdminUserController::class, "index"])->name("admin"),
-        Route::get("/admin/logs", [AdminLogController::class, "index"])->name("logs"),
         Route::patch("admin/settings", [AdminSettingController::class, "update"])->name("admin.settings.update"),
 
         Route::patch("admin/ldap", [AdminSettingController::class, "updateLdap"])->name("admin.ldap.update"),

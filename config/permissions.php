@@ -8,6 +8,7 @@ return [
         "access:inventory",
         "access:reports",
         "access:admin",
+        "access:logs",
         // reports
         "reports:rooms",
         "reports:my students",
