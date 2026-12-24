@@ -4,9 +4,7 @@
 @endphp
 
 @if (!auth()->user()->is($user))
-    <x-common.status-badge
-        :type="$_2faEnabled ? 'success' : 'error'"
-        :text="'2FA ' . ($_2faEnabled ? 'Enabled' : 'Disabled')" />
+    <x-common.status-badge :type="$_2faEnabled ? 'success' : 'error'" :text="'2FA ' . ($_2faEnabled ? 'Enabled' : 'Disabled')" />
 @else
     <div
         x-data="twoFactorSettings"
@@ -35,13 +33,7 @@
             @csrf
             <p class="text-base-content/70 text-sm">Confirm your password before viewing or changing your two-factor settings.</p>
             <label class="form-control gap-1">
-                <input
-                    type="password"
-                    class="input-bordered input"
-                    placeholder="Password"
-                    autocomplete="current-password"
-                    x-model="password"
-                    required />
+                <input type="password" class="input-bordered input" placeholder="Password" autocomplete="current-password" x-model="password" required />
             </label>
             <button type="submit" class="btn btn-primary btn-sm self-start" :disabled="busy">
                 <span x-show="!busy">Confirm password</span>
@@ -52,13 +44,7 @@
         <div class="flex flex-col gap-4" x-show="confirmed" x-cloak>
             <div class="flex flex-wrap gap-2" x-show="!enabled">
                 <div class="flex-1">
-                    <p
-                        class="font-medium"
-                        x-text="
-                            pending
-                                ? 'Finish setting up two-factor authentication'
-                                : 'Protect your account with two-factor authentication'
-                        "></p>
+                    <p class="font-medium" x-text="pending ? 'Finish setting up two-factor authentication' : 'Protect your account with two-factor authentication'"></p>
                     <p class="text-base-content/70 text-sm">Use an authenticator app to generate a time-based sign-in code.</p>
                 </div>
                 <button type="button" class="btn btn-primary btn-sm" @click="startSetup" :disabled="busy">
@@ -109,14 +95,7 @@
                 <form class="mt-4 flex flex-col gap-3" @submit.prevent="confirmTwoFactor">
                     @csrf
                     <label class="form-control gap-1">
-                        <input
-                            type="text"
-                            class="input-bordered input"
-                            placeholder="Authenticator Code"
-                            x-model="code"
-                            inputmode="numeric"
-                            autocomplete="one-time-code"
-                            required />
+                        <input type="text" class="input-bordered input" placeholder="Authenticator Code" x-model="code" inputmode="numeric" autocomplete="one-time-code" required />
                     </label>
                     <div class="modal-action">
                         <button type="button" class="btn btn-ghost" @click="$refs.setupModal.close()">Cancel</button>
@@ -166,14 +145,11 @@
                 </div>
                 <div x-show="disableStep === 2" x-transition>
                     <p class="text-base-content/80 py-4 text-sm">
-                        <strong>Final confirmation:</strong> Confirm that you understand sign-ins will no longer require
-                        an authenticator code.
+                        <strong>Final confirmation:</strong> Confirm that you understand sign-ins will no longer require an authenticator code.
                     </p>
                     <div class="modal-action">
                         <button type="button" class="btn btn-ghost" @click="$refs.disableModal.close()">Cancel</button>
-                        <button type="button" class="btn btn-error" @click="disableTwoFactor" :disabled="busy">
-                            Confirm — Disable 2FA
-                        </button>
+                        <button type="button" class="btn btn-error" @click="disableTwoFactor" :disabled="busy">Confirm — Disable 2FA</button>
                     </div>
                 </div>
             </div>

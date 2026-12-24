@@ -4,7 +4,8 @@ module.exports = {
         {
             files: "**/*.blade.php",
             options: {
-                parser: "blade"
+                parser: "blade",
+                printWidth: 180
             }
         }
     ],

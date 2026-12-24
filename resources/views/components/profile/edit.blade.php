@@ -17,11 +17,7 @@
                 @endif
             </div>
 
-            <form
-                method="POST"
-                action="{{ route('profile.update', $user) }}"
-                x-data="{ submitting: false }"
-                x-on:submit="submitting = true">
+            <form method="POST" action="{{ route('profile.update', $user) }}" x-data="{ submitting: false }" x-on:submit="submitting = true">
                 @csrf
                 @method ("PATCH")
 
@@ -43,9 +39,7 @@
                             @disabled ($user->ldap)
                             @required (!$user->ldap) />
                         @error ("name")
-                            <label class="label"
-                                ><span class="label-text-alt text-error font-medium">{{ $message }}</span></label
-                            >
+                            <label class="label"><span class="label-text-alt text-error font-medium">{{ $message }}</span></label>
                         @enderror
                     </div>
 
@@ -66,9 +60,7 @@
                             @disabled ($user->ldap)
                             @required (!$user->ldap) />
                         @error ("email")
-                            <label class="label"
-                                ><span class="label-text-alt text-error font-medium">{{ $message }}</span></label
-                            >
+                            <label class="label"><span class="label-text-alt text-error font-medium">{{ $message }}</span></label>
                         @enderror
                     </div>
 
@@ -103,9 +95,7 @@
                                 placeholder="https://example.com/avatar.png" />
                         </div>
                         @error ("profile_icon")
-                            <label class="label"
-                                ><span class="label-text-alt text-error font-medium">{{ $message }}</span></label
-                            >
+                            <label class="label"><span class="label-text-alt text-error font-medium">{{ $message }}</span></label>
                         @enderror
                     </div>
                 </div>

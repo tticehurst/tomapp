@@ -33,13 +33,7 @@
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <div class="flex flex-col gap-1">
         <span class="text-base-content/40 text-xs font-semibold tracking-wider uppercase">Last Login</span>
-        <span class="text-base-content text-sm">
-            {{
-                $user->logged_in_at
-                    ? $user->logged_in_at->diffForHumans()
-                    : "—"
-            }}
-        </span>
+        <span class="text-base-content text-sm"> {{ $user->logged_in_at ? $user->logged_in_at->diffForHumans() : "—" }} </span>
     </div>
 
     <div class="flex flex-col gap-1">

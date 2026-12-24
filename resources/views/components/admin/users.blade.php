@@ -12,8 +12,7 @@
             <div class="flex flex-wrap justify-start gap-1">
                 <div class="flex max-w-full items-center gap-1.5 overflow-x-auto py-1 whitespace-nowrap">
                     @foreach ($permissions as $permission)
-                        <div
-                            class="badge badge-sm gap-1 {{ $user->hasPermissionTo($permission) ? 'badge-success' : 'badge-ghost opacity-50' }}">
+                        <div class="badge badge-sm gap-1 {{ $user->hasPermissionTo($permission) ? 'badge-success' : 'badge-ghost opacity-50' }}">
                             <span>{{ $permission }}</span>
                         </div>
                     @endforeach
@@ -42,21 +41,12 @@
                 </div>
 
                 <div class="flex shrink-0 gap-2 sm:justify-end">
-                    <a
-                        href="{{ route('admin.user.edit', $user) }}"
-                        class="btn btn-secondary btn-sm flex-1 sm:flex-none">
-                        Edit
-                    </a>
+                    <a href="{{ route('admin.user.edit', $user) }}" class="btn btn-secondary btn-sm flex-1 sm:flex-none"> Edit </a>
 
                     <form action="{{ route('admin.user.destroy', $user) }}" method="POST" class="flex-1 sm:flex-none">
                         @csrf
                         @method ("DELETE")
-                        <button
-                            type="submit"
-                            class="btn btn-sm btn-warning w-full"
-                            onclick="return confirm('Are you sure you want to delete this user?');">
-                            Delete
-                        </button>
+                        <button type="submit" class="btn btn-sm btn-warning w-full" onclick="return confirm('Are you sure you want to delete this user?');">Delete</button>
                     </form>
                 </div>
             </li>

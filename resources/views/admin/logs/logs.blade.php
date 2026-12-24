@@ -25,28 +25,16 @@
             <div class="px-4 pb-4">
                 <div data-pest="log-action-dropdown" class="dropdown">
                     <div tabindex="0" role="button" class="btn btn-outline btn-sm m-1">
-                        {{
-                            request("action")
-                                ? str(request("action"))->replace("_", " ")->title()
-                                : "All Actions"
-                        }}
+                        {{ request("action") ? str(request("action"))->replace("_", " ")->title() : "All Actions" }}
                         <x-heroicon-o-chevron-down class="h-4 w-4" aria-hidden="true" />
                     </div>
-                    <ul
-                        tabindex="-1"
-                        class="dropdown-content menu rounded-box border-base-200 bg-base-100 z-10 w-52 border p-2 shadow-lg">
+                    <ul tabindex="-1" class="dropdown-content menu rounded-box border-base-200 bg-base-100 z-10 w-52 border p-2 shadow-lg">
                         <li>
-                            <a
-                                href="{{ route('logs', array_filter(['q' => request('q')])) }}"
-                                class="{{ !request('action') ? 'active' : '' }}">
-                                All Actions
-                            </a>
+                            <a href="{{ route('logs', array_filter(['q' => request('q')])) }}" class="{{ !request('action') ? 'active' : '' }}"> All Actions </a>
                         </li>
                         @foreach ($actions as $action)
                             <li>
-                                <a href="{{ route('logs', array_filter(['q' => request('q'), 'action' => $action])) }}">
-                                    {{ str($action)->replace("_", " ")->title() }}
-                                </a>
+                                <a href="{{ route('logs', array_filter(['q' => request('q'), 'action' => $action])) }}"> {{ str($action)->replace("_", " ")->title() }} </a>
                             </li>
                         @endforeach
                     </ul>
@@ -61,15 +49,9 @@
                         <div class="flex w-full items-center justify-between gap-4">
                             <div class="flex items-center gap-2">
                                 <span class="text-base-content/30 text-[10px]">#{{ $log->id }}</span>
-                                <span class="badge badge-outline h-4 min-h-0 px-1.5 text-[10px] uppercase opacity-70">
-                                    {{ $log->action }}
-                                </span>
+                                <span class="badge badge-outline h-4 min-h-0 px-1.5 text-[10px] uppercase opacity-70"> {{ $log->action }} </span>
                                 @if (isset($log->actor->id))
-                                    <a
-                                        class="text-primary underline"
-                                        href="{{ route('admin.user.edit', $log->actor->id) }}">
-                                        {{ $log->actor->name }}
-                                    </a>
+                                    <a class="text-primary underline" href="{{ route('admin.user.edit', $log->actor->id) }}"> {{ $log->actor->name }} </a>
                                 @else
                                     <span class="text-base-content/50 line-through">Deleted User</span>
                                 @endif
@@ -80,11 +62,7 @@
                                 @endif
 
                                 @if ($log->target_user_id)
-                                    <a
-                                        href="{{ route('admin.user.edit', $log->target_user_id) }}"
-                                        class="text-base-content/60 underline">
-                                        {{ $log->targetUser->name }}
-                                    </a>
+                                    <a href="{{ route('admin.user.edit', $log->target_user_id) }}" class="text-base-content/60 underline"> {{ $log->targetUser->name }} </a>
                                 @endif
                             </div>
 
@@ -95,21 +73,15 @@
 
                                 <div class="flex flex-col">
                                     @if ($log->ip_address)
-                                        <span
-                                            class="text-base-content/50 text-[10px] font-bold whitespace-nowrap"
-                                            title="IP Address: {{ $log->ip_address }}">
+                                        <span class="text-base-content/50 text-[10px] font-bold whitespace-nowrap" title="IP Address: {{ $log->ip_address }}">
                                             {{ $log->ip_address }}
                                         </span>
                                     @endif
 
-                                    <span
-                                        class="text-base-content/50 text-xs whitespace-nowrap"
-                                        title="Updated: {{ $log->updated_at }}">
+                                    <span class="text-base-content/50 text-xs whitespace-nowrap" title="Updated: {{ $log->updated_at }}">
                                         {{ $log->created_at->format("Y-m-d H:i:s") }}
                                     </span>
-                                    <span class="block text-[10px] uppercase opacity-70">
-                                        {{ $log->created_at->diffForHumans() }}
-                                    </span>
+                                    <span class="block text-[10px] uppercase opacity-70"> {{ $log->created_at->diffForHumans() }} </span>
                                 </div>
                             </div>
                         </div>

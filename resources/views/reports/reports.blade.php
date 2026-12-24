@@ -45,9 +45,7 @@
                     @endif
                 </li>
             @empty
-                <li class="list-row text-base-content/60 justify-center text-sm">
-                    You don't have access to any reports.
-                </li>
+                <li class="list-row text-base-content/60 justify-center text-sm">You don't have access to any reports.</li>
             @endforelse
         </ul>
     </x-card>

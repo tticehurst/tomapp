@@ -4,11 +4,7 @@
     </x-slot>
     <div class="divider m-0"></div>
     <div class="flex flex-col gap-4">
-        <form
-            method="POST"
-            action="{{ route('admin.settings.update') }}"
-            x-data="settingsForm()"
-            @submit.prevent="handleSubmit">
+        <form method="POST" action="{{ route('admin.settings.update') }}" x-data="settingsForm()" @submit.prevent="handleSubmit">
             @csrf
             @method ("PATCH")
 
@@ -26,17 +22,11 @@
                                         @change="onLocalAuthChange($event)"
                                     @endif>
                                     @foreach (json_decode($setting->valid_entries) as $entry)
-                                        <option value="{{ $entry }}" {{ $setting->value == $entry ? "selected" : "" }}>
-                                            {{ ucfirst(str_replace("_", " ", $entry)) }}
-                                        </option>
+                                        <option value="{{ $entry }}" {{ $setting->value == $entry ? "selected" : "" }}>{{ ucfirst(str_replace("_", " ", $entry)) }}</option>
                                     @endforeach
                                 </select>
                             @else
-                                <input
-                                    type="text"
-                                    name="settings[{{ $setting->key }}]"
-                                    class="input-bordered input w-full"
-                                    value="{{ $setting->value }}" />
+                                <input type="text" name="settings[{{ $setting->key }}]" class="input-bordered input w-full" value="{{ $setting->value }}" />
                             @endif
                         </div>
                     </div>
@@ -65,14 +55,12 @@
 
                     <div x-show="step === 2" x-transition>
                         <p class="text-base-content/80 py-4 text-sm">
-                            <strong>Final confirmation:</strong> This will immediately affect all users relying on local
-                            authentication. Please confirm you understand the consequences.
+                            <strong>Final confirmation:</strong> This will immediately affect all users relying on local authentication. Please confirm you understand the
+                            consequences.
                         </p>
                         <div class="modal-action">
                             <button type="button" class="btn btn-ghost" @click="cancelModal">Cancel</button>
-                            <button type="button" class="btn btn-error" @click="confirmAndSubmit">
-                                Confirm — Disable Local Auth
-                            </button>
+                            <button type="button" class="btn btn-error" @click="confirmAndSubmit">Confirm — Disable Local Auth</button>
                         </div>
                     </div>
                 </div>

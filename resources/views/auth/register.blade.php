@@ -58,16 +58,10 @@
                         <label class="label py-0">
                             <span class="label-text text-xs font-medium">Confirm Password</span>
                         </label>
-                        <input
-                            type="password"
-                            name="password_confirmation"
-                            placeholder="Repeat password"
-                            class="input-bordered input input-sm w-full" />
+                        <input type="password" name="password_confirmation" placeholder="Repeat password" class="input-bordered input input-sm w-full" />
                     </div>
 
-                    <button data-pest="register-submit" type="submit" class="btn btn-primary btn-sm mt-1 w-full">
-                        Create account
-                    </button>
+                    <button data-pest="register-submit" type="submit" class="btn btn-primary btn-sm mt-1 w-full">Create account</button>
                 </form>
             </div>
         </div>

@@ -157,11 +157,7 @@
                 as $field => $label)
                 <label class="flex cursor-pointer items-center gap-2">
                     @if ($field !== "skip_certificate_verification")
-                        <input
-                            type="hidden"
-                            name="{{ $field }}"
-                            value="0"
-                            x-bind:disabled="{{ $field === 'use_tls' ? 'useTls' : 'useStarttls' }}" />
+                        <input type="hidden" name="{{ $field }}" value="0" x-bind:disabled="{{ $field === 'use_tls' ? 'useTls' : 'useStarttls' }}" />
                     @endif
                     <input
                         type="checkbox"
@@ -197,12 +193,7 @@
             @endforeach
         </div>
         <p class="text-error text-xs" x-show="transportError" x-text="transportError"></p>
-        <button
-            type="button"
-            class="btn btn-outline btn-sm"
-            data-pest="admin-ldap-test"
-            @click="testLdap($el.closest('form'))"
-            :disabled="ldapTesting">
+        <button type="button" class="btn btn-outline btn-sm" data-pest="admin-ldap-test" @click="testLdap($el.closest('form'))" :disabled="ldapTesting">
             <span x-show="ldapTesting" class="loading loading-xs loading-spinner"></span>
             <span x-show="!ldapTesting">Test Connection</span>
         </button>

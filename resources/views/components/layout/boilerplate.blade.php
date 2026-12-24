@@ -22,9 +22,7 @@
     @vite (["resources/css/app.css", "resources/js/app.js"])
 </head>
 
-<body
-    class="bg-base-200 flex min-h-screen flex-col font-sans text-sm"
-    x-data="{ sidebarOpen: window.innerWidth >= 768 }">
+<body class="bg-base-200 flex min-h-screen flex-col font-sans text-sm" x-data="{ sidebarOpen: window.innerWidth >= 768 }">
     @if (session("success"))
         <div class="toast toast-center toast-top z-50">
             <div class="alert animate-fade-out alert-success shadow-md">
@@ -47,10 +45,7 @@
             <div class="flex flex-col gap-2">
                 <div class="alert alert-error shadow-md">
                     <x-heroicon-o-x-circle class="h-5 w-5 shrink-0 stroke-current" aria-hidden="true" />
-                    <span>{{
-                        $ldapConnectionError ??
-                            session("ldap_connection_error")
-                    }}</span>
+                    <span>{{ $ldapConnectionError ?? session("ldap_connection_error") }}</span>
                 </div>
             </div>
         </div>

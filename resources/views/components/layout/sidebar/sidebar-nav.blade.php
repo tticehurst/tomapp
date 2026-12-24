@@ -77,10 +77,7 @@
                     <x-heroicon-o-sun x-show="!isDark" class="h-4 w-4 text-orange-400" aria-hidden="true" />
                     <x-heroicon-o-moon x-show="isDark" x-cloak class="h-4 w-4 text-indigo-300" aria-hidden="true" />
                 </div>
-                <span
-                    data-pest="sidebar-theme-text"
-                    class="truncate text-sm font-medium"
-                    x-text="isDark ? 'Dark Mode' : 'Light Mode'"></span>
+                <span data-pest="sidebar-theme-text" class="truncate text-sm font-medium" x-text="isDark ? 'Dark Mode' : 'Light Mode'"></span>
             </div>
 
             <input

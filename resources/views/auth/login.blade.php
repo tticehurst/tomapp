@@ -6,9 +6,7 @@
             <div class="card-body gap-4">
                 <div class="flex items-center justify-between">
                     <h1 class="text-base-content text-lg font-semibold">Sign in</h1>
-                    <label
-                        for="auth_type"
-                        class="label {{ (bool) $localAuthEnabled === true ? 'cursor-pointer' : '' }} gap-2 p-0">
+                    <label for="auth_type" class="label {{ (bool) $localAuthEnabled === true ? 'cursor-pointer' : '' }} gap-2 p-0">
                         @if ((bool) $localAuthEnabled === true)
                             <span class="label-text text-xs font-medium">Local</span>
                             <input
@@ -86,17 +84,11 @@
                     </div>
 
                     <label for="remember_me" class="label w-fit cursor-pointer gap-2 p-0">
-                        <input
-                            id="remember_me"
-                            type="checkbox"
-                            name="remember"
-                            class="checkbox checkbox-xs checkbox-primary" />
+                        <input id="remember_me" type="checkbox" name="remember" class="checkbox checkbox-xs checkbox-primary" />
                         <span class="label-text text-xs">Remember me</span>
                     </label>
 
-                    <button type="submit" data-pest="login-submit" class="btn btn-primary btn-sm mt-1 w-full">
-                        Sign in
-                    </button>
+                    <button type="submit" data-pest="login-submit" class="btn btn-primary btn-sm mt-1 w-full">Sign in</button>
                 </form>
 
                 {{-- <p class="text-xs text-center text-base-content/50">

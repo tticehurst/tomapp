@@ -17,12 +17,7 @@
 
             @if (session("success"))
                 <div role="alert" class="alert alert-success mt-2">
-                    <span>
-                        {{
-                            session("success") ??
-                                "A new verification link has been sent to your email address."
-                        }}</span
-                    >
+                    <span> {{ session("success") ?? "A new verification link has been sent to your email address." }}</span>
                 </div>
             @endif
 

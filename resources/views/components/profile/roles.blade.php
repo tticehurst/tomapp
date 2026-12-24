@@ -9,11 +9,7 @@
             <div class="mb-4 flex items-center justify-between">
                 <h3 class="flex items-center gap-2 text-lg font-bold">Edit Roles</h3>
             </div>
-            <form
-                method="POST"
-                action="{{ route('admin.user.roles', $user) }}"
-                x-data="{ submittingP: false }"
-                x-on:submit="submittingP = true">
+            <form method="POST" action="{{ route('admin.user.roles', $user) }}" x-data="{ submittingP: false }" x-on:submit="submittingP = true">
                 @csrf
                 @method ("PATCH")
 
@@ -24,24 +20,14 @@
                                 <span class="label-text font-semibold"> {{ ucfirst($role["name"]) }} </span>
                             </label>
 
-                            <div
-                                class="tooltip"
-                                data-tip="{{ $user->id === 1 && $role['name'] === 'admin' ? 'Primary admin role can not be removed' : '' }}">
+                            <div class="tooltip" data-tip="{{ $user->id === 1 && $role['name'] === 'admin' ? 'Primary admin role can not be removed' : '' }}">
                                 <input
                                     type="checkbox"
                                     class="checkbox"
                                     name="roles[]"
                                     value="{{ $role['id'] }}"
-                                    {{
-                                        $user->roles->contains("id", $role["id"])
-                                            ? "checked"
-                                            : ""
-                                    }}
-                                    {{
-                                        $user->id === 1 && $role["name"] === "admin"
-                                            ? "disabled"
-                                            : ""
-                                    }} />
+                                    {{ $user->roles->contains("id", $role["id"]) ? "checked" : "" }}
+                                    {{ $user->id === 1 && $role["name"] === "admin" ? "disabled" : "" }} />
                             </div>
 
                             @error ("permissions")

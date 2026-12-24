@@ -7,11 +7,7 @@
                     <p class="text-base-content/70 mt-1 text-sm">Enter the verification code from your authenticator app to finish signing in.</p>
                 </div>
 
-                <form
-                    method="POST"
-                    action="{{ route('two-factor.login.store') }}"
-                    class="flex flex-col gap-3"
-                    x-data="{ usingRecoveryCode: false }">
+                <form method="POST" action="{{ route('two-factor.login.store') }}" class="flex flex-col gap-3" x-data="{ usingRecoveryCode: false }">
                     @csrf
 
                     <div class="form-control gap-1" x-show="!usingRecoveryCode">
@@ -44,10 +40,7 @@
                             :required="usingRecoveryCode" />
                     </div>
 
-                    <button
-                        type="button"
-                        class="btn btn-ghost btn-sm self-start"
-                        @click="usingRecoveryCode = !usingRecoveryCode">
+                    <button type="button" class="btn btn-ghost btn-sm self-start" @click="usingRecoveryCode = !usingRecoveryCode">
                         <span x-text="usingRecoveryCode ? 'Use authenticator code' : 'Use a recovery code'"></span>
                     </button>
 

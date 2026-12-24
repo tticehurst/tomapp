@@ -9,11 +9,7 @@
             <h3 class="flex items-center gap-2 text-lg font-bold">Edit Rooms</h3>
         </div>
 
-        <form
-            method="POST"
-            x-data="{ submittingR: false }"
-            action="{{ route('admin.user.rooms', $user) }}"
-            x-on:submit="submittingR = true">
+        <form method="POST" x-data="{ submittingR: false }" action="{{ route('admin.user.rooms', $user) }}" x-on:submit="submittingR = true">
             @csrf
             @method ("PATCH")
 
@@ -29,11 +25,7 @@
                             type="checkbox"
                             name="rooms[]"
                             value="{{ $room->id }}"
-                            {{
-                                $user->managedRooms()->where("rooms.id", $room->id)->exists()
-                                    ? "checked"
-                                    : ""
-                            }} />
+                            {{ $user->managedRooms()->where("rooms.id", $room->id)->exists() ? "checked" : "" }} />
 
                         @error ("rooms")
                             <label class="label">
