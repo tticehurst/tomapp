@@ -1,6 +1,6 @@
 <div {{
     $attributes->merge([
-        'class' => 'card bg-base-100 shadow-sm border border-base-content/10 w-full max-w-2xl',
+        'class' => 'card min-w-0 self-start bg-base-100 shadow-sm border border-base-content/10 w-full max-w-2xl',
     ])
 }}>
     <div class="ml-5 card-body">
