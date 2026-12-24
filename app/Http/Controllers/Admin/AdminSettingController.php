@@ -14,26 +14,50 @@ use LdapRecord\Auth\BindException;
 use LdapRecord\ConnectionException;
 use LdapRecord\LdapRecordException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AdminSettingController extends Controller
 {
     public function update(Request $request): RedirectResponse
     {
-        $rules = Setting::all()
-            ->keyBy("key")
-            ->map(function (Setting $setting) {
-                $validEntries = json_decode($setting->valid_entries, true);
+        $settings = Setting::all()->keyBy("key");
 
-                return $validEntries ? ["sometimes", "in:" . implode(",", $validEntries)] : ["sometimes", "string"];
-            })
-            ->mapWithKeys(fn($rule, $key) => ["settings.$key" => $rule])
-            ->all();
+        $rules = ["settings" => ["required", "array"]];
 
-        foreach ($request->validate($rules)["settings"] as $key => $value) {
-            Setting::set($key, $value);
+        foreach ($settings as $key => $setting) {
+            $validEntries = json_decode($setting->valid_entries ?? "", true);
+
+            $rules["settings.$key"] = $validEntries
+                ? ["sometimes", Rule::in($validEntries)]
+                : ["sometimes", "nullable", "string"];
         }
 
-        return response()->redirectToRoute("admin")->with("success", "Settings updated.");
+        $validated = $request->validate($rules)["settings"];
+
+        $normalise = fn(mixed $value): string => trim(str_replace("\r\n", "\n", (string) $value));
+
+        DB::transaction(function () use ($settings, $validated, $normalise) {
+            foreach ($validated as $key => $value) {
+                $setting = $settings->get($key);
+
+                if (!$setting) {
+                    continue;
+                }
+
+                $value = $normalise($value);
+
+                if ($normalise($setting->value) === $value) {
+                    continue;
+                }
+
+                $setting->value = $value;
+                $setting->updated_by = Auth::id();
+                $setting->save();
+            }
+        });
+
+        return redirect()->route("admin")->with("success", "Settings updated.");
     }
 
     public function updateLdap(Request $request, LdapConnectionService $ldap): RedirectResponse
