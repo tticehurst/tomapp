@@ -21,10 +21,12 @@ class LdapUser extends Model implements Authenticatable
 
         $type = DomainController::value("directory_type");
 
+        // The object classes and search filters differ between Active Directory and OpenLDAP.
         static::$objectClasses =
             $type === "openldap" ? ["inetOrgPerson"] : ["top", "person", "organizationalPerson", "user"];
 
         if ($type === "openldap") {
+            // OpenLDAP's operational entryUUID attribute must be requested explicitly.
             static::addGlobalScope("operational_attributes", function (Builder $query) {
                 $query->addSelect(["*", "entryuuid"]);
             });
@@ -41,6 +43,7 @@ class LdapUser extends Model implements Authenticatable
             return $this->getConvertedGuid($this->getFirstAttribute("objectguid"));
         }
 
+        // Unlike the DN, this identifier remains stable when an entry is renamed or moved.
         $identifier = $this->getFirstAttribute("entryuuid");
 
         return is_scalar($identifier) ? (string) $identifier : null;

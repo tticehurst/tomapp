@@ -37,6 +37,7 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for("two-factor", function (Request $request) {
+            // Tie attempts to the pending login, which survives the transition from password to challenge form.
             return Limit::perMinute(5)->by($request->session()->get("login.id"));
         });
 

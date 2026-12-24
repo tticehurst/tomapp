@@ -92,6 +92,7 @@ class ImportLdapRoomsServiceTest extends TestCase
     {
         Meta::set("setup_complete", true);
 
+        // Manually created rooms have no LDAP identity, so LDAP omissions must not deactivate them.
         $manual = Room::create([
             "ldap_identifier" => null,
             "room_name" => "Manual Room",
@@ -112,6 +113,7 @@ class ImportLdapRoomsServiceTest extends TestCase
     {
         Meta::set("setup_complete", true);
 
+        // Without a stable GUID, this entry cannot be reconciled safely on later syncs.
         $dc = $this->fakeDcWithRooms([
             ["guid" => "", "name" => "No Guid", "dn" => "CN=NoGuid,OU=Rooms,DC=test,DC=internal"]
         ]);

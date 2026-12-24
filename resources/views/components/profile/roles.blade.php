@@ -30,6 +30,7 @@
                                 class="tooltip"
                                 data-tip="{{ $user->id === 1 && $role['name'] === 'admin' ? 'Primary admin role can not be removed' : '' }}"
                             >
+                                {{-- Keep the recovery admin visibly locked; the controller also enforces this server-side. --}}
                                 <input
                                     type="checkbox"
                                     class="checkbox"

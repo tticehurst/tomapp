@@ -26,6 +26,7 @@
                     </div>
 
                     {{-- Action --}}
+                    {{-- The controller filters these lists by both the viewer's access and each report's supported formats. --}}
                     @if (isset($reportsThatCanBePdf[$key]))
                         <form method="POST" action="{{ route('reports.generate.pdf', $key) }}" target="_blank">
                             @csrf

@@ -11,6 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table("users", function (Blueprint $table) {
+            // A directory identifier must resolve to at most one local account during sync.
             $table->unique("ldap_identifier");
         });
     }

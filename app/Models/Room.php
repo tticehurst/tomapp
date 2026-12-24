@@ -63,6 +63,7 @@ class Room extends Model
      */
     public function managedBy(): BelongsToMany
     {
+        // The pivot records who made an assignment; timestamps preserve when each manager link changed.
         return $this->belongsToMany(User::class, "room_managers", "room_id", "user_id")
             ->withPivot("created_by")
             ->withTimestamps();

@@ -23,6 +23,7 @@ class ImportLDAPRooms extends Command
 
         $this->info($result["message"]);
 
+        // The empty-directory result has no row details, while populated imports report each count.
         if (isset($result["imported"]) && isset($result["imported_string"])) {
             $this->info("Imported:\n\n{$result["imported_string"]}\nTotal: {$result["imported"]}");
             $this->info("Skipped: {$result["skipped"]}");

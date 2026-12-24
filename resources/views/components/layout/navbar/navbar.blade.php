@@ -34,6 +34,7 @@
                 />
                 <p data-pest="username-navbar">
                     {{ Str::ucfirst(Str::before(Auth::user()->name ?? 'Guest', ' ')) }} -
+                    {{-- A missing login timestamp is represented as zero for the timer's initial state. --}}
                     <span
                         data-pest="navbar-login-timer"
                         x-data="loginTimer({{ Auth::user()->logged_in_at?->timestamp ?? 0 }})"

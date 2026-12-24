@@ -20,6 +20,7 @@
             @method('PATCH')
 
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                {{-- The controller rejects an empty selection so an accidental save cannot remove every room. --}}
                 @foreach ($rooms as $room)
                     <div class="form-control w-full">
                         <label class="label pt-0">

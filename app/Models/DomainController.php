@@ -107,6 +107,7 @@ class DomainController extends Model
             return "";
         }
 
+        // Active Directory returns objectGUID as 16 binary bytes; convert it before comparing/storing identifiers.
         if (\strlen($raw) === 16) {
             return strtolower(new Guid($raw)->getValue());
         }

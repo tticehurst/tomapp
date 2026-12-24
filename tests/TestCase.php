@@ -18,6 +18,7 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Feature tests share the same configured application baseline instead of repeating setup per test.
         $this->withoutVite();
 
         Cache::put("setup_complete", true);

@@ -80,6 +80,7 @@ class LoggerService
 
     public static function failedLogin(string $usernameOrEmail, bool $ldap = false): Log
     {
+        // There is no authenticated actor on a failed attempt, so retain the attempted identity in the event text.
         return Log::create([
             "log_content" => "Failed login attempt for: $usernameOrEmail",
             "action" => "failed_login",

@@ -17,6 +17,7 @@
                 >
                     @csrf
 
+                    {{-- Toggle the active credential field so only an authenticator or recovery code is submitted. --}}
                     <div class="form-control gap-1" x-show="! usingRecoveryCode">
                         <label for="code" class="label py-0">
                             <span class="label-text text-xs font-medium">Authenticator code</span>

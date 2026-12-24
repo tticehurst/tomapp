@@ -37,6 +37,7 @@ class OnlyLoginGroup implements Rule
     {
         $n = ldap_escape($name, "", LDAP_ESCAPE_FILTER);
 
+        // Match common group schemas by their common name or account-name attribute.
         $filter = "(&(|(objectClass=group)(objectClass=groupOfNames)(objectClass=groupOfUniqueNames))(|(cn=$n)(sAMAccountName=$n)))";
 
         return Entry::query()->rawFilter($filter)->first()?->getDn();
@@ -46,10 +47,9 @@ class OnlyLoginGroup implements Rule
     {
         $dn = ldap_escape($user->getDn(), "", LDAP_ESCAPE_FILTER);
 
+        // AD's matching-rule-in-chain OID follows membership through nested groups.
         $filter = $this->isActiveDirectory()
-            ? // matches in chain , aka looks under every child group to see if the user is a child anywhere
-            // idk why they chose random numbers
-            "(member:1.2.840.113556.1.4.1941:=$dn)"
+            ? "(member:1.2.840.113556.1.4.1941:=$dn)"
             : "(|(member=$dn)(uniqueMember=$dn))";
 
         return Entry::query()->setDn($groupDn)->rawFilter($filter)->read()->exists();

@@ -35,6 +35,7 @@ class ProfileUserController extends Controller
 
         $isSelf = $request->user()->is($user);
 
+        // Directory-managed identity fields stay read-only; only the local avatar is editable.
         // Decide what is editable from the stored model, never from request input.
         if ($user->ldap) {
             $validated = $request->validate([
@@ -55,6 +56,7 @@ class ProfileUserController extends Controller
             $validated = $request->validate($rules);
 
             // The "hashed" cast on User hashes this; blank means "leave unchanged".
+            // Admins may edit another user's profile, but only that user may change its password.
             if (blank($validated["password"] ?? null)) {
                 unset($validated["password"]);
             }

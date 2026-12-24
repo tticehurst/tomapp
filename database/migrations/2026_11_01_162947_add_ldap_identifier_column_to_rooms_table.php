@@ -12,6 +12,7 @@ return new class extends Migration {
     {
         Schema::table("rooms", function (Blueprint $table) {
             Schema::table("rooms", function (Blueprint $table) {
+                // Keep sync identity separate from the room DN, which can change when a directory entry moves.
                 $table->string("ldap_identifier")->nullable()->after("room_dn");
             });
 

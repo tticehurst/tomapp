@@ -83,6 +83,7 @@ class Log extends Model
         parent::boot();
 
         static::creating(function (Log $log) {
+            // Capture the request address alongside the event so later log views need no request context.
             $log->ip_address = request()->ip();
         });
     }

@@ -100,6 +100,7 @@
             },
 
             cancelModal() {
+                // Revert the confirmation-triggering choice before closing so a later save cannot disable auth silently.
                 const select = this.$refs.localAuthSelect;
                 if (select) {
                     for (const option of select.options) {

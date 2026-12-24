@@ -20,6 +20,7 @@ class LoginResponse implements LoginResponseContract, TwoFactorLoginResponseCont
             throw new LogicException("Login completed without an authenticated user.");
         }
 
+        // Fortify reaches this response only after any required two-factor challenge has succeeded.
         $user->logged_in_at = now();
         $user->save();
         Logger::login($user);

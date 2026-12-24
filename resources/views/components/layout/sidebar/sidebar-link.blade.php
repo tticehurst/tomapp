@@ -6,6 +6,7 @@
     $showLink = true;
 
     if ($access && Auth::check()) {
+        // This only hides navigation; route middleware/policies remain the authorization boundary.
         $column = "access {$access}";
         $showLink = (bool) Auth::user()->hasPermissionTo($column) ?? false;
     }

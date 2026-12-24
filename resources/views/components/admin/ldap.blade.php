@@ -18,6 +18,7 @@
                 if (! this.portTouched) this.$refs.port.value = port;
             },
             invalidateLdapTest() {
+                // Any edited connection input makes a previous successful test stale.
                 this.ldapTestPassed = false;
                 this.ldapTestMessage = '';
             },

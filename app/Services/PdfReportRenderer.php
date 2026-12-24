@@ -26,6 +26,7 @@ class PdfReportRenderer implements ReportRenderer
             "generatedAt" => now()
         ])->render();
 
+        // Register the document font on this page before passing the shared HTML layout to Tcpdf.
         $font = $pdf->font->insert($pdf->pon, "helvetica", "", 10);
         $pdf->addPage();
         $pdf->page->addContent($font["out"]);

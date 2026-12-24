@@ -51,6 +51,7 @@ class SyncPermissionsAndRoles extends Command
         }
 
         DB::transaction(function () use ($roles, $allPermissions) {
+            // Keep creation, role assignment, and optional pruning atomic so a failed sync cannot leave a partial ACL.
             foreach ($allPermissions as $name) {
                 Permission::findOrCreate($name);
             }

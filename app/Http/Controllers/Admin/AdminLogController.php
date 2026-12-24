@@ -15,6 +15,7 @@ class AdminLogController extends Controller
         $query = Log::with("actor")->latest();
 
         if ($q = $request->query("q")) {
+            // Keep the search alternatives grouped so a selected action still constrains every matching field.
             $query->where(function ($builder) use ($q) {
                 $builder
                     ->where("log_content", "LIKE", "%{$q}%")
@@ -30,6 +31,7 @@ class AdminLogController extends Controller
             $query->where("action", $action);
         }
 
+        // Preserve the search and action filters when the user moves between pages.
         $logs = $query->paginate(10)->withQueryString();
 
         return view("admin.logs.logs", compact("logs", "actions"));

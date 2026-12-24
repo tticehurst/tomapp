@@ -1,5 +1,6 @@
 @props(['type', 'text'])
 
+{{-- Reject unsupported variants instead of rendering a badge with no matching status color. --}}
 @php
     $badgeClass = match ($type) {
         'warning' => 'badge-warning',

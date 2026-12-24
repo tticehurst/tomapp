@@ -15,6 +15,7 @@ class DemoReport implements Report
         $viaRoles = $user->getPermissionsViaRoles()->pluck("name");
         $all = $user->getAllPermissions()->pluck("name")->sort()->values();
 
+        // Show both sources when a permission is granted directly and through at least one role.
         $rows = $all->map(
             fn(string $name) => [
                 $name,

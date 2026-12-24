@@ -60,6 +60,7 @@
             isDark: document.documentElement.getAttribute('data-theme') === 'dark',
         }"
         x-init="
+            // Track theme changes made elsewhere (including first-load settings) in the sidebar toggle.
             const observer = new MutationObserver(() => {
                 isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             });

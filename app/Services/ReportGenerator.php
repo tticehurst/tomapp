@@ -85,6 +85,7 @@ class ReportGenerator
             );
 
         if (is_string($renderer)) {
+            // Resolve each renderer through the container once so configured dependencies are honored and reused.
             $renderer = $this->renderers[$format] = $this->container->make($renderer);
         }
 

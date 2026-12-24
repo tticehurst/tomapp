@@ -1,6 +1,7 @@
 @props(['paginator'])
 
 @php
+    // UrlWindow represents omitted page ranges as strings; page links arrive as page-to-URL maps.
     $elements = new \Illuminate\Pagination\UrlWindow($paginator)->get();
     $elements = array_filter([
         $elements['first'],

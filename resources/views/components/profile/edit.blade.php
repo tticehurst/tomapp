@@ -28,6 +28,7 @@
                 @method('PATCH')
 
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    {{-- LDAP owns identity fields; only the profile icon remains editable for directory accounts. --}}
                     {{-- Name Field --}}
                     <div class="form-control w-full">
                         <label class="label pt-0">

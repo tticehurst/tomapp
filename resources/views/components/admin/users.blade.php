@@ -12,6 +12,7 @@
             <div class="flex flex-wrap justify-start gap-1">
                 <div class="flex max-w-full items-center gap-1.5 overflow-x-auto py-1 whitespace-nowrap">
                     @foreach ($permissions as $permission)
+                        {{-- hasPermissionTo includes grants inherited from roles as well as direct assignments. --}}
                         <div class="badge badge-sm gap-1 {{ $user->hasPermissionTo($permission) ? 'badge-success' : 'badge-ghost opacity-50' }}">
                             <span>{{ $permission }}</span>
                         </div>

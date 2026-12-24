@@ -1,4 +1,5 @@
 {{-- Actions --}}
+{{-- These controls and the edit panels share Alpine state from the profile page's parent. --}}
 <div class="flex flex-wrap gap-2">
     <button class="btn btn-primary btn-sm" x-on:click="editMode = ! editMode">
         <x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />

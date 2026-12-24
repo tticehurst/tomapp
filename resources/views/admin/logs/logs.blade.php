@@ -7,6 +7,7 @@
                 </div>
 
                 <form method="GET" action="{{ route('logs') }}" class="flex flex-1 justify-center">
+                    {{-- Keep the action filter while changing the search term so both filters remain active. --}}
                     @if (request('action'))
                         <input type="hidden" name="action" value="{{ request('action') }}" />
                     @endif
@@ -62,6 +63,7 @@
                                 <span class="badge h-4 min-h-0 badge-outline px-1.5 text-[10px] uppercase opacity-70">
                                     {{ $log->action }}
                                 </span>
+                                {{-- Actor records can be deleted while historical events remain. --}}
                                 @if (isset($log->actor->id))
                                     <a
                                         class="text-primary underline"

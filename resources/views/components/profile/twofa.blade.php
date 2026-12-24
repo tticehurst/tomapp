@@ -1,3 +1,4 @@
+{{-- A generated secret is not active until the user confirms a valid authenticator code. --}}
 @php
     $_2faEnabled = $user->hasEnabledTwoFactorAuthentication();
     $_2faPending = ! empty($user->two_factor_secret) && ! $_2faEnabled;

@@ -17,6 +17,7 @@
         },
     
         validate() {
+            // Require a successful test for the current connection settings before advancing.
             this.errors = {};
     
             if (this.step === 1) {
@@ -56,6 +57,7 @@
     
         async testLdap() {
             this.ldapTesting = true;
+            // A prior success does not validate settings changed since that test.
             this.ldapSuccess = false;
     
             const body = new FormData();

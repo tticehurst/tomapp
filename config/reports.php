@@ -1,6 +1,7 @@
 <?php
 
 return [
+    // A report may be restricted by roles or by a permission; omitting both makes it available to any signed-in user.
     "users" => [
         "name" => "User report",
         "description" => "A report of all users in the system.",

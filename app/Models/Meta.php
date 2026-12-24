@@ -28,6 +28,7 @@ class Meta extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
+        // Setup metadata may not exist until the first setup transaction creates it.
         return static::find($key)->value ?? $default;
     }
 

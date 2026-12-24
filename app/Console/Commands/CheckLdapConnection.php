@@ -16,6 +16,7 @@ class CheckLdapConnection extends Command
      */
     public function handle(): int
     {
+        // Use the live check here so operators can test the directory rather than only read cached status.
         $result = LdapConnectionManager::checkConnection();
 
         if ($result["connected"]) {

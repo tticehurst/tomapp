@@ -7,6 +7,7 @@
     <script>
         (function () {
             try {
+                // The saved preference wins over the server default; media preference is the first-visit fallback.
                 const storedTheme = localStorage.getItem('theme');
                 if (storedTheme) {
                     document.documentElement.setAttribute('data-theme', storedTheme);
@@ -41,7 +42,7 @@
             </div>
         </div>
     @endif
-
+    {{-- The view composer may provide a request-scoped status; retain the session message when it has none. --}}
     @if ($ldapConnectionError ?? session('ldap_connection_error'))
         <div class="toast toast-center toast-top z-50">
             <div class="flex flex-col gap-2">

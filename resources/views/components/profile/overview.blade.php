@@ -6,6 +6,7 @@
         </div>
     </div>
     <div>
+        {{-- Show the configured directory domain only for LDAP-backed identities. --}}
         <h2 class="text-xl font-bold text-base-content">{{ $user->name }}{{ $user->ldap ? "@{$domain}" : '' }}</h2>
         <x-common.copy-text-tooltip text="{{ $user->name }}"></x-common.copy-text-tooltip>
         <div class="mt-1 flex items-center gap-2">

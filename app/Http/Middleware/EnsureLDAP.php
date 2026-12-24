@@ -16,6 +16,7 @@ class EnsureLDAP
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // This gate expects an authenticated request and narrows access to directory-backed accounts.
         if (Auth::user()->ldap) {
             return $next($request);
         } else {

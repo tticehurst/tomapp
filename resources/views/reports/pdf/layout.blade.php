@@ -47,6 +47,7 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {{-- Make absent values visible in a printed table instead of leaving visually ambiguous blank cells. --}}
                     @forelse ($section['rows'] as $row)
                         <tr style="background-color:{{ $loop->even ? '#f3f4f6' : '#ffffff' }};">
                             @foreach ($row as $cell)

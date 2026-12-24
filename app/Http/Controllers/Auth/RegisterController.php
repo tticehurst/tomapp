@@ -23,6 +23,7 @@ class RegisterController extends Controller
         $validated = $request->validate([
             "name" => ["required", "string", "max:255"],
             "email" => [
+                // DNS validation is skipped outside production so local/test domains remain usable.
                 "required",
                 "email:rfc,strict,filter_unicode" . (App()->isProduction() ? ",dns" : ""),
                 "max:255",

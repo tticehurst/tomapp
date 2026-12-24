@@ -41,6 +41,7 @@ class Setting extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
+        // Missing setting rows (common before setup seeds them) resolve to the caller's fallback.
         return static::find($key)->value ?? $default;
     }
 

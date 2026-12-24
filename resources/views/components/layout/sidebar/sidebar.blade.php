@@ -1,3 +1,4 @@
+{{-- On small screens this backdrop closes the open drawer when the user taps outside it. --}}
 <div
     x-show="sidebarOpen"
     x-transition:enter="transition-opacity duration-200"

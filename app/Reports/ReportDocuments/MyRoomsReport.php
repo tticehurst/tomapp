@@ -10,6 +10,7 @@ class MyRoomsReport implements Report
 {
     public function build(User $user): ReportDocument
     {
+        // This report is scoped to the current user's manager assignments, not every room in the directory.
         $rooms = $user->managedRooms()->get();
 
         $rows = $rooms

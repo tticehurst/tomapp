@@ -43,6 +43,7 @@ class CsvReportRendererTest extends TestCase
             }
         };
 
+        // The array cell exercises JSON normalization and CSV quoting of embedded JSON delimiters.
         $document = ReportDocument::make("Normalised")->table(
             "Types",
             [["Date", 25], ["Stringable", 25], ["Number", 25], ["Object", 25]],

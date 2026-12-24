@@ -127,6 +127,7 @@ describe("ldap login", function () {
     });
 
     it("denies logon when the ldap identifier belongs to a local user with a different email", function () {
+        // A matching LDAP identifier must not silently convert a local account, even if its email differs.
         $local = User::factory()->create([
             "email" => "different.email@example.com",
             "ldap" => false,
