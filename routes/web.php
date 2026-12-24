@@ -11,6 +11,7 @@ use App\Http\Controllers\SetupController;
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
 use App\Models\Log;
+use App\Services\LoggerService;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -30,19 +31,19 @@ Route::get("/email/verify", fn() => view("auth.verify-email"))
     ->middleware(["auth"])
     ->name("verification.notice");
 
-Route::get(
-    "/email/verify/{id}/{hash}",
-    fn(EmailVerificationRequest $request) => tap(
-        redirect()->route("welcome")->with("success", "Your email address has been verified."),
-        $request->fulfill(...)
-    )
-)
+Route::get("/email/verify/{id}/{hash}", function (EmailVerificationRequest $request) {
+    $request->fulfill();
+
+    LoggerService::emailVerificationSuccess($request->user());
+
+    return redirect()->route("welcome")->with("success", "Your email address has been verified.");
+})
     ->middleware(["auth", "signed"])
     ->name("verification.verify");
 
 Route::post("/email/verification-notification", function (Request $request) {
     $request->user()->sendEmailVerificationNotification();
-
+    LoggerService::emailVerificationSent($request->user());
     return back()->with("success", "Verification link sent!");
 })
     ->middleware(["auth", "throttle:6,1"])

@@ -17,6 +17,26 @@ class LoggerService
         ]);
     }
 
+    public static function emailVerificationSent(User $user): Log
+    {
+        return Log::create([
+            "log_content" => "Email verification link sent",
+            "action" => "email_verification_sent",
+            "actor_id" => $user->id,
+            "ldap" => $user->ldap ?? false
+        ]);
+    }
+
+    public static function emailVerificationSuccess(User $user): Log
+    {
+        return Log::create([
+            "log_content" => "Email verified successfully",
+            "action" => "email_verification_success",
+            "actor_id" => $user->id,
+            "ldap" => $user->ldap ?? false
+        ]);
+    }
+
     public static function register(User $user, User $action): Log
     {
         return Log::create([
