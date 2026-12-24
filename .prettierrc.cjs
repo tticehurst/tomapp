@@ -1,9 +1,5 @@
 module.exports = {
-    plugins: [
-        "prettier-plugin-blade",
-        "@prettier/plugin-php",
-        "prettier-plugin-tailwindcss"
-    ],
+    plugins: ["prettier-plugin-blade", "@prettier/plugin-php", "prettier-plugin-tailwindcss"],
     overrides: [
         {
             files: "**/*.blade.php",
@@ -18,7 +14,6 @@ module.exports = {
     trailingComma: "none",
     bracketSameLine: true,
     bracketSpacing: true,
-
     bladePhpFormatting: "safe",
     bladePhpFormattingTargets: ["directiveArgs", "echo", "phpBlock", "phpTag"],
     bladeSyntaxPlugins: ["statamic"],
