@@ -62,6 +62,7 @@ class ImportLDAPRoomsService
             }
             $seenIdentifiers[] = $data["guid"];
 
+            // Try the LDAP identifier first, then DN or name to link existing rooms.
             $room =
                 Room::where("ldap_identifier", $data["guid"])->first() ??
                 (Room::where("room_dn", $data["dn"])->first() ?? Room::where("room_name", $data["name"])->first());
@@ -93,6 +94,7 @@ class ImportLDAPRoomsService
                 $skipped++;
             }
         }
+        // Keep manually managed rooms active; only deactivate rooms previously linked to LDAP.
         Room::whereNotNull("ldap_identifier")
             ->whereNotIn("ldap_identifier", $seenIdentifiers)
             ->update(["room_active" => false]);

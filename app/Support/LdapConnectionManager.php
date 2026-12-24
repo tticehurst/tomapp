@@ -28,6 +28,7 @@ class LdapConnectionManager
 
     protected static function statusCacheKey(?DomainController $dc): string
     {
+        // Scope cached status to the current connection settings so edits trigger a fresh check.
         return $dc
             ? "ldap_connection_status_" .
                     hash(
