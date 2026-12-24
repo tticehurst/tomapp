@@ -20,11 +20,7 @@ return new class extends Migration {
         });
 
         Schema::table("settings", function (Blueprint $table) {
-            $table
-                ->foreignId("setting_category_id")
-                ->nullable()
-                ->constrained("setting_categories")
-                ->onDelete("set null");
+            $table->foreignId("setting_category_id")->nullable()->constrained("setting_categories")->nullOnDelete();
         });
     }
 
@@ -33,6 +29,14 @@ return new class extends Migration {
      */
     public function down(): void
     {
+        foreach (["category_id", "setting_category_id"] as $column) {
+            if (Schema::hasColumn("settings", $column)) {
+                Schema::table("settings", function (Blueprint $table) use ($column) {
+                    $table->dropConstrainedForeignId($column);
+                });
+            }
+        }
+
         Schema::dropIfExists("setting_categories");
     }
 };
