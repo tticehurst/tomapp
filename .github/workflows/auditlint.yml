@@ -1,71 +1,73 @@
 name: Audit and Lint
 
 on:
-  push:
-    branches:
-      - master
-    paths:
-      - "app/**"
-      - "routes/**"
-      - "tests/**"
-      - "composer.json"
-      - "composer.lock"
-  pull_request:
-  workflow_dispatch:
+    push:
+        branches:
+            - master
+        paths:
+            - "app/**"
+            - "routes/**"
+            - "tests/**"
+            - "composer.json"
+            - "composer.lock"
+    pull_request:
+    workflow_dispatch:
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  audit:
-    name: Composer Audit
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
+    audit:
+        name: Composer Audit
+        runs-on: ubuntu-26.04
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@v7
 
-      - uses: ./.github/actions/setup-php-composer
+            - uses: ./.github/actions/setup-php-composer
 
-      - name: Run Composer Audit
-        run: composer audit
+            - name: Run Composer Audit
+              run: composer audit
 
-  prettier:
-    name: Prettier
-    needs: audit
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    env:
-      CACHE_STORE: array
-      SESSION_DRIVER: array
-      QUEUE_CONNECTION: sync
-    steps:
-      - uses: actions/checkout@v7
+    prettier:
+        name: Prettier php, blade
+        needs: audit
+        runs-on: ubuntu-26.04
+        timeout-minutes: 10
+        env:
+            CACHE_STORE: array
+            SESSION_DRIVER: array
+            QUEUE_CONNECTION: sync
+        steps:
+            - uses: actions/checkout@v7
 
-      - uses: ./.github/actions/setup-node-pnpm
+            - uses: ./.github/actions/setup-php-composer
 
-      - name: Run Prettier
-        run: pnpm exec prettier --check "**/*.php"
+            - uses: ./.github/actions/setup-node-pnpm
 
-  larastan:
-    name: Larastan
-    needs: audit
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    env:
-      CACHE_STORE: array
-      SESSION_DRIVER: array
-      QUEUE_CONNECTION: sync
-    steps:
-      - uses: actions/checkout@v7
+            - name: Run Prettier
+              run: composer prettier:check
 
-      - uses: ./.github/actions/setup-php-composer
+    larastan:
+        name: Larastan
+        needs: audit
+        runs-on: ubuntu-26.04
+        timeout-minutes: 15
+        env:
+            CACHE_STORE: array
+            SESSION_DRIVER: array
+            QUEUE_CONNECTION: sync
+        steps:
+            - uses: actions/checkout@v7
 
-      - name: Run Larastan
-        run: composer stan
+            - uses: ./.github/actions/setup-php-composer
+
+            - name: Run Larastan
+              run: composer stan
