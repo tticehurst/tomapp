@@ -17,6 +17,7 @@ return new class extends Migration {
             $table->string("icon");
             $table->unsignedSmallInteger("sort_order")->default(0);
             $table->json("permissions");
+            $table->string("slug")->unique();
         });
 
         Schema::table("settings", function (Blueprint $table) {

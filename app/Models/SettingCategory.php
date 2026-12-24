@@ -29,22 +29,20 @@ use Illuminate\Support\Collection;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SettingCategory whereUpdatedAt($value)
  * @mixin \Eloquent
  */
-#[Fillable(["name", "slug", "icon", "sort_order"])]
+
 class SettingCategory extends Model
 {
+    protected function casts(): array
+    {
+        return [
+            "permissions" => "array"
+        ];
+    }
     /**
      * @return HasMany<Setting, SettingCategory>
      */
     public function settings(): HasMany
     {
         return $this->hasMany(Setting::class, "category_id")->orderBy("sort_order");
-    }
-
-    /**
-     * @return Collection<int, string>
-     */
-    public function keys(): Collection
-    {
-        return $this->settings()->pluck("key");
     }
 }

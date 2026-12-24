@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\SettingCategory;
 
 class SettingController extends Controller
 {
@@ -11,7 +12,9 @@ class SettingController extends Controller
      */
     public function index()
     {
-        return view("settings.settings");
+        $categories = SettingCategory::all();
+        $user = auth()->user();
+        return view("settings.settings", compact("categories", "user"));
     }
 
     /**
