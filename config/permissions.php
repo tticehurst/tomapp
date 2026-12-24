@@ -10,12 +10,17 @@ return [
         // reports
         "reports:rooms",
         "reports:my students",
-        "reports:my rooms"
+        "reports:my rooms",
+        // settings
+        "settings:general",
+        "settings:security",
+        "settings:ldap"
     ],
 
     // Role => permissions. Use ['*'] for "all permissions"
     "roles" => [
         "admin" => ["*"],
-        "lecturer" => ["access reports", "reports:my students", "reports:my rooms"]
+        "lecturer" => ["access reports", "reports:my students", "reports:my rooms"],
+        "settings manager" => ["settings:general", "settings:security", "settings:ldap"]
     ]
 ];
