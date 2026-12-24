@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(
             at: array_filter(array_map("trim", explode(",", env("TRUSTED_PROXIES", "")))),
+            // Restrict forwarded headers to client/host/protocol values used by request handling and URL generation.
             headers: Request::HEADER_X_FORWARDED_FOR |
                 Request::HEADER_X_FORWARDED_HOST |
                 Request::HEADER_X_FORWARDED_PROTO
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             "ldap" => EnsureLDAP::class
         ]);
 
+        // Apply setup gating and route auditing to every web request.
         $middleware->web(append: ["setup", "logRoute"]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

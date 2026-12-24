@@ -50,6 +50,7 @@ class NewLdapConnection
     {
         $rootDse = $connection->query()->setDn("")->read()->whereHas("objectclass")->first();
 
+        // Forest functionality is an AD-specific Root DSE attribute; absent it, use the OpenLDAP schema.
         return $rootDse && !empty($rootDse["forestfunctionality"]) ? "activedirectory" : "openldap";
     }
 

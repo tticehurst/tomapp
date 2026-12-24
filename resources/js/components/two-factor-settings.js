@@ -88,6 +88,7 @@ document.addEventListener("alpine:init", () => {
             this.busy = true;
             this.error = "";
             try {
+                // Enabling creates a pending secret; subsequent attempts can reuse it until confirmed or disabled.
                 if (!this.pending) {
                     await this.request(this.urls.enable, "POST");
                     this.pending = true;
@@ -142,6 +143,7 @@ document.addEventListener("alpine:init", () => {
                 this.enabled = true;
                 this.pending = false;
                 this.$refs.setupModal.close();
+                // Recovery codes are shown immediately after confirmation so users can save them before leaving.
                 await this.loadRecoveryCodes();
                 this.$refs.codesModal.showModal();
             } catch (error) {

@@ -18,6 +18,7 @@ class Setup
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Setup completion is cached indefinitely; SetupController clears this after the transaction commits.
         $setupDone = Cache::rememberForever("setup_complete", fn() => (bool) Meta::get("setup_complete", 0));
 
         if (!$setupDone && !$request->routeIs("setup", "setup.store", "setup.test-ldap")) {

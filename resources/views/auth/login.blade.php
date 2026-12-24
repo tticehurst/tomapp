@@ -1,5 +1,6 @@
 <x-layout.layout>
     <div class="flex min-h-[calc(100vh-12rem)] items-center justify-center">
+        {{-- When local auth is disabled, initialize directly into LDAP mode and hide the auth toggle. --}}
         <div
             class="card w-full max-w-sm border border-base-content/10 bg-base-100 shadow-sm"
             x-data="{ isLdap: {{ (bool) $localAuthEnabled === true ? (old('auth_type', 'local') === 'ldap' ? 'true' : 'false') : 'true' }} }"

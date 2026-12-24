@@ -146,6 +146,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         static::created(function (User $user): void {
             if (!$user->ldap && !$user->ldap_identifier) {
+                // Local accounts use their database ID as a stable identifier for shared user workflows.
                 $user->forceFill(["ldap_identifier" => (string) $user->id])->saveQuietly();
             }
 

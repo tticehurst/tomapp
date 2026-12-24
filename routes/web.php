@@ -63,6 +63,7 @@ Route::post("/logout", [LoginController::class, "logout"])
     ->name("logout")
     ->middleware("auth");
 
+// Keep administrative endpoints behind both authentication and verified-email checks.
 Route::middleware(["auth", "verified", "role_or_permission:admin|access admin"])->group(
     fn() => [
         Route::get("/admin", [AdminUserController::class, "index"])->name("admin"),

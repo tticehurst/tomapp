@@ -13,7 +13,7 @@ return [
         "reports:my rooms"
     ],
 
-    // Role => permissions. Use ['*'] for "all permissions"
+    // Role => permissions. The sync command expands ['*'] to the configured permission list.
     "roles" => [
         "admin" => ["*"],
         "lecturer" => ["access reports", "reports:my students", "reports:my rooms"]

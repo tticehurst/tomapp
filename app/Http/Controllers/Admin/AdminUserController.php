@@ -81,6 +81,7 @@ class AdminUserController extends Controller
         $roleIds = array_map("intval", $validated["roles"] ?? []);
 
         if ((int) $user->id === 1) {
+            // Preserve the initial administrator as the recovery path if other admins are misconfigured.
             $adminRoleId = Role::where("name", "admin")->value("id");
 
             if ($adminRoleId) {
@@ -118,6 +119,7 @@ class AdminUserController extends Controller
 
         $current = $user->managedRooms()->pluck("rooms.id")->all();
 
+        // Apply only the delta so existing pivot metadata (including who assigned it) stays intact.
         $user->managedRooms()->detach(array_diff($current, $roomIds));
 
         $user

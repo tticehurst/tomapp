@@ -66,6 +66,7 @@ class AdminSettingController extends Controller
         }
 
         $domainController = DomainController::firstOrFail();
+        // An empty password field means retain the stored bind password, not replace it with an empty value.
         $password = $validated["ldap_password"] ?? $domainController->password;
 
         try {
@@ -145,6 +146,7 @@ class AdminSettingController extends Controller
         $domainController->saveOrFail();
 
         if ($newDirectoryUsers !== null) {
+            // Prune old-directory accounts only after the replacement directory has been verified and saved.
             $usersToDelete = User::query()->where("ldap", true);
 
             if ($newDirectoryUsers["identifiers"] !== []) {

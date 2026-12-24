@@ -30,6 +30,7 @@ class LoginController extends Controller
 
     public function store(Request $request): Response
     {
+        // A fresh login attempt must not inherit a pending Fortify two-factor challenge.
         $request->session()->forget(["login.id", "login.remember"]);
 
         $data = $request->validate([
@@ -96,6 +97,7 @@ class LoginController extends Controller
 
             $name = $ldapUser->getName() ?? $data["username"];
             $ldapIdentifier = $ldapUser->getStableIdentifier();
+            // Prefer the directory's stable ID so email/name changes do not create duplicate accounts.
             $existingUser =
                 ($ldapIdentifier ? User::where("ldap_identifier", $ldapIdentifier)->first() : null) ??
                 User::where("email", $email)->first();
@@ -173,6 +175,7 @@ class LoginController extends Controller
 
     private function beginTwoFactorChallenge(Request $request, User $user): RedirectResponse
     {
+        // Keep the user unauthenticated until Fortify verifies the second factor.
         $request->session()->regenerate();
         $request->session()->put([
             "login.id" => $user->getKey(),

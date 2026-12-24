@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        // SQL Server keeps its no-action behavior here; other supported drivers can null out attribution references.
         $deleteAction = DB::connection()->getDriverName() === "sqlsrv" ? "no action" : "set null";
 
         Schema::table("users", function (Blueprint $table) use ($deleteAction) {

@@ -16,6 +16,7 @@ return new class extends Migration {
 
         $users = User::query()->whereNull("ldap_identifier")->get();
 
+        // Backfill existing rows before the identifier is treated as a required matching key by new code.
         foreach ($users as $user) {
             /** @var User $user */
             $user->forceFill(["ldap_identifier" => (string) $user->id])->saveQuietly();

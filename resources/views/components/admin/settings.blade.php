@@ -48,6 +48,7 @@
                 <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
             </div>
 
+            {{-- Disabling local sign-in is deliberately gated by a separate confirmation before submitting settings. --}}
             <dialog id="local_auth_modal" class="modal" x-ref="modal">
                 <div class="modal-box">
                     <h3 class="flex items-center gap-2 text-lg font-bold">

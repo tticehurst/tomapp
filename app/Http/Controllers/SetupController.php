@@ -141,6 +141,7 @@ class SetupController extends Controller
             "directory_type" => ["required", "string", "in:openldap,activedirectory"]
         ]);
 
+        // Commit the first admin, directory settings, and setup marker together so partial setup cannot unlock the app.
         $user = DB::transaction(function () use ($validated): User {
             $user = User::create([
                 "name" => $validated["name"],

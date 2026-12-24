@@ -157,6 +157,7 @@
                 'skip_certificate_verification' => 'Skip certificate verification',
             ] as $field => $label)
                 <label class="flex cursor-pointer items-center gap-2">
+                    {{-- Unchecked checkboxes are omitted by the browser; submit 0 unless its checkbox sends 1. --}}
                     @if ($field !== 'skip_certificate_verification')
                         <input
                             type="hidden"
