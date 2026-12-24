@@ -17,6 +17,16 @@ class LoggerService
         ]);
     }
 
+    public static function settingUpdate(string $settingName, string $settingValue, User $user): Log
+    {
+        return Log::create([
+            "log_content" => "Setting updated: $settingName -> $settingValue",
+            "action" => "setting_update",
+            "actor_id" => $user->id,
+            "ldap" => $user->ldap ?? false
+        ]);
+    }
+
     public static function emailVerificationSent(User $user): Log
     {
         return Log::create([

@@ -7,6 +7,7 @@ use App\Models\DomainController;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\LdapConnectionService;
+use App\Services\LoggerService;
 use App\Support\LdapConnectionManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,6 +55,8 @@ class AdminSettingController extends Controller
                 $setting->value = $value;
                 $setting->updated_by = Auth::id();
                 $setting->save();
+
+                LoggerService::settingUpdate($key, $value, User::find($setting->updated_by));
             }
         });
 
