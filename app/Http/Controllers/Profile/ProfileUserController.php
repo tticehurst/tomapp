@@ -43,7 +43,7 @@ class ProfileUserController extends Controller
         } else {
             $rules = [
                 "email" => ["required", "email", "max:255", "unique:users,email,{$user->id}"],
-                "profile_icon" => ["required", "url:http,https"],
+                "profile_icon" => ["nullable", "url:http,https"],
                 "name" => ["required", "string", "max:255"]
             ];
 
@@ -57,6 +57,10 @@ class ProfileUserController extends Controller
             // The "hashed" cast on User hashes this; blank means "leave unchanged".
             if (blank($validated["password"] ?? null)) {
                 unset($validated["password"]);
+            }
+
+            if (blank($validated["profile_icon"] ?? null)) {
+                $validated["profile_icon"] = "https://avatars.laravel.cloud/{$user->email}";
             }
         }
 

@@ -26,7 +26,7 @@
                 Settings
             </x-layout.sidebar.sidebar-link>
 
-            <x-layout.sidebar.sidebar-link data-pest="sidebar-logs" href="/admin/logs" access="admin">
+            <x-layout.sidebar.sidebar-link data-pest="sidebar-logs" href="/logs" access="logs">
                 <x-slot name="icon">
                     <x-heroicon-o-clipboard-document-list class="h-4 w-4" aria-hidden="true" />
                 </x-slot>

@@ -86,18 +86,20 @@
                         <label class="label pt-0">
                             <span class="label-text font-semibold">Profile Icon URL</span>
                         </label>
-                        <div class="join w-full">
-                            <input
-                                type="text"
-                                name="profile_icon"
-                                value="{{ old('profile_icon', $user->profile_icon) }}"
-                                class="input input-bordered join-item w-full focus:input-primary transition-all @error('profile_icon') input-error @enderror"
-                                placeholder="https://example.com/avatar.png" />
-                        </div>
-                        @error ("profile_icon")
-                            <label class="label"><span class="label-text-alt text-error font-medium">{{ $message }}</span></label>
-                        @enderror
+                        <input
+                            type="text"
+                            name="profile_icon"
+                            value="{{ old('profile_icon', $user->profile_icon) }}"
+                            class="input input-bordered join-item w-full focus:input-primary transition-all @error('profile_icon') input-error @enderror"
+                            placeholder="https://example.com/avatar.png" />
+
+                        <label class="label">
+                            <span class="label-text-alt opacity-60">Leave blank to reset to default url</span>
+                        </label>
                     </div>
+                    @error ("profile_icon")
+                        <label class="label"><span class="label-text-alt text-error font-medium">{{ $message }}</span></label>
+                    @enderror
                 </div>
 
                 <div class="divider my-6"></div>
