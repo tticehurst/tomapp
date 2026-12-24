@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
 use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SetupController;
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
@@ -63,7 +64,11 @@ Route::post("/logout", [LoginController::class, "logout"])
     ->name("logout")
     ->middleware("auth");
 
-Route::middleware(["auth", "verified", "role_or_permission:admin|access admin"])->group(
+Route::middleware(["auth", "verified", "permission:access:settings"])->group(
+    fn() => [Route::get("/settings", [SettingController::class, "index"])->name("settings")]
+);
+
+Route::middleware(["auth", "verified", "role_or_permission:admin|access:admin"])->group(
     fn() => [
         Route::get("/admin", [AdminUserController::class, "index"])->name("admin"),
         Route::get("/admin/logs", [AdminLogController::class, "index"])->name("logs"),

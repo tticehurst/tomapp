@@ -19,7 +19,7 @@
         @if (Auth::user()->hasPermissionTo("access:admin"))
             <div class="border-base-content/15 m-2 my-2 border-t"></div>
 
-            <x-layout.sidebar.sidebar-link data-pest="sidebar-admin" href="/admin" access="settings">
+            <x-layout.sidebar.sidebar-link data-pest="sidebar-admin" href="/settings" access="settings">
                 <x-slot name="icon">
                     <x-heroicon-o-cog-6-tooth class="h-4 w-4" aria-hidden="true" />
                 </x-slot>
