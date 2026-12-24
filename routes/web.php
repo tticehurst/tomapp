@@ -90,7 +90,7 @@ Route::middleware(["auth", "verified", "role_or_permission:admin|access:admin"])
     ]
 );
 
-Route::middleware(["auth", "verified", "role_or_permission:admin|access admin"])->group(
+Route::middleware(["auth", "verified", "role_or_permission:admin|access:admin"])->group(
     fn() => [
         Route::patch("admin/user/{user}/rooms", [AdminUserController::class, "updateRooms"])->name("admin.user.rooms")
     ]
@@ -100,7 +100,7 @@ Route::middleware(["auth", "verified", "role_or_permission:admin|access admin"])
 //     fn() => [Route::get("/inventory", fn() => view("inventory.inventory"))->name("inventory")]
 // );
 
-Route::middleware(["auth", "verified", "permission:access reports"])->group(
+Route::middleware(["auth", "verified", "permission:access:reports"])->group(
     fn() => [
         Route::get("/reports", [ReportsController::class, "index"])->name("reports.index"),
         Route::post("/reports/{report}/pdf", [ReportsController::class, "generatePdf"])->name("reports.generate.pdf"),

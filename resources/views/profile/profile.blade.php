@@ -10,7 +10,7 @@
                 <x-profile.actions />
                 <x-profile.edit :user="$user" />
 
-                @if (auth()->user()->can("access admin"))
+                @if (auth()->user()->can("access:admin"))
                     <x-profile.roles :user="$user" :roles="$roles" />
                     <x-profile.rooms :user="$user" :rooms="$rooms" />
                 @endif

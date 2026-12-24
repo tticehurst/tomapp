@@ -26,7 +26,7 @@ class AccessLevelMiddlewareTest extends TestCase
         if ($user instanceof User) {
             match ($level) {
                 "admin" => $user->assignRole("admin"),
-                "inventory" => $user->givePermissionTo("access inventory"),
+                // "inventory" => $user->givePermissionTo("access:inventory"),
                 default => null
             };
 
@@ -43,7 +43,7 @@ class AccessLevelMiddlewareTest extends TestCase
     {
         return [
             "index" => ["/"],
-            "inventory page" => ["/inventory"],
+            // "inventory page" => ["/inventory"],
             "admin page" => ["/admin"],
             "profile page" => ["/profile"]
         ];
@@ -52,14 +52,15 @@ class AccessLevelMiddlewareTest extends TestCase
     /** @return array<string, array{string, string, int}> */
     public static function accessLevelProvider(): array
     {
+        // todo: removed inventory stuff while the page is gone
         return [
-            "no access level: inventory is forbidden" => ["none", "/inventory", 403],
+            // "no access level: inventory is forbidden" => ["none", "/inventory", 403],
             "no access level: admin is forbidden" => ["none", "/admin", 403],
             "no access level: profile is allowed" => ["none", "/profile", 200],
-            "admin role: admin is allowed" => ["admin", "/admin", 200],
-            "admin role: inventory is allowed" => ["admin", "/inventory", 200],
-            "inventory permission: inventory is allowed" => ["inventory", "/inventory", 200],
-            "inventory permission: admin is forbidden" => ["inventory", "/admin", 403]
+            "admin role: admin is allowed" => ["admin", "/admin", 200]
+            // "admin role: inventory is allowed" => ["admin", "/inventory", 200],
+            // "inventory permission: inventory is allowed" => ["inventory", "/inventory", 200],
+            // "inventory permission: admin is forbidden" => ["inventory", "/admin", 403]
         ];
     }
 

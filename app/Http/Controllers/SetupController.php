@@ -29,7 +29,7 @@ class SetupController extends Controller
     public function testLdap(Request $request): JsonResponse
     {
         $user = Auth::user();
-        $canUseSavedPassword = $user instanceof User && ($user->hasRole("admin") || $user->can("access admin"));
+        $canUseSavedPassword = $user instanceof User && ($user->hasRole("admin") || $user->can("access:admin"));
 
         $validated = $request->validate([
             "ip_address" => ["required", "string"],

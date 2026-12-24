@@ -80,7 +80,7 @@ describe("reports controller functionality", function () {
             "name" => "Reports Restricted User",
             "email" => "reports.restricted@example.com"
         ]);
-        $user->givePermissionTo("access reports");
+        $user->givePermissionTo("access:reports");
         $this->actingAs($user);
 
         $this->post(route("reports.generate.pdf", ["report" => "unknown"]))->assertNotFound();

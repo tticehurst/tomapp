@@ -27,7 +27,7 @@ class Setup
         if ($setupDone && $request->routeIs("setup.test-ldap")) {
             $user = $request->user();
 
-            if (!($user instanceof User) || (!$user->hasRole("admin") && !$user->can("access admin"))) {
+            if (!($user instanceof User) || (!$user->hasRole("admin") && !$user->can("access:admin"))) {
                 return redirect()->route("welcome");
             }
         }

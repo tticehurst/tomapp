@@ -62,7 +62,7 @@ class SecurityHardeningTest extends TestCase
     public function test_access_admin_permission_alone_cannot_assign_roles(): void
     {
         $delegate = User::factory()->create(["ldap" => false]);
-        $delegate->givePermissionTo("access admin");
+        $delegate->givePermissionTo("access:admin");
         $target = User::factory()->create(["ldap" => false]);
 
         $this->actingAs($delegate)

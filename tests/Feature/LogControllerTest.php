@@ -26,7 +26,7 @@ class LogControllerTest extends TestCase
         Log::factory()->create(["action" => "test_action_1"]);
         Log::factory()->create(["action" => "test_action_2"]);
 
-        $response = $this->get("/admin/logs");
+        $response = $this->get("/logs");
 
         $response->assertStatus(200);
         $response->assertViewHas("actions", function ($actions) {
@@ -39,7 +39,7 @@ class LogControllerTest extends TestCase
         $this->actingAs($this->make_user());
         Log::factory()->count(15)->create();
 
-        $response = $this->get("/admin/logs");
+        $response = $this->get("/logs");
 
         $response->assertStatus(200);
         $response->assertViewHas("logs", function ($logs) {
@@ -53,7 +53,7 @@ class LogControllerTest extends TestCase
         Log::factory()->create(["log_content" => "Unique log content for testing"]);
         Log::factory()->create(["action" => "unique_action_for_testing"]);
 
-        $response = $this->get("/admin/logs?q=unique");
+        $response = $this->get("/logs?q=unique");
 
         $response->assertStatus(200);
         $response->assertViewHas("logs", function ($logs) {
@@ -67,7 +67,7 @@ class LogControllerTest extends TestCase
         Log::factory()->create(["action" => "filter_test_action"]);
         Log::factory()->create(["action" => "other_action"]);
 
-        $response = $this->get("/admin/logs?action=filter_test_action");
+        $response = $this->get("/logs?action=filter_test_action");
 
         $response->assertStatus(200);
         $response->assertViewHas("logs", function ($logs) {
@@ -94,7 +94,7 @@ class LogControllerTest extends TestCase
             "log_content" => "HideMePlease"
         ]);
 
-        $response = $this->get("/admin/logs?q=FindMeNow&action=expected_action");
+        $response = $this->get("/logs?q=FindMeNow&action=expected_action");
 
         $response->assertStatus(200);
         $response->assertViewHas("logs", function ($logs) use ($match) {
@@ -108,7 +108,7 @@ class LogControllerTest extends TestCase
         $user = User::factory()->create();
         $log = Log::factory()->create(["target_user_id" => $user->id]);
 
-        $response = $this->get("/admin/logs");
+        $response = $this->get("/logs");
 
         $response->assertStatus(200);
         $response->assertViewHas("logs", function ($logs) use ($log, $user) {
@@ -126,7 +126,7 @@ class LogControllerTest extends TestCase
         $room = Room::factory()->create();
         $log = Log::factory()->create(["target_room_id" => $room->id]);
 
-        $response = $this->get("/admin/logs");
+        $response = $this->get("/logs");
 
         $response->assertStatus(200);
         $response->assertViewHas("logs", function ($logs) use ($log, $room) {

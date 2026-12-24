@@ -38,7 +38,7 @@ describe("visual regression tests - reports", function () {
             "name" => "Reports Visual User",
             "email" => "reports.visual.user@example.com"
         ]);
-        $user->givePermissionTo("access reports");
+        $user->givePermissionTo("access:reports");
         $this->actingAs($user);
 
         visit("/reports")

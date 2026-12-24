@@ -5,7 +5,7 @@
         Edit Profile
     </button>
 
-    @if (auth()->user()->can("access admin"))
+    @if (auth()->user()->can("access:admin"))
         <button class="btn btn-primary btn-sm" x-on:click="permEdit = !permEdit">
             <x-heroicon-o-key class="h-4 w-4" aria-hidden="true" />
             Edit Roles

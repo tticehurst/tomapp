@@ -11,7 +11,9 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table("settings", function (Blueprint $table) {
-            $table->dropColumn("sort_order");
+            if (Schema::hasColumn("settings", "sort_order")) {
+                $table->dropColumn("sort_order");
+            }
         });
     }
 

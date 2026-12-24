@@ -48,7 +48,7 @@ class ReportsControllerTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $user->givePermissionTo("access reports");
+        $user->givePermissionTo("access:reports");
 
         if ($roles !== []) {
             $user->assignRole($roles);
