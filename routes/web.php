@@ -88,9 +88,9 @@ Route::middleware(["auth", "verified", "role_or_permission:admin|access admin"])
     ]
 );
 
-Route::middleware(["auth", "verified", "permission:access inventory"])->group(
-    fn() => [Route::get("/inventory", fn() => view("inventory.inventory"))->name("inventory")]
-);
+// Route::middleware(["auth", "verified", "permission:access inventory"])->group(
+//     fn() => [Route::get("/inventory", fn() => view("inventory.inventory"))->name("inventory")]
+// );
 
 Route::middleware(["auth", "verified", "permission:access reports"])->group(
     fn() => [
