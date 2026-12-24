@@ -17,6 +17,21 @@ class SettingController extends Controller
         return view("settings.settings", compact("categories", "user"));
     }
 
+    public function settingSlug(Request $request)
+    {
+        $user = auth()->user();
+        $slug = $request->route("slug");
+
+        $category = SettingCategory::where("slug", $slug)->firstOrFail();
+
+        $permissions = $category->permissions;
+
+        if (!collect($permissions)->contains(fn($permission) => $user->hasPermissionTo($permission, "web"))) {
+            abort(403);
+        }
+        return view("settings.category", compact("category", "user"));
+    }
+
     /**
      * Show the form for creating a new resource.
      */

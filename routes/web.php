@@ -65,7 +65,10 @@ Route::post("/logout", [LoginController::class, "logout"])
     ->middleware("auth");
 
 Route::middleware(["auth", "verified", "permission:access:settings"])->group(
-    fn() => [Route::get("/settings", [SettingController::class, "index"])->name("settings")]
+    fn() => [
+        Route::get("/settings", [SettingController::class, "index"])->name("settings"),
+        Route::get("/settings/{slug}", [SettingController::class, "settingSlug"])->name("settings.category")
+    ]
 );
 
 Route::middleware(["auth", "verified", "permission:access:logs"])->group(
