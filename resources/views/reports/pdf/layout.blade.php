@@ -6,16 +6,16 @@
 @if ($document->subtitle)
     <p style="font-size: 11pt; color: #374151">{{ $document->subtitle }}</p>
 @endif
-<p style="font-size: 9pt; color: #6b7280">Generated {{ $generatedAt->format('d M Y H:i') }}</p>
+<p style="font-size: 9pt; color: #6b7280">Generated {{ $generatedAt->format("d M Y H:i") }}</p>
 <br />
 
 @foreach ($document->sections() as $section)
-    <h2 style="font-size: 13pt; color: #1f2937">{{ $section['heading'] }}</h2>
+    <h2 style="font-size: 13pt; color: #1f2937">{{ $section["heading"] }}</h2>
 
-    @switch ($section['type'])
+    @switch ($section["type"])
         @case ('key_value')
             <table cellpadding="4" cellspacing="0" style="font-size: 10pt">
-                @foreach ($section['pairs'] as $label => $value)
+                @foreach ($section["pairs"] as $label => $value)
                     <tr>
                         <td width="20%"><b>{{ $label }}</b></td>
                         <td width="80%">{{ $value }}</td>
@@ -24,13 +24,13 @@
             </table>
             @break
         @case ('list')
-            @if (empty($section['items']))
+            @if (empty($section["items"]))
                 <p style="font-size: 10pt"><i style="color: #6b7280">None</i></p>
             @else
                 <p style="font-size: 10pt">
-                    @foreach ($section['items'] as $item)
+                    @foreach ($section["items"] as $item)
                         &bull; {{ $item }}
-                        @if (! $loop->last)
+                        @if (!$loop->last)
                             <br />
                         @endif
                     @endforeach
@@ -41,28 +41,28 @@
             <table cellpadding="4" cellspacing="0" style="font-size: 9pt">
                 <thead>
                     <tr style="background-color: #1f2937; color: #ffffff">
-                        @foreach ($section['columns'] as [$label, $width])
+                        @foreach ($section["columns"] as [$label, $width])
                             <th width="{{ $width }}%"><b>{{ $label }}</b></th>
                         @endforeach
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($section['rows'] as $row)
+                    @forelse ($section["rows"] as $row)
                         <tr style="background-color:{{ $loop->even ? '#f3f4f6' : '#ffffff' }};">
                             @foreach ($row as $cell)
-                                <td>{{ $cell === null || $cell === '' ? '-' : $cell }}</td>
+                                <td>{{ $cell === null || $cell === "" ? "-" : $cell }}</td>
                             @endforeach
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ count($section['columns']) }}"><i>{{ $section['empty'] }}</i></td>
+                            <td colspan="{{ count($section['columns']) }}"><i>{{ $section["empty"] }}</i></td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
             @break
         @case ('text')
-            <p style="font-size: 10pt">{{ $section['body'] }}</p>
+            <p style="font-size: 10pt">{{ $section["body"] }}</p>
             @break
     @endswitch
 

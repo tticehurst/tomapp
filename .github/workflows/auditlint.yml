@@ -36,8 +36,8 @@ jobs:
       - name: Run Composer Audit
         run: composer audit
 
-  pint:
-    name: Pint
+  prettier:
+    name: Prettier
     needs: audit
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -50,8 +50,8 @@ jobs:
 
       - uses: ./.github/actions/setup-node-pnpm
 
-      - name: Run Pint
-        run: pnpm exec prettier --check **/*.php
+      - name: Run Prettier
+        run: pnpm exec prettier --check "**/*.php"
 
   larastan:
     name: Larastan

@@ -1,5 +1,7 @@
 <x-card.card>
-    <x-slot name="header">LDAP settings</x-slot>
+    <x-slot name="header">
+        LDAP settings
+    </x-slot>
 
     <div class="divider m-0"></div>
     <form
@@ -55,19 +57,18 @@
         }"
         x-init="if (useTls) useStarttls = false;"
         @submit.prevent="
-            if (! useTls && ! useStarttls) {
+            if (!useTls && !useStarttls) {
                 transportError = 'Select either LDAPS or StartTLS.';
                 return;
             }
-            if (! ldapTestPassed) {
+            if (!ldapTestPassed) {
                 ldapTestMessage = 'Test the LDAP connection before saving settings.';
                 return;
             }
             $el.submit();
-        "
-    >
+        ">
         @csrf
-        @method('PATCH')
+        @method ("PATCH")
 
         <div class="flex gap-3">
             <div class="form-control flex-1 gap-1">
@@ -80,10 +81,9 @@
                     name="ip_address"
                     value="{{ old('ip_address', $ldapSettings->ip_address) }}"
                     @input="invalidateLdapTest()"
-                    class="input input-bordered input-sm w-full @error('ip_address') input-error @enderror"
-                />
-                @error('ip_address')
-                    <span class="text-xs text-error">{{ $message }}</span>
+                    class="input input-bordered input-sm w-full @error('ip_address') input-error @enderror" />
+                @error ("ip_address")
+                    <span class="text-error text-xs">{{ $message }}</span>
                 @enderror
             </div>
 
@@ -103,18 +103,18 @@
                         portTouched = true;
                         invalidateLdapTest();
                     "
-                    class="input input-bordered input-sm w-full @error('port') input-error @enderror"
-                />
-                @error('port')
-                    <span class="text-xs text-error">{{ $message }}</span>
+                    class="input input-bordered input-sm w-full @error('port') input-error @enderror" />
+                @error ("port")
+                    <span class="text-error text-xs">{{ $message }}</span>
                 @enderror
             </div>
         </div>
 
         @foreach ([
-            'domain_name' => 'Domain Name',
-            'username' => 'Username',
-        ] as $field => $label)
+                "domain_name" => "Domain Name",
+                "username" => "Username"
+            ]
+            as $field => $label)
             <div class="form-control gap-1">
                 <label class="label py-0" for="ldap-{{ $field }}">
                     <span class="label-text text-xs font-medium">{{ $label }}</span>
@@ -125,10 +125,9 @@
                     name="{{ $field }}"
                     value="{{ old($field, $ldapSettings->{$field}) }}"
                     @input="invalidateLdapTest()"
-                    class="input input-bordered input-sm w-full @error($field) input-error @enderror"
-                />
-                @error($field)
-                    <span class="text-xs text-error">{{ $message }}</span>
+                    class="input input-bordered input-sm w-full @error($field) input-error @enderror" />
+                @error ($field)
+                    <span class="text-error text-xs">{{ $message }}</span>
                 @enderror
             </div>
         @endforeach
@@ -143,34 +142,33 @@
                 name="ldap_password"
                 placeholder="Leave blank to keep current password"
                 @input="invalidateLdapTest()"
-                class="input input-bordered input-sm w-full @error('ldap_password') input-error @enderror"
-            />
-            @error('ldap_password')
-                <span class="text-xs text-error">{{ $message }}</span>
+                class="input input-bordered input-sm w-full @error('ldap_password') input-error @enderror" />
+            @error ("ldap_password")
+                <span class="text-error text-xs">{{ $message }}</span>
             @enderror
         </div>
 
         <div class="flex flex-col gap-2">
             @foreach ([
-                'use_tls' => 'Use LDAPS',
-                'use_starttls' => 'Use TLS (StartTLS)',
-                'skip_certificate_verification' => 'Skip certificate verification',
-            ] as $field => $label)
+                    "use_tls" => "Use LDAPS",
+                    "use_starttls" => "Use TLS (StartTLS)",
+                    "skip_certificate_verification" => "Skip certificate verification"
+                ]
+                as $field => $label)
                 <label class="flex cursor-pointer items-center gap-2">
-                    @if ($field !== 'skip_certificate_verification')
+                    @if ($field !== "skip_certificate_verification")
                         <input
                             type="hidden"
                             name="{{ $field }}"
                             value="0"
-                            x-bind:disabled="{{ $field === 'use_tls' ? 'useTls' : 'useStarttls' }}"
-                        />
+                            x-bind:disabled="{{ $field === 'use_tls' ? 'useTls' : 'useStarttls' }}" />
                     @endif
                     <input
                         type="checkbox"
                         name="{{ $field }}"
                         value="1"
                         class="checkbox checkbox-sm @if ($field === 'skip_certificate_verification') checkbox-warning @endif"
-                        @if ($field === 'use_tls')
+                        @if ($field === "use_tls")
                             x-model="useTls"
                             @change="
                                 invalidateLdapTest();
@@ -180,7 +178,7 @@
                                 }
                                 transportError = '';
                             "
-                        @elseif ($field === 'use_starttls')
+                        @elseif ($field === "use_starttls")
                             x-model="useStarttls"
                             @change="
                                 invalidateLdapTest();
@@ -193,22 +191,20 @@
                         @else
                             @change="invalidateLdapTest()"
                         @endif
-                        @checked((int) old($field, $ldapSettings->{$field}) === 1)
-                    />
+                        @checked ((int) old($field, $ldapSettings->{$field}) === 1) />
                     <span class="label-text text-xs">{{ $label }}</span>
                 </label>
             @endforeach
         </div>
-        <p class="text-xs text-error" x-show="transportError" x-text="transportError"></p>
+        <p class="text-error text-xs" x-show="transportError" x-text="transportError"></p>
         <button
             type="button"
             class="btn btn-outline btn-sm"
             data-pest="admin-ldap-test"
             @click="testLdap($el.closest('form'))"
-            :disabled="ldapTesting"
-        >
+            :disabled="ldapTesting">
             <span x-show="ldapTesting" class="loading loading-xs loading-spinner"></span>
-            <span x-show="! ldapTesting">Test Connection</span>
+            <span x-show="!ldapTesting">Test Connection</span>
         </button>
         <p
             id="ldap-test-status"
@@ -217,12 +213,11 @@
             class="text-xs"
             :class="ldapTestPassed ? 'text-success' : 'text-error'"
             x-show="ldapTestMessage"
-            x-text="ldapTestMessage"
-        ></p>
-        @error('use_tls')
-            <p class="text-xs text-error">{{ $message }}</p>
+            x-text="ldapTestMessage"></p>
+        @error ("use_tls")
+            <p class="text-error text-xs">{{ $message }}</p>
         @enderror
 
-        <button type="submit" class="btn mt-1 btn-primary btn-sm">Save LDAP Settings</button>
+        <button type="submit" class="btn btn-primary btn-sm mt-1">Save LDAP Settings</button>
     </form>
 </x-card.card>

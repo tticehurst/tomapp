@@ -115,30 +115,27 @@
             document.getElementById('review-skip-cert').textContent = document.querySelector('[name=skip_certificate_verification]:checked') ? 'Yes' : 'No';
             document.getElementById('review-directory-type').textContent = this.directoryType === 'activedirectory' ? 'Active Directory' : 'OpenLDAP';
         }
-    }"
-    >
+    }">
         {{-- Alpine toast --}}
         <div class="toast toast-center toast-top z-50" x-show="toast.show" x-transition>
             <div class="alert shadow-md" :class="toast.success ? 'alert-success' : 'alert-error'">
                 <x-heroicon-o-check-circle
                     x-show="toast.success"
                     class="h-5 w-5 shrink-0 stroke-current"
-                    aria-hidden="true"
-                />
+                    aria-hidden="true" />
                 <x-heroicon-o-x-circle
-                    x-show="! toast.success"
+                    x-show="!toast.success"
                     class="h-5 w-5 shrink-0 stroke-current"
-                    aria-hidden="true"
-                />
+                    aria-hidden="true" />
                 <span data-pest="toast-message" x-text="toast.message"></span>
             </div>
         </div>
 
-        <div class="card mb-10 w-full max-w-2xl border border-base-content/10 bg-base-100 shadow-sm">
-            <div class="ml-5 card-body">
-                <h1 class="text-lg font-semibold text-base-content">Welcome to {{ config('app.name') }}!</h1>
+        <div class="card border-base-content/10 bg-base-100 mb-10 w-full max-w-2xl border shadow-sm">
+            <div class="card-body ml-5">
+                <h1 class="text-base-content text-lg font-semibold">Welcome to {{ config("app.name") }}!</h1>
 
-                <ul class="steps my-4 steps-horizontal w-full text-xs">
+                <ul class="steps steps-horizontal my-4 w-full text-xs">
                     <li class="step" :class="step >= 1 ? 'step-primary' : ''">Admin User</li>
                     <li class="step" :class="step >= 2 ? 'step-primary' : ''">Domain Controller</li>
                     <li class="step" :class="step >= 3 ? 'step-primary' : ''">Confirm</li>
@@ -153,8 +150,7 @@
                             $event.preventDefault();
                             next();
                         }
-                    "
-                >
+                    ">
                     @csrf
 
                     {{-- Step 1: Admin User --}}
@@ -171,10 +167,9 @@
                                     value="{{ old('name') }}"
                                     placeholder="Your name"
                                     autofocus
-                                    class="input-bordered input w-full input-sm"
-                                    :class="errors.name ? 'input-error' : ''"
-                                />
-                                <span class="text-xs text-error" x-show="errors.name" x-text="errors.name"></span>
+                                    class="input-bordered input input-sm w-full"
+                                    :class="errors.name ? 'input-error' : ''" />
+                                <span class="text-error text-xs" x-show="errors.name" x-text="errors.name"></span>
                             </div>
 
                             <div class="form-control gap-1">
@@ -186,10 +181,9 @@
                                     name="email"
                                     value="{{ old('email') }}"
                                     placeholder="you@example.com"
-                                    class="input-bordered input w-full input-sm"
-                                    :class="errors.email ? 'input-error' : ''"
-                                />
-                                <span class="text-xs text-error" x-show="errors.email" x-text="errors.email"></span>
+                                    class="input-bordered input input-sm w-full"
+                                    :class="errors.email ? 'input-error' : ''" />
+                                <span class="text-error text-xs" x-show="errors.email" x-text="errors.email"></span>
                             </div>
 
                             <div class="form-control gap-1">
@@ -200,14 +194,12 @@
                                     type="password"
                                     name="password"
                                     placeholder="Min. 8 characters"
-                                    class="input-bordered input w-full input-sm"
-                                    :class="errors.password ? 'input-error' : ''"
-                                />
+                                    class="input-bordered input input-sm w-full"
+                                    :class="errors.password ? 'input-error' : ''" />
                                 <span
-                                    class="text-xs text-error"
+                                    class="text-error text-xs"
                                     x-show="errors.password"
-                                    x-text="errors.password"
-                                ></span>
+                                    x-text="errors.password"></span>
                             </div>
 
                             <div class="form-control gap-1">
@@ -218,14 +210,12 @@
                                     type="password"
                                     name="password_confirmation"
                                     placeholder="Repeat password"
-                                    class="input-bordered input w-full input-sm"
-                                    :class="errors.password_confirmation ? 'input-error' : ''"
-                                />
+                                    class="input-bordered input input-sm w-full"
+                                    :class="errors.password_confirmation ? 'input-error' : ''" />
                                 <span
-                                    class="text-xs text-error"
+                                    class="text-error text-xs"
                                     x-show="errors.password_confirmation"
-                                    x-text="errors.password_confirmation"
-                                ></span>
+                                    x-text="errors.password_confirmation"></span>
                             </div>
                         </div>
                     </div>
@@ -244,15 +234,13 @@
                                         name="ip_address"
                                         value="{{ old('ip_address') }}"
                                         placeholder="192.168.1.1"
-                                        class="input-bordered input w-full input-sm"
+                                        class="input-bordered input input-sm w-full"
                                         :class="errors.ip_address ? 'input-error' : ''"
-                                        @input="ldapSuccess = false"
-                                    />
+                                        @input="ldapSuccess = false" />
                                     <span
-                                        class="text-xs text-error"
+                                        class="text-error text-xs"
                                         x-show="errors.ip_address"
-                                        x-text="errors.ip_address"
-                                    ></span>
+                                        x-text="errors.ip_address"></span>
                                 </div>
 
                                 <div class="form-control w-28 gap-1">
@@ -263,11 +251,10 @@
                                         type="number"
                                         name="port"
                                         value="{{ old('port', 636) }}"
-                                        class="input-bordered input w-full input-sm"
+                                        class="input-bordered input input-sm w-full"
                                         :class="errors.port ? 'input-error' : ''"
-                                        @input="ldapSuccess = false"
-                                    />
-                                    <span class="text-xs text-error" x-show="errors.port" x-text="errors.port"></span>
+                                        @input="ldapSuccess = false" />
+                                    <span class="text-error text-xs" x-show="errors.port" x-text="errors.port"></span>
                                 </div>
                             </div>
 
@@ -280,15 +267,13 @@
                                     name="domain_name"
                                     value="{{ old('domain_name') }}"
                                     placeholder="DC=example,DC=com"
-                                    class="input-bordered input w-full input-sm"
+                                    class="input-bordered input input-sm w-full"
                                     :class="errors.domain_name ? 'input-error' : ''"
-                                    @input="ldapSuccess = false"
-                                />
+                                    @input="ldapSuccess = false" />
                                 <span
-                                    class="text-xs text-error"
+                                    class="text-error text-xs"
                                     x-show="errors.domain_name"
-                                    x-text="errors.domain_name"
-                                ></span>
+                                    x-text="errors.domain_name"></span>
                             </div>
 
                             <div class="form-control gap-1">
@@ -300,15 +285,13 @@
                                     name="username"
                                     value="{{ old('username') }}"
                                     placeholder="administrator@domain.com"
-                                    class="input-bordered input w-full input-sm"
+                                    class="input-bordered input input-sm w-full"
                                     :class="errors.username ? 'input-error' : ''"
-                                    @input="ldapSuccess = false"
-                                />
+                                    @input="ldapSuccess = false" />
                                 <span
-                                    class="text-xs text-error"
+                                    class="text-error text-xs"
                                     x-show="errors.username"
-                                    x-text="errors.username"
-                                ></span>
+                                    x-text="errors.username"></span>
                             </div>
 
                             <div class="form-control gap-1">
@@ -319,22 +302,18 @@
                                     type="password"
                                     name="ldap_password"
                                     placeholder="LDAP bind password"
-                                    class="input-bordered input w-full input-sm"
+                                    class="input-bordered input input-sm w-full"
                                     :class="errors.ldap_password ? 'input-error' : ''"
-                                    @input="ldapSuccess = false"
-                                />
+                                    @input="ldapSuccess = false" />
                                 <span
-                                    class="text-xs text-error"
+                                    class="text-error text-xs"
                                     x-show="errors.ldap_password"
-                                    x-text="errors.ldap_password"
-                                ></span>
+                                    x-text="errors.ldap_password"></span>
                             </div>
 
                             {{-- Connection options --}}
-                            <div class="flex flex-col gap-3 rounded-lg bg-base-200 p-3">
-                                <p class="text-xs font-medium tracking-wide text-base-content/60 uppercase">
-                                    Connection Options
-                                </p>
+                            <div class="bg-base-200 flex flex-col gap-3 rounded-lg p-3">
+                                <p class="text-base-content/60 text-xs font-medium tracking-wide uppercase">Connection Options</p>
 
                                 <div class="flex flex-wrap gap-4">
                                     <label class="flex cursor-pointer items-center gap-2">
@@ -352,8 +331,7 @@
                                                 } else {
                                                     document.querySelector('[name=port]').value = 389;
                                                 }
-                                            "
-                                        />
+                                            " />
                                         <span class="label-text text-xs">Use LDAPS</span>
                                     </label>
 
@@ -369,8 +347,7 @@
                                                     document.querySelector('[name=use_tls]').checked = false;
                                                     document.querySelector('[name=port]').value = 389;
                                                 }
-                                            "
-                                        />
+                                            " />
                                         <span class="label-text text-xs">Use TLS (StartTLS)</span>
                                     </label>
 
@@ -383,8 +360,7 @@
                                             @change="
                                                 ldapSuccess = false;
                                                 skipCert = $event.target.checked;
-                                            "
-                                        />
+                                            " />
                                         <span class="label-text text-xs">Skip certificate verification</span>
                                     </label>
                                 </div>
@@ -392,11 +368,11 @@
                                 <div role="alert" class="alert alert-warning" x-show="skipCert">
                                     <x-heroicon-o-exclamation-triangle
                                         class="h-6 w-6 shrink-0 stroke-current"
-                                        aria-hidden="true"
-                                    />
+                                        aria-hidden="true" />
                                     <span
                                         >Warning: Skipping certificate verification is not recommended for
-                                        production.</span>
+                                        production.</span
+                                    >
                                 </div>
                             </div>
 
@@ -405,49 +381,47 @@
                                 type="button"
                                 data-pest="setup-testldap"
                                 @click="testLdap"
-                                class="btn w-full btn-sm"
+                                class="btn btn-sm w-full"
                                 :class="ldapSuccess ? 'btn-success' : 'btn-outline'"
-                                :disabled="ldapTesting"
-                            >
+                                :disabled="ldapTesting">
                                 <span x-show="ldapTesting" class="loading loading-xs loading-spinner"></span>
-                                <span x-show="! ldapTesting && ! ldapSuccess">Test Connection</span>
-                                <span data-pest="ldap-connected" x-show="! ldapTesting && ldapSuccess">✓ Connected</span>
+                                <span x-show="!ldapTesting && !ldapSuccess">Test Connection</span>
+                                <span data-pest="ldap-connected" x-show="!ldapTesting && ldapSuccess">✓ Connected</span>
                             </button>
 
                             {{-- Directory type --}}
                             <div class="form-control gap-1" x-show="ldapSuccess" x-transition>
                                 <label class="label py-0">
                                     <span class="label-text text-xs font-medium">Directory Type</span>
-                                    <span class="label-text-alt text-xs text-base-content/50">Auto-detected from server</span>
+                                    <span class="label-text-alt text-base-content/50 text-xs"
+                                        >Auto-detected from server</span
+                                    >
                                 </label>
                                 <select
                                     name="directory_type"
-                                    class="select-bordered select w-full select-sm"
+                                    class="select-bordered select select-sm w-full"
                                     x-model="directoryType"
-                                    @change="ldapSuccess = false"
-                                >
+                                    @change="ldapSuccess = false">
                                     <option value="openldap">OpenLDAP</option>
                                     <option value="activedirectory">Active Directory</option>
                                 </select>
-                                <span class="text-xs text-base-content/50">
+                                <span class="text-base-content/50 text-xs">
                                     If the detected type looks wrong, change it and re-test.
                                 </span>
                             </div>
 
-                            <span class="text-xs text-error" x-show="errors.ldap_test" x-text="errors.ldap_test"></span>
+                            <span class="text-error text-xs" x-show="errors.ldap_test" x-text="errors.ldap_test"></span>
                         </div>
                     </div>
 
                     {{-- Step 3: Confirm --}}
                     <div x-show="step === 3" x-transition>
                         <div class="divider text-xs">Review & confirm</div>
-                        <div class="flex flex-col gap-2 rounded-lg bg-base-200 p-4 text-sm">
-                            <p class="text-xs text-base-content/60">
-                                Please review your details before submitting. You can go back to make changes.
-                            </p>
+                        <div class="bg-base-200 flex flex-col gap-2 rounded-lg p-4 text-sm">
+                            <p class="text-base-content/60 text-xs">Please review your details before submitting. You can go back to make changes.</p>
                             <div class="divider my-1"></div>
 
-                            <p class="text-xs font-medium tracking-wide text-base-content/50 uppercase">Admin User</p>
+                            <p class="text-base-content/50 text-xs font-medium tracking-wide uppercase">Admin User</p>
                             <p>
                                 <span class="font-medium">Name:</span>
                                 <span class="text-base-content/70" id="review-name"></span>
@@ -459,9 +433,7 @@
 
                             <div class="divider my-1"></div>
 
-                            <p class="text-xs font-medium tracking-wide text-base-content/50 uppercase">
-                                Domain Controller
-                            </p>
+                            <p class="text-base-content/50 text-xs font-medium tracking-wide uppercase">Domain Controller</p>
                             <p>
                                 <span class="font-medium">Domain:</span>
                                 <span class="text-base-content/70" id="review-domain"></span>
@@ -504,8 +476,7 @@
                             @click="prev"
                             data-pest="setup-back"
                             class="btn btn-ghost btn-sm"
-                            x-show="step > 1"
-                        >
+                            x-show="step > 1">
                             ← Back
                         </button>
 
@@ -514,8 +485,7 @@
                             data-pest="setup-next"
                             @click="next"
                             class="btn btn-primary btn-sm"
-                            x-show="step < totalSteps"
-                        >
+                            x-show="step < totalSteps">
                             Next →
                         </button>
 
@@ -523,8 +493,7 @@
                             type="submit"
                             data-pest="setup-complete"
                             class="btn btn-sm btn-success"
-                            x-show="step === totalSteps"
-                        >
+                            x-show="step === totalSteps">
                             Complete Setup ✓
                         </button>
                     </div>

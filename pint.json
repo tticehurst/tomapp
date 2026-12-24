@@ -1,7 +1,0 @@
-{
-    "preset": "laravel",
-    "rules": {
-        "trailing_comma_in_multiline": false,
-        "Pint/laravel_blade": true
-    }
-}

@@ -1,14 +1,16 @@
 <x-layout.layout>
     <div class="flex flex-row flex-wrap gap-6">
         <x-card>
-            <x-slot name="header">Profile</x-slot>
+            <x-slot name="header">
+                Profile
+            </x-slot>
 
             <div class="flex flex-col gap-6" x-data="{ editMode: false, permEdit: false, roomEdit: false }">
                 <x-profile.overview :user="$user" :domain="$domain" />
                 <x-profile.actions />
                 <x-profile.edit :user="$user" />
 
-                @if (auth()->user()->can('access admin'))
+                @if (auth()->user()->can("access admin"))
                     <x-profile.roles :user="$user" :roles="$roles" />
                     <x-profile.rooms :user="$user" :rooms="$rooms" />
                 @endif
@@ -17,7 +19,9 @@
 
         @if (auth()->user()->is($user))
             <x-card>
-                <x-slot name="header">Two-Factor authentication</x-slot>
+                <x-slot name="header">
+                    Two-Factor authentication
+                </x-slot>
 
                 <div class="flex flex-col gap-6">
                     <x-profile.twofa :user="$user" />

@@ -1,16 +1,14 @@
 <x-layout.layout>
     <div class="flex min-h-[calc(100vh-12rem)] items-center justify-center">
         <div
-            class="card w-full max-w-sm border border-base-content/10 bg-base-100 shadow-sm"
-            x-data="{ isLdap: {{ (bool) $localAuthEnabled === true ? (old('auth_type', 'local') === 'ldap' ? 'true' : 'false') : 'true' }} }"
-        >
+            class="card border-base-content/10 bg-base-100 w-full max-w-sm border shadow-sm"
+            x-data="{ isLdap: {{ (bool) $localAuthEnabled === true ? (old('auth_type', 'local') === 'ldap' ? 'true' : 'false') : 'true' }} }">
             <div class="card-body gap-4">
                 <div class="flex items-center justify-between">
-                    <h1 class="text-lg font-semibold text-base-content">Sign in</h1>
+                    <h1 class="text-base-content text-lg font-semibold">Sign in</h1>
                     <label
                         for="auth_type"
-                        class="label {{ (bool) $localAuthEnabled === true ? 'cursor-pointer' : '' }} gap-2 p-0"
-                    >
+                        class="label {{ (bool) $localAuthEnabled === true ? 'cursor-pointer' : '' }} gap-2 p-0">
                         @if ((bool) $localAuthEnabled === true)
                             <span class="label-text text-xs font-medium">Local</span>
                             <input
@@ -20,8 +18,7 @@
                                 value="local"
                                 class="toggle toggle-primary toggle-sm"
                                 :checked="isLdap"
-                                @change="isLdap = $event.target.checked"
-                            />
+                                @change="isLdap = $event.target.checked" />
                         @endif
 
                         <span class="label-text text-xs font-medium">LDAP</span>
@@ -33,7 +30,7 @@
                     <input type="hidden" name="auth_type" :value="isLdap ? 'ldap' : 'local'" />
 
                     {{-- Local login: email field --}}
-                    <div class="form-control gap-1" x-show="! isLdap">
+                    <div class="form-control gap-1" x-show="!isLdap">
                         <label for="email" class="label py-0">
                             <span class="label-text text-xs font-medium">Email</span>
                         </label>
@@ -46,10 +43,9 @@
                             class="input input-bordered input-sm w-full @error('email') input-error @enderror"
                             :disabled="isLdap"
                             required
-                            autofocus
-                        />
-                        @error('email')
-                            <span class="text-xs text-error">{{ $message }}</span>
+                            autofocus />
+                        @error ("email")
+                            <span class="text-error text-xs">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -65,11 +61,10 @@
                             value="{{ old('username') }}"
                             placeholder="jdoe"
                             class="input input-bordered input-sm w-full @error('username') input-error @enderror"
-                            :disabled="! isLdap"
-                            required
-                        />
-                        @error('username')
-                            <span class="text-xs text-error">{{ $message }}</span>
+                            :disabled="!isLdap"
+                            required />
+                        @error ("username")
+                            <span class="text-error text-xs">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -84,10 +79,9 @@
                             placeholder="••••••••"
                             class="input input-bordered input-sm w-full @error('password') input-error @enderror"
                             required
-                            minlength="8"
-                        />
-                        @error('password')
-                            <span class="text-xs text-error">{{ $message }}</span>
+                            minlength="8" />
+                        @error ("password")
+                            <span class="text-error text-xs">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -96,12 +90,11 @@
                             id="remember_me"
                             type="checkbox"
                             name="remember"
-                            class="checkbox checkbox-xs checkbox-primary"
-                        />
+                            class="checkbox checkbox-xs checkbox-primary" />
                         <span class="label-text text-xs">Remember me</span>
                     </label>
 
-                    <button type="submit" data-pest="login-submit" class="btn mt-1 w-full btn-primary btn-sm">
+                    <button type="submit" data-pest="login-submit" class="btn btn-primary btn-sm mt-1 w-full">
                         Sign in
                     </button>
                 </form>

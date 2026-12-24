@@ -4,6 +4,14 @@ module.exports = {
         "@prettier/plugin-php",
         "prettier-plugin-tailwindcss"
     ],
+    overrides: [
+        {
+            files: "**/*.blade.php",
+            options: {
+                parser: "blade"
+            }
+        }
+    ],
     printWidth: 120,
     tabWidth: 4,
     singleQuote: false,

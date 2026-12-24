@@ -1,13 +1,13 @@
-@props(['paginator'])
+@props (["paginator"])
 
 @php
     $elements = new \Illuminate\Pagination\UrlWindow($paginator)->get();
     $elements = array_filter([
-        $elements['first'],
-        is_array($elements['slider']) ? '...' : null,
-        $elements['slider'],
-        is_array($elements['last']) ? '...' : null,
-        $elements['last'],
+        $elements["first"],
+        is_array($elements["slider"]) ? "..." : null,
+        $elements["slider"],
+        is_array($elements["last"]) ? "..." : null,
+        $elements["last"]
     ]);
 @endphp
 
@@ -18,16 +18,15 @@
             {{-- Previous --}}
             @if ($paginator->onFirstPage())
                 <button class="btn btn-disabled" aria-disabled="true" aria-label="{{ __('pagination.previous') }}">
-                    {!! __('pagination.previous') !!}
+                    {!! __("pagination.previous") !!}
                 </button>
             @else
                 <a
                     href="{{ $paginator->previousPageUrl() }}"
                     rel="prev"
                     class="btn"
-                    aria-label="{{ __('pagination.previous') }}"
-                >
-                    {!! __('pagination.previous') !!}
+                    aria-label="{{ __('pagination.previous') }}">
+                    {!! __("pagination.previous") !!}
                 </a>
             @endif
 
@@ -37,13 +36,12 @@
                     href="{{ $paginator->nextPageUrl() }}"
                     rel="next"
                     class="btn"
-                    aria-label="{{ __('pagination.next') }}"
-                >
-                    {!! __('pagination.next') !!}
+                    aria-label="{{ __('pagination.next') }}">
+                    {!! __("pagination.next") !!}
                 </a>
             @else
                 <button class="btn btn-disabled" aria-disabled="true" aria-label="{{ __('pagination.next') }}">
-                    {!! __('pagination.next') !!}
+                    {!! __("pagination.next") !!}
                 </button>
             @endif
         </div>
@@ -52,17 +50,17 @@
         <div class="hidden sm:flex sm:items-center sm:justify-between">
             {{-- Results info --}}
             <div class="text-sm opacity-70">
-                {!! __('Showing') !!}
+                {!! __("Showing") !!}
                 @if ($paginator->firstItem())
                     <span class="font-medium">{{ $paginator->firstItem() }}</span>
-                    {!! __('to') !!}
+                    {!! __("to") !!}
                     <span class="font-medium">{{ $paginator->lastItem() }}</span>
                 @else
                     {{ $paginator->count() }}
                 @endif
-                {!! __('of') !!}
+                {!! __("of") !!}
                 <span class="font-medium">{{ $paginator->total() }}</span>
-                {!! __('results') !!}
+                {!! __("results") !!}
             </div>
 
             {{-- Pagination --}}
@@ -72,8 +70,7 @@
                     <button
                         class="btn btn-disabled join-item"
                         aria-disabled="true"
-                        aria-label="{{ __('pagination.previous') }}"
-                    >
+                        aria-label="{{ __('pagination.previous') }}">
                         <span aria-hidden="true">«</span>
                     </button>
                 @else
@@ -81,8 +78,7 @@
                         href="{{ $paginator->previousPageUrl() }}"
                         rel="prev"
                         class="btn join-item"
-                        aria-label="{{ __('pagination.previous') }}"
-                    >
+                        aria-label="{{ __('pagination.previous') }}">
                         <span aria-hidden="true">«</span>
                     </a>
                 @endif
@@ -103,8 +99,7 @@
                                 <button
                                     class="btn join-item btn-primary"
                                     aria-current="page"
-                                    aria-label="Page {{ $page }}"
-                                >
+                                    aria-label="Page {{ $page }}">
                                     {{ $page }}
                                 </button>
                             @else
@@ -122,16 +117,14 @@
                         href="{{ $paginator->nextPageUrl() }}"
                         rel="next"
                         class="btn join-item"
-                        aria-label="{{ __('pagination.next') }}"
-                    >
+                        aria-label="{{ __('pagination.next') }}">
                         <span aria-hidden="true">»</span>
                     </a>
                 @else
                     <button
                         class="btn btn-disabled join-item"
                         aria-disabled="true"
-                        aria-label="{{ __('pagination.next') }}"
-                    >
+                        aria-label="{{ __('pagination.next') }}">
                         <span aria-hidden="true">»</span>
                     </button>
                 @endif

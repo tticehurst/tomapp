@@ -70,11 +70,11 @@
             "php artisan ide-helper:meta",
             "php artisan ide-helper:models --write"
         ],
-        "pint": [
-            "pnpm exec prettier --check \"**/*.php\""
-        ],
-        "pint:fix": [
+        "prettier": [
             "pnpm exec prettier --write \"**/*.php\""
+        ],
+        "prettier:check": [
+            "pnpm exec prettier --check \"**/*.php\""
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

@@ -4,9 +4,10 @@ return [
     // Every permission that should exist
     "permissions" => [
         // access
-        "access admin",
-        "access inventory",
-        "access reports",
+        "access:settings",
+        "access:inventory",
+        "access:reports",
+        "access:admin",
         // reports
         "reports:rooms",
         "reports:my students",
@@ -20,7 +21,7 @@ return [
     // Role => permissions. Use ['*'] for "all permissions"
     "roles" => [
         "admin" => ["*"],
-        "lecturer" => ["access reports", "reports:my students", "reports:my rooms"],
-        "settings manager" => ["settings:general", "settings:security", "settings:ldap"]
+        "lecturer" => ["access:reports", "reports:my students", "reports:my rooms"],
+        "settings manager" => ["access:settings", "settings:general", "settings:security", "settings:ldap"]
     ]
 ];
