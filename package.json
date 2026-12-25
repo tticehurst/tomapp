@@ -22,6 +22,6 @@
         "prettier-plugin-tailwindcss": "^0.8.1",
         "tailwindcss": "^4.3.5",
         "theme-change": "^3.0.4",
-        "vite": "^8.4.4"
+        "vite": "^8.4.5"
     }
 }
