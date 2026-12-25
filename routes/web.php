@@ -8,10 +8,14 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Profile\ProfileUserController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SettingControllerLdap;
+use App\Http\Controllers\SettingControllerSecurity;
 use App\Http\Controllers\SetupController;
+use App\Http\Middleware\CheckPermissionFromArray;
 use App\Ldap\LdapUser;
 use App\Models\DomainController;
 use App\Models\Log;
+use App\Models\SettingCategory;
 use App\Services\LoggerService;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
@@ -67,7 +71,23 @@ Route::post("/logout", [LoginController::class, "logout"])
 Route::middleware(["auth", "verified", "permission:access:settings"])->group(
     fn() => [
         Route::get("/settings", [SettingController::class, "index"])->name("settings"),
-        Route::get("/settings/{slug}", [SettingController::class, "settingSlug"])->name("settings.category")
+
+        Route::middleware(CheckPermissionFromArray::using(SettingCategory::class, "ldap"))->group(
+            fn() => [
+                Route::get("/settings/ldap", [SettingControllerLdap::class, "index"])->name("settings.ldap"),
+                Route::patch("/settings/ldap", [SettingControllerLdap::class, "update"])->name("settings.ldap.update")
+            ]
+        ),
+
+        Route::middleware(CheckPermissionFromArray::using(SettingCategory::class, "security"))->group(
+            fn() => [
+                Route::get("/settings/security", [SettingControllerSecurity::class, "index"])->name("settings.security")
+            ]
+        ),
+
+        Route::middleware(CheckPermissionFromArray::using(SettingCategory::class, "general"))->group(
+            fn() => [Route::get("/settings/general", [SettingController::class, "index"])->name("settings.general")]
+        )
     ]
 );
 
@@ -80,7 +100,7 @@ Route::middleware(["auth", "verified", "role_or_permission:admin|access:admin"])
         Route::get("/admin", [AdminUserController::class, "index"])->name("admin"),
         Route::patch("admin/settings", [AdminSettingController::class, "update"])->name("admin.settings.update"),
 
-        Route::patch("admin/ldap", [AdminSettingController::class, "updateLdap"])->name("admin.ldap.update"),
+        // Route::patch("admin/ldap", [AdminSettingController::class, "updateLdap"])->name("admin.ldap.update"),
 
         Route::resource("admin/user", AdminUserController::class)
             ->only(["edit", "destroy"])

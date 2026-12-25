@@ -67,6 +67,6 @@ class Setting extends Model
      */
     public function category(): BelongsTo
     {
-        return $this->belongsTo(SettingCategory::class, "category_id");
+        return $this->belongsTo(SettingCategory::class, "setting_category_id");
     }
 }

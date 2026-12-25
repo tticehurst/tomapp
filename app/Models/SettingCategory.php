@@ -43,6 +43,6 @@ class SettingCategory extends Model
      */
     public function settings(): HasMany
     {
-        return $this->hasMany(Setting::class, "category_id")->orderBy("sort_order");
+        return $this->hasMany(Setting::class, "setting_category_id")->orderBy("key");
     }
 }

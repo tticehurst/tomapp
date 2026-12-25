@@ -23,7 +23,7 @@ class LoginController extends Controller
 
     public function index(): View
     {
-        $localAuthEnabled = Setting::get("local_auth_enabled");
+        $localAuthEnabled = filter_var(Setting::get("local_auth_enabled"), FILTER_VALIDATE_BOOL);
 
         return view("auth.login", compact("localAuthEnabled"));
     }
@@ -41,7 +41,7 @@ class LoginController extends Controller
 
         if ($data["auth_type"] === "ldap") {
             return $this->ldapLogin($request, $data);
-        } elseif (!Setting::get("local_auth_enabled")) {
+        } elseif (!filter_var(Setting::get("local_auth_enabled"), FILTER_VALIDATE_BOOL)) {
             return back()
                 ->withErrors(["auth_type" => "Local authentication is currently disabled."])
                 ->onlyInput("auth_type");
