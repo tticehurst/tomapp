@@ -10,7 +10,7 @@
         "@prettier/plugin-php": "0.25.0",
         "@tailwindcss/vite": "^4.3.5",
         "alpinejs": "^3.17.6",
-        "axios": "^1.22.0",
+        "axios": "^1.23.0",
         "concurrently": "^10.1.0",
         "daisyui": "^5.7.50",
         "laravel-vite-plugin": "^3.0.0",
