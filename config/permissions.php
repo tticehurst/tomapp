@@ -7,7 +7,6 @@ return [
         "access:settings",
         "access:inventory",
         "access:reports",
-        "access:admin",
         "access:logs",
         // reports
         "reports:rooms",
@@ -16,7 +15,8 @@ return [
         // settings
         "settings:general",
         "settings:security",
-        "settings:ldap"
+        "settings:ldap",
+        "settings:users"
     ],
 
     // Role => permissions. Use ['*'] for "all permissions"
