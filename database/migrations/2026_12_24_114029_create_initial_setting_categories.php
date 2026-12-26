@@ -10,7 +10,7 @@ return new class extends Migration {
         ["general", "General", "heroicon-o-cog-6-tooth"],
         ["security", "Security", "heroicon-o-shield-check"],
         ["ldap", "LDAP / Active Directory", "heroicon-o-server-stack"],
-        ["user_management", "User Management", "heroicon-o-users"]
+        ["users", "User Management", "heroicon-o-users"]
     ];
 
     public function up(): void
