@@ -95,7 +95,7 @@ Route::middleware(["auth", "verified", "permission:access:logs"])->group(
     fn() => [Route::get("/logs", [AdminLogController::class, "index"])->name("logs")]
 );
 
-Route::middleware(["auth", "verified", "role_or_permission:admin|access:admin"])->group(
+Route::middleware(["auth", "verified", "role_or_permission:admin"])->group(
     fn() => [
         Route::get("/admin", [AdminUserController::class, "index"])->name("admin"),
         Route::patch("admin/settings", [AdminSettingController::class, "update"])->name("admin.settings.update"),
@@ -113,7 +113,7 @@ Route::middleware(["auth", "verified", "role_or_permission:admin|access:admin"])
     ]
 );
 
-Route::middleware(["auth", "verified", "role_or_permission:admin|access:admin"])->group(
+Route::middleware(["auth", "verified", "role_or_permission:admin|settings:users"])->group(
     fn() => [
         Route::patch("admin/user/{user}/rooms", [AdminUserController::class, "updateRooms"])->name("admin.user.rooms")
     ]

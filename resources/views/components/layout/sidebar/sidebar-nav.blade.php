@@ -16,21 +16,30 @@
             Profile
         </x-layout.sidebar.sidebar-link>
 
-        @if (Auth::user()->hasPermissionTo("access:admin"))
+        @if (auth("web") ->user() ->hasAnyPermission(["access:settings", "access:logs"]))
             <div class="border-base-content/15 m-2 my-2 border-t"></div>
+        @endif
 
-            <x-layout.sidebar.sidebar-link data-pest="sidebar-admin" href="/settings" access="settings">
-                <x-slot name="icon">
-                    <x-heroicon-o-cog-6-tooth class="h-4 w-4" aria-hidden="true" />
-                </x-slot>
-                Settings
-            </x-layout.sidebar.sidebar-link>
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-admin" href="/settings" access="settings">
+            <x-slot name="icon">
+                <x-heroicon-o-cog-6-tooth class="h-4 w-4" aria-hidden="true" />
+            </x-slot>
+            Settings
+        </x-layout.sidebar.sidebar-link>
 
-            <x-layout.sidebar.sidebar-link data-pest="sidebar-logs" href="/logs" access="logs">
+        <x-layout.sidebar.sidebar-link data-pest="sidebar-logs" href="/logs" access="logs">
+            <x-slot name="icon">
+                <x-heroicon-o-clipboard-document-list class="h-4 w-4" aria-hidden="true" />
+            </x-slot>
+            Logs
+        </x-layout.sidebar.sidebar-link>
+
+        @if (Auth::user()->hasRole("admin"))
+            <x-layout.sidebar.sidebar-link data-pest="sidebar-register" href="/register">
                 <x-slot name="icon">
-                    <x-heroicon-o-clipboard-document-list class="h-4 w-4" aria-hidden="true" />
+                    <x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />
                 </x-slot>
-                Logs
+                Add local user
             </x-layout.sidebar.sidebar-link>
         @endif
 
@@ -49,14 +58,6 @@
             </x-slot>
             Inventory
         </x-layout.sidebar.sidebar-link>
-
-        <x-layout.sidebar.sidebar-link data-pest="sidebar-register" href="/register" access="admin">
-            <x-slot name="icon">
-                <x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />
-            </x-slot>
-            Add local user
-        </x-layout.sidebar.sidebar-link>
-
         {{-- {{ $slot ?? '' }} --}}
     @endauth
 
