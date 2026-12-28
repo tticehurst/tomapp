@@ -17,8 +17,6 @@ class SettingControllerLdap extends Controller
     public function index(Request $request): View|RedirectResponse
     {
         $category = SettingCategory::with("settings")->where("slug", "ldap")->firstOrFail();
-        $user = $request->user();
-
         $domainController = DomainController::firstOrFail();
 
         return view("settings.category.ldap", [
