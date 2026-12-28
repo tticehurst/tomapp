@@ -68,7 +68,8 @@
         "ide-helper": [
             "php artisan ide-helper:generate",
             "php artisan ide-helper:meta",
-            "php artisan ide-helper:models --write"
+            "php artisan ide-helper:models --write",
+            "pnpm exec prettier --write \"_ide_helper.php\" \".phpstorm.meta.php\""
         ],
         "prettier": [
             "pnpm exec prettier --write \"**/*.php\""
