@@ -27,6 +27,8 @@ use Illuminate\Support\Collection;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SettingCategory wherePermissions($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SettingCategory whereSortOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SettingCategory whereUpdatedAt($value)
+ * @property string $slug
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SettingCategory whereSlug($value)
  * @mixin \Eloquent
  */
 
@@ -35,7 +37,8 @@ class SettingCategory extends Model
     protected function casts(): array
     {
         return [
-            "permissions" => "array"
+            "permissions" => "array",
+            "sort_order" => "integer"
         ];
     }
     /**

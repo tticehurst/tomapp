@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->timestamps();
             $table->string("name")->unique();
             $table->string("icon");
-            $table->unsignedSmallInteger("sort_order")->default(0);
+            $table->unsignedSmallInteger("sort_order")->unique();
             $table->json("permissions");
             $table->string("slug")->unique();
         });
