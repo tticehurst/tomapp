@@ -27,9 +27,7 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereValidEntries($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereValue($value)
  * @property int|null $setting_category_id
- * @property int|null $category_id
  * @property-read \App\Models\SettingCategory|null $category
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereCategoryId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereSettingCategoryId($value)
  * @mixin \Eloquent
  */
