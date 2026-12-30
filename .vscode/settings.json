@@ -6,5 +6,6 @@
     },
     "[blade]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode"
-    }
+    },
+    "php.version": "8.6"
 }
