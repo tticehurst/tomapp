@@ -71,6 +71,7 @@ Route::post("/logout", [LoginController::class, "logout"])
 Route::middleware(["auth", "verified", "permission:access:settings"])->group(
     fn() => [
         Route::get("/settings", [SettingController::class, "index"])->name("settings"),
+        Route::patch("/settings", [SettingController::class, "update"])->name("settings.update"),
 
         Route::middleware(CheckPermissionFromArray::using(SettingCategory::class, "ldap"))->group(
             fn() => [
@@ -79,15 +80,7 @@ Route::middleware(["auth", "verified", "permission:access:settings"])->group(
             ]
         ),
 
-        Route::middleware(CheckPermissionFromArray::using(SettingCategory::class, "security"))->group(
-            fn() => [
-                Route::get("/settings/security", [SettingControllerSecurity::class, "index"])->name("settings.security")
-            ]
-        ),
-
-        Route::middleware(CheckPermissionFromArray::using(SettingCategory::class, "general"))->group(
-            fn() => [Route::get("/settings/general", [SettingController::class, "index"])->name("settings.general")]
-        )
+        Route::get("/settings/{category:slug}", [SettingController::class, "indexCategory"])->name("settings.category")
     ]
 );
 
