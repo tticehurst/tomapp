@@ -80,6 +80,15 @@ Route::middleware(["auth", "verified", "permission:access:settings"])->group(
             ]
         ),
 
+        Route::middleware(CheckPermissionFromArray::using(SettingCategory::class, "users"))->group(
+            fn() => [
+                Route::get("/settings/users", [SettingController::class, "index"])->name("settings.users"),
+                Route::patch("/settings/users/{user}", [SettingController::class, "update"])->name(
+                    "settings.users.update"
+                )
+            ]
+        ),
+
         Route::get("/settings/{category:slug}", [SettingController::class, "indexCategory"])->name("settings.category")
     ]
 );
@@ -90,16 +99,16 @@ Route::middleware(["auth", "verified", "permission:access:logs"])->group(
 
 Route::middleware(["auth", "verified", "role_or_permission:admin"])->group(
     fn() => [
-        Route::get("/admin", [AdminUserController::class, "index"])->name("admin"),
-        Route::patch("admin/settings", [AdminSettingController::class, "update"])->name("admin.settings.update"),
+        // Route::get("/admin", [AdminUserController::class, "index"])->name("admin"),
+        // Route::patch("admin/settings", [AdminSettingController::class, "update"])->name("admin.settings.update"),
 
-        // Route::patch("admin/ldap", [AdminSettingController::class, "updateLdap"])->name("admin.ldap.update"),
+        // // Route::patch("admin/ldap", [AdminSettingController::class, "updateLdap"])->name("admin.ldap.update"),
 
-        Route::resource("admin/user", AdminUserController::class)
-            ->only(["edit", "destroy"])
-            ->names("admin.user"),
+        // Route::resource("admin/user", AdminUserController::class)
+        //     ->only(["edit", "destroy"])
+        //     ->names("admin.user"),
 
-        Route::patch("admin/user/{user}/roles", [AdminUserController::class, "updateRoles"])->name("admin.user.roles"),
+        // Route::patch("admin/user/{user}/roles", [AdminUserController::class, "updateRoles"])->name("admin.user.roles"),
 
         Route::get("/register", [RegisterController::class, "index"])->name("register"),
         Route::post("/register", [RegisterController::class, "store"])
