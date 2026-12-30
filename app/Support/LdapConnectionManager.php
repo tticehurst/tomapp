@@ -6,6 +6,7 @@ use App\Models\DomainController;
 use App\Services\NewLdapConnection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
+use LdapRecord\Auth\BindException;
 use LdapRecord\Container;
 
 class LdapConnectionManager
@@ -16,18 +17,41 @@ class LdapConnectionManager
      */
     protected const int STATUS_CACHE_SECONDS = 300;
 
-    protected const string STATUS_CACHE_KEY = 'ldap_connection_status';
-
     public static function clearCachedStatus(): void
     {
-        Cache::forget(static::STATUS_CACHE_KEY);
+        Cache::forget("ldap_connection_status");
+
+        if ($dc = DomainController::first()) {
+            Cache::forget(static::statusCacheKey($dc));
+        }
+    }
+
+    protected static function statusCacheKey(?DomainController $dc): string
+    {
+        return $dc
+            ? "ldap_connection_status_" .
+                    hash(
+                        "sha256",
+                        serialize([
+                            $dc->updated_at?->format("c"),
+                            $dc->ip_address,
+                            $dc->port,
+                            $dc->domain_name,
+                            $dc->username,
+                            $dc->password,
+                            $dc->use_tls,
+                            $dc->use_starttls,
+                            $dc->skip_certificate_verification
+                        ])
+                    )
+            : "ldap_connection_status";
     }
 
     public static function registerFromDatabase(): void
     {
         $dc = DomainController::first();
 
-        if (! $dc) {
+        if (!$dc) {
             return;
         }
         $connection = NewLdapConnection::connect();
@@ -42,15 +66,15 @@ class LdapConnectionManager
 
         $dc = DomainController::first();
 
-        if (! $dc) {
+        if (!$dc) {
             return;
         }
 
         try {
             Container::getDefaultConnection()->connect();
-            Session::forget('ldap_connection_error');
+            Session::forget("ldap_connection_error");
         } catch (\Exception $e) {
-            Session::put('ldap_connection_error', 'Could not connect to LDAP Server '.$dc->ip_address.'!');
+            Session::put("ldap_connection_error", "Could not connect to LDAP Server {$dc->ip_address}!");
             throw $e;
         }
     }
@@ -60,15 +84,14 @@ class LdapConnectionManager
      */
     public static function getCachedStatus(bool $forceRefresh = false): array
     {
+        $dc = DomainController::first();
+        $cacheKey = static::statusCacheKey($dc);
+
         if ($forceRefresh) {
-            Cache::forget(static::STATUS_CACHE_KEY);
+            Cache::forget($cacheKey);
         }
 
-        return Cache::remember(
-            static::STATUS_CACHE_KEY,
-            static::STATUS_CACHE_SECONDS,
-            fn () => static::checkConnection()
-        );
+        return Cache::remember($cacheKey, static::STATUS_CACHE_SECONDS, fn() => static::checkConnection());
     }
 
     /**
@@ -78,39 +101,42 @@ class LdapConnectionManager
      */
     public static function checkConnection(): array
     {
-        $dc = DomainController::first();
-
-        if (! $dc) {
-            $result = [
-                'connected' => false,
-                'error' => 'No domain controller configured.',
-                'checked_at' => now()->toIso8601String(),
-            ];
-            Cache::put(static::STATUS_CACHE_KEY, $result, static::STATUS_CACHE_SECONDS);
-
-            return $result;
-        }
-
-        static::registerFromDatabase();
-
         try {
+            $dc = DomainController::first();
+
+            if (!$dc) {
+                $result = [
+                    "connected" => false,
+                    "error" => "No domain controller configured.",
+                    "checked_at" => now()->toIso8601String()
+                ];
+                Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
+
+                return $result;
+            }
+
+            static::registerFromDatabase();
+
             Container::getDefaultConnection()->connect();
 
             $result = [
-                'connected' => true,
-                'error' => null,
-                'checked_at' => now()->toIso8601String(),
+                "connected" => true,
+                "error" => null,
+                "checked_at" => now()->toIso8601String()
             ];
-        } catch (\Exception $e) {
+
+            Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
+
+            return $result;
+        } catch (BindException $e) {
             $result = [
-                'connected' => false,
-                'error' => 'Could not connect to LDAP Server '.$dc->ip_address.'!',
-                'checked_at' => now()->toIso8601String(),
+                "connected" => false,
+                "error" => "Could not connect to LDAP Server {$dc->ip_address}: {$e->getMessage()}.",
+                "checked_at" => now()->toIso8601String()
             ];
+            Cache::put(static::statusCacheKey($dc), $result, static::STATUS_CACHE_SECONDS);
+
+            return $result;
         }
-
-        Cache::put(static::STATUS_CACHE_KEY, $result, static::STATUS_CACHE_SECONDS);
-
-        return $result;
     }
 }

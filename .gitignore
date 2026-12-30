@@ -2,13 +2,14 @@
 .DS_Store
 .env
 .env.backup
+.env.dusk
+.pest/
 .phpactor.json
 .phpunit.result.cache
 /.fleet
 /.idea
 /.nova
 /.phpunit.cache
-/.vscode
 /.zed
 /auth.json
 /node_modules
@@ -17,6 +18,8 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/storage/coverage.txt
+/storage/coverage.xml
 /vendor
 Homestead.json
 Homestead.yaml
@@ -25,3 +28,7 @@ Thumbs.db
 bin/
 graph.png
 graph.txt
+/tests/Browser/Screenshots
+/storage/coverage-browser*
+/storage/junit*
+/storage/coverage-last.txt

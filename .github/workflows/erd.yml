@@ -7,11 +7,15 @@ on:
       - master
     paths:
       - "app/Models/**"
+      - "database/migrations/**"
+      - ".github/workflows/erd.yml"
   pull_request:
     branches:
       - master
     paths:
       - "app/Models/**"
+      - "database/migrations/**"
+      - ".github/workflows/erd.yml"
   workflow_dispatch:
 
 env:

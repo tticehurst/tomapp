@@ -1,8 +1,6 @@
 <x-layout.layout>
     <x-slot name="sidebar">
-        <x-layout.sidebar.sidebar-link>
-
-        </x-layout.sidebar.sidebar-link>
+        <x-layout.sidebar.sidebar-link> </x-layout.sidebar.sidebar-link>
     </x-slot>
 
     <div class="flex flex-row flex-wrap gap-2">

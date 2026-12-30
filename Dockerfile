@@ -16,24 +16,27 @@ RUN composer install \
 
 COPY . .
 
-FROM node:24-alpine AS node_build
+FROM node:26-alpine AS node_build
 
 WORKDIR /app
 
-RUN npm install -g pnpm
-
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN npm install -g corepack && corepack enable pnpm && corepack install -g pnpm@12
+
+ENV CI=true \
+    npm_config_manage_package_manager_versions=false
+
+RUN pnpm install --frozen-lockfile --reporter=append-only
 
 COPY . .
 
 RUN pnpm run build
 
-FROM dunglas/frankenphp:1-php8.5-alpine
+FROM dunglas/frankenphp:1-php8.6-alpine
 
-# install-php-extensions is already bundled in this image
+# install-php-extensions is already bundled in this image; PHP 8.6 omits mbstring and PECL by default
 RUN apk add --no-cache curl tini su-exec \
-    && install-php-extensions gd ldap bcmath zip pcntl redis \
+    && install-php-extensions mbstring gd ldap bcmath zip pcntl \
     && mkdir -p /data/caddy /config/caddy \
     && chown -R www-data:www-data /data /config
 
@@ -55,7 +58,8 @@ RUN { \
     } > /usr/local/etc/php/conf.d/opcache-optimized.ini
 
 ENV XDG_CONFIG_HOME=/config \
-    XDG_DATA_HOME=/data
+    XDG_DATA_HOME=/data \
+    REDIS_CLIENT=predis
 
 WORKDIR /var/www/html
 

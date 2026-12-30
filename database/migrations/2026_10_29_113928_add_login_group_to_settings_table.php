@@ -3,8 +3,7 @@
 use App\Models\Setting;
 use Illuminate\Database\Migrations\Migration;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -12,10 +11,10 @@ return new class extends Migration
     {
         Setting::insert([
             [
-                'key' => 'login_group',
-                'value' => 'tomapp users',
-                'valid_entries' => null,
-            ],
+                "key" => "login_group",
+                "value" => "tomapp users",
+                "valid_entries" => null
+            ]
         ]);
     }
 
@@ -24,8 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Setting::whereIn('key', [
-            'login_group',
-        ])->delete();
+        Setting::whereIn("key", ["login_group"])->delete();
     }
 };

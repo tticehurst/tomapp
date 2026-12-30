@@ -5,7 +5,7 @@ inputs:
   php-version:
     description: PHP version to install (single place to bump it for every workflow).
     required: false
-    default: "8.5"
+    default: "8.6"
   coverage:
     description: Coverage driver passed to setup-php (none, pcov, xdebug).
     required: false

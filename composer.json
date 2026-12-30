@@ -10,12 +10,15 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "blade-ui-kit/blade-heroicons": "^2.7",
         "directorytree/ldaprecord-laravel": "^4.0",
+        "laravel/fortify": "^1.45",
         "laravel/framework": "^13.0",
         "laravel/octane": "^2.22",
         "laravel/tinker": "^3.0",
-        "spatie/laravel-backup": "^10.3",
+        "predis/predis": "^3.8",
         "spatie/laravel-permission": "^8.3",
+        "spatie/simple-excel": "^3.11",
         "tecnickcom/tc-lib-pdf": "^8.76"
     },
     "require-dev": {
@@ -23,12 +26,14 @@
         "beyondcode/laravel-er-diagram-generator": "^6.0",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.11",
-        "laravel/dusk": "^8.5",
         "laravel/pail": "^1.2.5",
-        "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12"
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-browser": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "pestphp/pest-plugin-phpstan": "^5.3",
+        "phpunit/phpunit": "^13.0"
     },
     "autoload": {
         "psr-4": {
@@ -63,33 +68,46 @@
         "ide-helper": [
             "php artisan ide-helper:generate",
             "php artisan ide-helper:meta",
-            "php artisan ide-helper:models --nowrite"
+            "php artisan ide-helper:models --write"
         ],
         "pint": [
-            "vendor/bin/pint --test"
+            "pnpm exec prettier --check \"**/*.php\""
+        ],
+        "pint:fix": [
+            "pnpm exec prettier --write \"**/*.php\""
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan cache:clear redis",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev -- --host 100.104.109.124\" --names=server,queue,logs,vite --kill-others"
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev -- --host=100.104.109.124\" --names=server,queue,logs,vite --kill-others"
         ],
         "ldap:up": "docker compose -f tests/ldapmock/compose.yaml up -d ldap",
         "ldap:down": "docker compose -f tests/ldapmock/compose.yaml down -v",
         "test": [
+            "Composer\\Config::disableProcessTimeout",
             "@composer ldap:down",
             "@composer ldap:up",
-            "bash -c 'until ldapsearch -H ldap://127.0.0.1:3389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
-            "bash -c 'php artisan test --coverage --ansi --min=80; EXIT=$?; composer ldap:down; exit $EXIT'"
+            "bash tests/run-coverage.sh"
         ],
-        "test-dusk": [
+        "test-browser": [
+            "Composer\\Config::disableProcessTimeout",
             "@composer ldap:down",
             "@composer ldap:up",
             "pnpm build",
-            "bash -c 'until nc -z 127.0.0.1 3389; do sleep 1; done'",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
             "@php artisan config:clear --ansi",
-            "@php artisan key:generate --ansi --env=dusk",
-            "bash -c 'npx concurrently -c \"#93c5fd,#c4b5fd\" \"php artisan serve --env=dusk\" \"php artisan dusk --without-tty\" --names=server,dusk --kill-others --success=first; EXIT=$?; composer ldap:down; exit $EXIT'"
+            "bash tests/run-browser-coverage.sh"
+        ],
+        "test-browser:watch": [
+            "Composer\\Config::disableProcessTimeout",
+            "@composer ldap:down",
+            "@composer ldap:up",
+            "pnpm build",
+            "bash -c 'until ldapsearch -H ldap://127.0.0.1:1389 -D \"cn=administrator,dc=test,dc=local\" -w Passw0rd -b \"dc=test,dc=local\" \"(objectClass=*)\" > /dev/null 2>&1; do echo \"Waiting for LDAP...\"; sleep 2; done'",
+            "@php artisan config:clear --ansi",
+            "bash -c 'headed=1 bash tests/run-browser-coverage.sh; EXIT=$?; composer ldap:down; exit $EXIT'"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
@@ -122,6 +140,14 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4hy6-m98j-dz9f": "Laravel's advisory is fixed before v13.46.0, but its Composer version range falsely matches this release.",
+                    "PKSA-8qx3-n5y5-vvnd": "Laravel's advisory is limited to versions before v12.1.1 and does not affect v13.46.0."
+                }
+            }
         }
     },
     "minimum-stability": "stable",

@@ -19,17 +19,19 @@
 
         <exclude>
             <file>./app/Providers/TelescopeServiceProvider.php</file>
-            <file>./app/Providers/AppServiceProvider.php</file>
-        </exclude>
+	    <file>./app/Providers/AppServiceProvider.php</file>
+	    <directory>./app/Reports/ReportDocuments</directory>
+	</exclude>
+
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
-        <env name="BCRYPT_ROUNDS" value="12"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value="database/test_database.sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

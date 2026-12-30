@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Services\Logger;
+use App\Services\LoggerService as Logger;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

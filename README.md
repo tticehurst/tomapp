@@ -4,7 +4,7 @@
 &nbsp;
 [![Laravel Tests](https://github.com/tticehurst/tomapp/actions/workflows/tests.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/tests.yml)
 &nbsp;
-[![Larastan](https://github.com/tticehurst/tomapp/actions/workflows/larastan.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/larastan.yml)
+[![Audit and Lint](https://github.com/tticehurst/tomapp/actions/workflows/auditlint.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/auditlint.yml)
 &nbsp;
 [![Docker Smoke Test](https://github.com/tticehurst/tomapp/actions/workflows/docker-test.yml/badge.svg)](https://github.com/tticehurst/tomapp/actions/workflows/docker-test.yml)
 
@@ -20,7 +20,7 @@
 
 # Deploy
 
-To deploy the app pull down the git repo and fill out the fields in the `compose.yaml` file.
+To deploy the app pull down the git repo and create a `.env` file next to `compose.yaml` (it is gitignored) containing `APP_KEY` and `APP_URL`.
 
 Fill out `APP_KEY=` with an app key generated from `php artisan key:generate --show`
 
