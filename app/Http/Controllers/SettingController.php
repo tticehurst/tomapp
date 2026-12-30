@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use App\Models\SettingCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use App\Models\Setting;
+use App\Support\SettingField;
+use Illuminate\Support\Facades\DB;
 class SettingController extends Controller
 {
     /**
@@ -41,6 +44,55 @@ class SettingController extends Controller
         return view("settings.settings", compact("categories", "user"));
     }
 
+    public function indexCategory(Request $request, SettingCategory $category): View
+    {
+        abort_unless(!empty($category->permissions) && $request->user()->can($category->permissions), 403);
+
+        return view("settings.category", [
+            "user" => $request->user(),
+            "category" => $category,
+            "settings" => $category->settings
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $settings = Setting::whereIn("key", array_keys((array) $request->input("settings", [])))->get();
+
+        $categories = SettingCategory::whereKey($settings->pluck("setting_category_id"))->get()->keyBy("id");
+
+        foreach ($settings as $setting) {
+            $permissions = $categories->get($setting->setting_category_id)?->permissions;
+
+            if (\is_string($permissions)) {
+                $permissions = json_decode($permissions, true);
+            }
+
+            abort_if(empty($permissions), 403);
+            abort_unless($request->user()->can($permissions), 403);
+        }
+
+        $validated = $request->validate(SettingField::rules($settings));
+
+        DB::transaction(function () use ($settings, $validated, $request) {
+            foreach ($settings as $setting) {
+                if (!\array_key_exists($setting->key, $validated["settings"])) {
+                    continue;
+                }
+
+                $value = $validated["settings"][$setting->key] ?? "";
+
+                $setting->value = \is_array($value) ? json_encode($value) : $value;
+
+                if ($setting->isDirty("value")) {
+                    $setting->updated_by = $request->user()->id;
+                    $setting->save();
+                }
+            }
+        });
+
+        return back()->with("success", "Settings saved.");
+    }
     /**
      * Display the specified resource.
      */
@@ -73,14 +125,6 @@ class SettingController extends Controller
      * Show the form for editing the specified resource.
      */
     public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
     {
         //
     }
