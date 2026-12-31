@@ -7,8 +7,10 @@
 
             <div class="flex flex-col gap-6" x-data="{ editMode: false, permEdit: false, roomEdit: false }">
                 <x-profile.overview :user="$user" :domain="$domain" />
-                <x-profile.actions />
-                <x-profile.edit :user="$user" />
+                <x-profile.actions :user="$user" />
+                @if (auth()->user() === $user)
+                    <x-profile.edit :user="$user" />
+                @endif
 
                 @if (auth()->user()->can("settings:users"))
                     <x-profile.roles :user="$user" :roles="$roles" />

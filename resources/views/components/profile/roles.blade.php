@@ -9,7 +9,7 @@
             <div class="mb-4 flex items-center justify-between">
                 <h3 class="flex items-center gap-2 text-lg font-bold">Edit Roles</h3>
             </div>
-            <form method="POST" action="{{ route('admin.user.roles', $user) }}" x-data="{ submittingP: false }" x-on:submit="submittingP = true">
+            <form method="POST" action="{{ route('settings.users.updateRoles', $user) }}" x-data="{ submittingP: false }" x-on:submit="submittingP = true">
                 @csrf
                 @method ("PATCH")
 

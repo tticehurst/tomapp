@@ -66,7 +66,7 @@ class SecurityHardeningTest extends TestCase
         $target = User::factory()->create(["ldap" => false]);
 
         $this->actingAs($delegate)
-            ->patch(route("admin.user.roles", $target), ["roles" => []])
+            ->patch(route("settings.users.updateRoles", $target), ["roles" => []])
             ->assertForbidden();
     }
 

@@ -29,6 +29,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $setting_category_id
  * @property-read \App\Models\SettingCategory|null $category
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereSettingCategoryId($value)
+ * @property int $allow_custom
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Setting whereAllowCustom($value)
  * @mixin \Eloquent
  */
 #[Fillable(["key", "value", "updated_by"])]

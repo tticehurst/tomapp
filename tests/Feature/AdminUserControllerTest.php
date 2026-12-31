@@ -21,7 +21,7 @@ class AdminUserControllerTest extends TestCase
         $roleId = Role::where("name", "lecturer")->first()->id;
 
         if ($userAdmin instanceof User && $userNormal instanceof User) {
-            $this->actingAs($userAdmin)->patch(route("admin.user.roles", $userNormal), [
+            $this->actingAs($userAdmin)->patch(route("settings.users.updateRoles", $userNormal), [
                 "roles" => [$roleId]
             ]);
 
@@ -36,7 +36,7 @@ class AdminUserControllerTest extends TestCase
         $startingRoleIds = $userNormal->roles->pluck("id")->toArray();
 
         if ($userAdmin instanceof User && $userNormal instanceof User) {
-            $this->actingAs($userAdmin)->patch(route("admin.user.roles", $userNormal), [
+            $this->actingAs($userAdmin)->patch(route("settings.users.updateRoles", $userNormal), [
                 "roles" => []
             ]);
 
@@ -49,7 +49,7 @@ class AdminUserControllerTest extends TestCase
         $userAdmin = User::factory()->create()->assignRole("admin");
 
         if ($userAdmin instanceof User) {
-            $this->actingAs($userAdmin)->patch(route("admin.user.roles", parameters: $userAdmin), [
+            $this->actingAs($userAdmin)->patch(route("settings.users.updateRoles", parameters: $userAdmin), [
                 "roles" => []
             ]);
 

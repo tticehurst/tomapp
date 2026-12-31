@@ -17,9 +17,13 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class ProfileUserController extends Controller
 {
-    public function show(): View
+    public function index(?int $userId = null): View
     {
-        $user = Auth::user();
+        $user =
+            isset($userId) && Auth::user()->hasPermissionTo("settings:users")
+                ? User::findOrFail($userId)
+                : Auth::user();
+
         $domain = DomainController::first()->dnsDomain;
         $rooms = Room::all();
 

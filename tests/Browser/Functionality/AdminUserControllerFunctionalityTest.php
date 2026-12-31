@@ -66,7 +66,7 @@ describe("admin user controller functionality", function () {
     it("keeps the first user in the admin role when no roles are submitted", function () {
         $admin = User::where("email", "admin.user.controller@example.com")->firstOrFail();
 
-        $this->patch(route("admin.user.roles", $admin), [])->assertSessionHas("success");
+        $this->patch(route("settings.users.updateRoles", $admin), [])->assertSessionHas("success");
 
         expect((int) $admin->id)
             ->toBe(1)

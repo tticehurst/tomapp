@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DomainController;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use App\Models\SettingCategory;
@@ -11,6 +12,7 @@ use Illuminate\Support\Collection;
 use App\Models\Setting;
 use App\Support\SettingField;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 class SettingController extends Controller
 {
     /**
@@ -93,6 +95,7 @@ class SettingController extends Controller
 
         return back()->with("success", "Settings saved.");
     }
+
     /**
      * Display the specified resource.
      */

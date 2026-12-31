@@ -10,6 +10,7 @@ use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SettingControllerLdap;
 use App\Http\Controllers\SettingControllerSecurity;
+use App\Http\Controllers\SettingControllerUser;
 use App\Http\Controllers\SetupController;
 use App\Http\Middleware\CheckPermissionFromArray;
 use App\Ldap\LdapUser;
@@ -82,9 +83,19 @@ Route::middleware(["auth", "verified", "permission:access:settings"])->group(
 
         Route::middleware(CheckPermissionFromArray::using(SettingCategory::class, "users"))->group(
             fn() => [
-                Route::get("/settings/users", [SettingController::class, "index"])->name("settings.users"),
-                Route::patch("/settings/users/{user}", [SettingController::class, "update"])->name(
-                    "settings.users.update"
+                Route::get("/settings/users", [SettingControllerUser::class, "index"])->name("settings.users"),
+                Route::get("/settings/users/{user}", [ProfileUserController::class, "index"])->name(
+                    "settings.users.user"
+                ),
+                Route::delete("/settings/users/{user}", [SettingControllerUser::class, "destroy"])->name(
+                    "settings.users.destroy"
+                ),
+                Route::patch("/settings/users/updateRooms/{user}", [
+                    SettingControllerUser::class,
+                    "updateUserRooms"
+                ])->name("settings.users.updateUser"),
+                Route::patch("/settings/users/updateRoles/{user}", [SettingControllerUser::class, "updateRoles"])->name(
+                    "settings.users.updateRoles"
                 )
             ]
         ),
@@ -99,17 +110,6 @@ Route::middleware(["auth", "verified", "permission:access:logs"])->group(
 
 Route::middleware(["auth", "verified", "role_or_permission:admin"])->group(
     fn() => [
-        // Route::get("/admin", [AdminUserController::class, "index"])->name("admin"),
-        // Route::patch("admin/settings", [AdminSettingController::class, "update"])->name("admin.settings.update"),
-
-        // // Route::patch("admin/ldap", [AdminSettingController::class, "updateLdap"])->name("admin.ldap.update"),
-
-        // Route::resource("admin/user", AdminUserController::class)
-        //     ->only(["edit", "destroy"])
-        //     ->names("admin.user"),
-
-        // Route::patch("admin/user/{user}/roles", [AdminUserController::class, "updateRoles"])->name("admin.user.roles"),
-
         Route::get("/register", [RegisterController::class, "index"])->name("register"),
         Route::post("/register", [RegisterController::class, "store"])
     ]
@@ -121,10 +121,6 @@ Route::middleware(["auth", "verified", "role_or_permission:admin|settings:users"
     ]
 );
 
-// Route::middleware(["auth", "verified", "permission:access inventory"])->group(
-//     fn() => [Route::get("/inventory", fn() => view("inventory.inventory"))->name("inventory")]
-// );
-
 Route::middleware(["auth", "verified", "permission:access:reports"])->group(
     fn() => [
         Route::get("/reports", [ReportsController::class, "index"])->name("reports.index"),
@@ -135,53 +131,7 @@ Route::middleware(["auth", "verified", "permission:access:reports"])->group(
 
 Route::middleware(["auth", "verified"])->group(
     fn() => [
-        Route::get("/profile", [ProfileUserController::class, "show"])->name("profile"),
+        Route::get("/profile", [ProfileUserController::class, "index"])->name("profile"),
         Route::patch("/profile/{user}", [ProfileUserController::class, "update"])->name("profile.update")
     ]
 );
-
-if (app()->isLocal()) {
-    Route::get(
-        "/debug/db",
-        fn() => [
-            "db_database" => config("database.connections.sqlite.database"),
-            "session_driver" => config("session.driver"),
-            "can_write" => is_writable(dirname(config("database.connections.sqlite.database")))
-        ]
-    );
-
-    Route::get(
-        "/debug/opcache",
-        fn() => [
-            "opcache_enabled" => function_exists("opcache_get_status") && opcache_get_status()["opcache_enabled"],
-            "opcache_cache_full" => function_exists("opcache_get_status") && opcache_get_status()["cache_full"]
-        ]
-    );
-
-    Route::get("/debug/logs", fn() => Log::all());
-
-    Route::get(
-        "/debug/ldap/users",
-        fn() => LdapUser::all()->map(
-            fn($user) => [
-                "name" => $user->getName(),
-                "mail" => $user->getFirstAttribute("mail"),
-                "department" => $user->getFirstAttribute("department"),
-                "title" => $user->getFirstAttribute("title"),
-                "names" => [
-                    "cn" => $user->getFirstAttribute("cn"),
-                    "uid" => $user->getFirstAttribute("uid"),
-                    "samaccountname" => $user->getFirstAttribute("samaccountname"),
-                    "name" => $user->getFirstAttribute("name")
-                ]
-            ]
-        )
-    );
-
-    Route::get("/debug/ldap/rooms", fn() => DomainController::first()->getRooms());
-
-    Route::get(
-        "/debug/ldap",
-        fn() => json_decode(json_encode(DomainController::first()->query()->get(), JSON_INVALID_UTF8_SUBSTITUTE), true)
-    );
-}

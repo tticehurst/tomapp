@@ -51,7 +51,7 @@
                                 <span class="text-base-content/30 text-[10px]">#{{ $log->id }}</span>
                                 <span class="badge badge-outline h-4 min-h-0 px-1.5 text-[10px] uppercase opacity-70"> {{ $log->action }} </span>
                                 @if (isset($log->actor->id))
-                                    <a class="text-primary underline" href="{{ route('admin.user.edit', $log->actor->id) }}"> {{ $log->actor->name }} </a>
+                                    <a class="text-primary underline" href="{{ route('settings.users.user', $log->actor->id) }}"> {{ $log->actor->name }} </a>
                                 @else
                                     <span class="text-base-content/50 line-through">Deleted User</span>
                                 @endif
@@ -62,7 +62,7 @@
                                 @endif
 
                                 @if ($log->target_user_id)
-                                    <a href="{{ route('admin.user.edit', $log->target_user_id) }}" class="text-base-content/60 underline"> {{ $log->targetUser->name }} </a>
+                                    <a href="{{ route('settings.users.user', $log->target_user_id) }}" class="text-base-content/60 underline"> {{ $log->targetUser->name }} </a>
                                 @endif
                             </div>
 
