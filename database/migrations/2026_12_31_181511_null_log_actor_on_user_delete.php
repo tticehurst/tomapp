@@ -8,7 +8,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table("logs", function (Blueprint $table) {
-            $table->dropForeign("logs_actor_id_foreign");
+            $table->dropForeign(["actor_id"]);
         });
 
         Schema::table("logs", function (Blueprint $table) {
@@ -24,7 +24,10 @@ return new class extends Migration {
     {
         // actor_id stays nullable, as deleted users will have left NULLs behind
         Schema::table("logs", function (Blueprint $table) {
-            $table->dropForeign("logs_actor_id_foreign");
+            $table->dropForeign(["actor_id"]);
+        });
+
+        Schema::table("logs", function (Blueprint $table) {
             $table->foreign("actor_id")->references("id")->on("users");
         });
     }
