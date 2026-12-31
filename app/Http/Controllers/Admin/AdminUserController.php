@@ -142,7 +142,7 @@ class AdminUserController extends Controller
             $user->delete();
 
             return redirect()
-                ->route("admin")
+                ->route("settings")
                 ->with("success", "User deleted successfully. ({$user->name})");
         }
     }

@@ -125,14 +125,14 @@ describe("admin user controller functionality", function () {
         $target = User::factory()->create();
 
         $this->from("/admin")
-            ->delete(route("admin.user.destroy", $admin))
+            ->delete(route("settings.users.destroy", $admin))
             ->assertSessionHasErrors([
                 "error" => "You cannot delete your own account."
             ]);
 
         $this->from("/admin")
-            ->delete(route("admin.user.destroy", $target))
-            ->assertRedirect(route("admin"))
+            ->delete(route("settings.users.destroy", $target))
+            ->assertRedirect(route("settings"))
             ->assertSessionHas("success", "User deleted successfully. ({$target->name})");
 
         $this->assertDatabaseMissing("users", ["id" => $target->id]);

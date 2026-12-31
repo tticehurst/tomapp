@@ -70,7 +70,7 @@ class AdminUserControllerTest extends TestCase
             $this->actingAs($userAdmin);
         }
 
-        $response = $this->get(route("admin", ["q" => "User"]));
+        $response = $this->get(route("settings.users", ["q" => "User"]));
 
         $response->assertStatus(200);
 
@@ -94,8 +94,8 @@ class AdminUserControllerTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->delete(route("admin.user.destroy", $target))
-            ->assertRedirect(route("admin"))
+            ->delete(route("settings.users.destroy", $target))
+            ->assertRedirect(route("settings.users"))
             ->assertSessionHas("success", "User deleted successfully. ({$target->name})");
 
         $this->assertDatabaseMissing("users", ["id" => $target->id]);

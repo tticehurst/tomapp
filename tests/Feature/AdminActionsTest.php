@@ -38,8 +38,8 @@ class AdminActionsTest extends TestCase
             "password" => bcrypt("password")
         ]);
 
-        $response = $this->delete(route("admin.user.destroy", $userToDelete->id));
-        $response->assertRedirectToRoute("admin");
+        $response = $this->delete(route("settings.users.destroy", $userToDelete->id));
+        $response->assertRedirectToroute("settings.users");
         $response->assertSessionHas("success", "User deleted successfully. ({$userToDelete->name})");
     }
 
@@ -48,7 +48,7 @@ class AdminActionsTest extends TestCase
         $adminUser = $this->loginAsAdmin();
         $this->assertAuthenticated();
 
-        $response = $this->delete(route("admin.user.destroy", $adminUser->id));
+        $response = $this->delete(route("settings.users.destroy", $adminUser->id));
         $response->assertRedirectBackWithErrors(["error" => "You cannot delete your own account."]);
     }
 
@@ -57,7 +57,7 @@ class AdminActionsTest extends TestCase
         $adminUser = $this->loginAsAdmin();
         $this->assertAuthenticatedAs($adminUser);
 
-        $this->get(route("admin.user.edit", $adminUser))
+        $this->get(route("settings.users.user", $adminUser))
             ->assertOk()
             ->assertViewIs("profile.profile")
             ->assertViewHas("user", $adminUser);
@@ -72,13 +72,13 @@ class AdminActionsTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
 
-        $this->get(route("admin.user.edit", $user))->assertStatus(403);
+        $this->get(route("settings.users.user", $user))->assertStatus(403);
     }
 
     public function test_guest_cannot_view_edit_user_page(): void
     {
         $user = User::factory()->createOne();
 
-        $this->get(route("admin.user.edit", $user))->assertRedirectToRoute("login");
+        $this->get(route("settings.users.user", $user))->assertRedirectToRoute("login");
     }
 }

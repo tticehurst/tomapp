@@ -60,6 +60,6 @@ class AdminSettingController extends Controller
             }
         });
 
-        return redirect()->route("admin")->with("success", "Settings updated.");
+        return redirect()->route("settings")->with("success", "Settings updated.");
     }
 }

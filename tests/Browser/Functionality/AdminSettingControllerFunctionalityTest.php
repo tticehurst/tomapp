@@ -161,7 +161,7 @@ describe("LDAP settings", function () {
             "skip_certificate_verification" => true
         ];
 
-        $this->patch(route("admin.ldap.update"), [
+        $this->patch(route("settings.ldap.update"), [
             ...$payload,
             "use_tls" => true,
             "use_starttls" => true
@@ -169,11 +169,11 @@ describe("LDAP settings", function () {
             "use_tls" => "Choose either LDAPS or StartTLS, not both."
         ]);
 
-        $this->patch(route("admin.ldap.update"), $payload)->assertSessionHasErrors([
+        $this->patch(route("settings.ldap.update"), $payload)->assertSessionHasErrors([
             "use_tls" => "Select either LDAPS or StartTLS."
         ]);
 
-        $this->patch(route("admin.ldap.update"), [
+        $this->patch(route("settings.ldap.update"), [
             ...$payload,
             "port" => 70000,
             "use_tls" => true
