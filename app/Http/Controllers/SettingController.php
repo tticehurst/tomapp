@@ -26,10 +26,6 @@ class SettingController extends Controller
             ->orderBy("sort_order")
             ->get()
             ->filter(static function (mixed $category) use ($user): bool {
-                if (!($category instanceof SettingCategory)) {
-                    return false;
-                }
-
                 $permissions = $category->permissions;
 
                 if (!\is_array($permissions)) {
@@ -37,9 +33,7 @@ class SettingController extends Controller
                 }
 
                 foreach ($permissions as $permission) {
-                    if (\is_string($permission) &&
-                        ($user?->hasPermissionTo($permission, "web") ?? false)
-                    ) {
+                    if (\is_string($permission) && ($user?->hasPermissionTo($permission, "web") ?? false)) {
                         return true;
                     }
                 }
@@ -70,10 +64,6 @@ class SettingController extends Controller
 
         foreach ($settings as $setting) {
             $permissions = $categories->get($setting->setting_category_id)?->permissions;
-
-            if (\is_string($permissions)) {
-                $permissions = json_decode($permissions, true);
-            }
 
             abort_if(empty($permissions), 403);
             abort_unless($request->user()->can($permissions), 403);
