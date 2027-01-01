@@ -88,7 +88,7 @@ class SettingControllerUser extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
-        if ($user->id === Auth::user()->id) {
+        if ((int) $user->id === (int) Auth::id()) {
             return back()->withErrors(["error" => "You cannot delete your own account."]);
         } else {
             $user->delete();

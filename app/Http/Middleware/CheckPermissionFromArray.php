@@ -25,12 +25,29 @@ class CheckPermissionFromArray
         abort_unless($user !== null, 401);
 
         $record = $model::query()->where($column, $value)->firstOrFail();
-        $permissions = collect($record->permissions);
+        $permissions = $record->getAttribute("permissions");
+        $permissions = \is_array($permissions) ? array_values($permissions) : [];
         $check = fn(string $permission) => $user->checkPermissionTo($permission, "web");
 
-        $allowed = filter_var($all, FILTER_VALIDATE_BOOLEAN)
-            ? $permissions->isNotEmpty() && $permissions->every($check)
-            : $permissions->contains($check);
+        $allowed = false;
+        foreach ($permissions as $permission) {
+            if (!\is_string($permission)) {
+                continue;
+            }
+
+            $permissionAllowed = $check($permission);
+            if (filter_var($all, FILTER_VALIDATE_BOOLEAN)) {
+                if (!$permissionAllowed) {
+                    $allowed = false;
+                    break;
+                }
+
+                $allowed = true;
+            } elseif ($permissionAllowed) {
+                $allowed = true;
+                break;
+            }
+        }
 
         abort_unless($allowed, 403, "You do not have permission to access this page.");
 

@@ -191,4 +191,29 @@ class ProfileUserControllerTest extends TestCase
         $target->refresh();
         $this->assertTrue(password_verify("old-password", $target->password));
     }
+
+    public function test_empty_profile_icon_is_replaced_with_default(): void
+    {
+        $user = User::factory()->create([
+            "ldap" => false,
+            "profile_icon" => "https://avatars.laravel.cloud/old-icon"
+        ]);
+
+        if ($user instanceof User) {
+            $this->actingAs($user);
+        }
+
+        $response = $this->patch(route("profile.update", $user), [
+            "name" => $user->name,
+            "email" => $user->email,
+            "profile_icon" => "",
+            "password" => null
+        ]);
+
+        $response->assertRedirectBackWithoutErrors();
+        $response->assertSessionHas("success", "Profile updated successfully!");
+
+        $user->refresh();
+        $this->assertEquals("https://avatars.laravel.cloud/{$user->email}", $user->profile_icon);
+    }
 }

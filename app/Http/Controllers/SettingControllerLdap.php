@@ -11,6 +11,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use LdapRecord\Auth\BindException;
+use LdapRecord\ConnectionException;
+use LdapRecord\LdapRecordException;
 
 class SettingControllerLdap extends Controller
 {

@@ -68,4 +68,36 @@ class NewLdapConnectionTest extends TestCase
         $this->assertCount(1, $directory["identifiers"]);
         $this->assertCount(1, $directory["emails"]);
     }
+
+    public function test_get_user_identifiers_for_openldap(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $query = $this->createMock(Builder::class);
+
+        $connection->expects($this->once())->method("query")->willReturn($query);
+        $query->expects($this->once())->method("where")->willReturnSelf();
+        $query->expects($this->once())->method("recursive")->willReturnSelf();
+        $query
+            ->expects($this->once())
+            ->method("get")
+            ->with(["objectguid", "entryuuid", "mail"])
+            ->willReturn([
+                [
+                    "entryuuid" => ["user-id"],
+                    "mail" => ["user@example.test"]
+                ],
+                [
+                    "entryuuid" => ["user-id"],
+                    "mail" => [""]
+                ],
+                [
+                    "mail" => ["other@example.test"]
+                ]
+            ]);
+
+        $directory = NewLdapConnection::getUserIdentifiers($connection, "openldap");
+
+        $this->assertSame(["user-id"], $directory["identifiers"]);
+        $this->assertSame(["user@example.test", "other@example.test"], $directory["emails"]);
+    }
 }

@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
  * @property string $name
  * @property string $icon
  * @property int $sort_order
- * @property string $permissions
+ * @property array<int, string>|null $permissions
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Setting> $settings
  * @property-read int|null $settings_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SettingCategory newModelQuery()

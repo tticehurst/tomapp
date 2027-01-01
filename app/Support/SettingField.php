@@ -8,6 +8,9 @@ use Illuminate\Validation\Rule;
 
 final class SettingField
 {
+    /**
+     * @param array<string, string> $options
+     */
     public function __construct(
         public readonly string $key,
         public readonly string $label,
@@ -18,11 +21,26 @@ final class SettingField
         public readonly mixed $updatedAt
     ) {}
 
+    /**
+     * @param iterable<array-key, array<string, mixed>|object> $settings
+     * @return list<self>
+     */
     public static function collection(iterable $settings): array
     {
-        return collect($settings)->map(fn(array|object $item): self => self::from($item))->values()->all();
+        $fields = [];
+
+        foreach ($settings as $item) {
+            if (\is_array($item) || \is_object($item)) {
+                $fields[] = self::from($item);
+            }
+        }
+
+        return $fields;
     }
 
+    /**
+     * @param array<string, mixed>|object $item
+     */
     public static function from(array|object $item): self
     {
         $setting = $item instanceof Arrayable ? $item->toArray() : (array) $item;
@@ -56,6 +74,10 @@ final class SettingField
     }
 
     /** Validation rules built from the same data that draws the form. */
+    /**
+     * @param iterable<array-key, array<string, mixed>|object> $settings
+     * @return array<string, array<int, mixed>>
+     */
     public static function rules(iterable $settings, string $prefix = "settings"): array
     {
         $rules = [$prefix => ["required", "array"]];
@@ -92,6 +114,9 @@ final class SettingField
         return $on ? "1" : "0";
     }
 
+    /**
+     * @return list<array{value: string, label: string}>
+     */
     public function optionItems(): array
     {
         return collect($this->options)
@@ -100,6 +125,7 @@ final class SettingField
             ->all();
     }
 
+    /** @return array<string, string> */
     private static function options(mixed $entries): array
     {
         if (\is_string($entries)) {
@@ -121,6 +147,7 @@ final class SettingField
         return $options;
     }
 
+    /** @param array<string, string> $options */
     private static function isBooleanSet(array $options): bool
     {
         $keys = array_map(fn($key) => strtolower((string) $key), array_keys($options));

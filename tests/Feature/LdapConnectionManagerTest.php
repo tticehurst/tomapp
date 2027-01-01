@@ -104,4 +104,16 @@ class LdapConnectionManagerTest extends TestCase
 
         $this->assertSame($result, Cache::get($key));
     }
+
+    public function test_clear_cached_status_clears_ldap_connection_status(): void
+    {
+        Cache::flush();
+        Cache::put("ldap_connection_status", ["connected" => true], 60);
+
+        $this->assertEquals(["connected" => true], Cache::get("ldap_connection_status"));
+
+        LdapConnectionManager::clearCachedStatus();
+
+        $this->assertNull(Cache::get("ldap_connection_status"));
+    }
 }

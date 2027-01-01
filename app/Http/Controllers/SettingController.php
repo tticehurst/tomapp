@@ -18,7 +18,7 @@ class SettingController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): View
     {
         $user = auth()->user();
         /** @var Collection<int, SettingCategory> $categories */
@@ -36,10 +36,15 @@ class SettingController extends Controller
                     return false;
                 }
 
-                return collect($permissions)->contains(
-                    static fn(mixed $permission): bool => \is_string($permission) &&
+                foreach ($permissions as $permission) {
+                    if (\is_string($permission) &&
                         ($user?->hasPermissionTo($permission, "web") ?? false)
-                );
+                    ) {
+                        return true;
+                    }
+                }
+
+                return false;
             })
             ->values();
 
@@ -103,7 +108,7 @@ class SettingController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): void
     {
         //
     }
@@ -111,7 +116,7 @@ class SettingController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): void
     {
         //
     }
@@ -119,7 +124,7 @@ class SettingController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $id): void
     {
         //
     }
@@ -127,7 +132,7 @@ class SettingController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(string $id): void
     {
         //
     }
@@ -135,7 +140,7 @@ class SettingController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $id): void
     {
         //
     }
