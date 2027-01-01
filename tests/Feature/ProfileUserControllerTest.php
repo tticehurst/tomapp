@@ -216,4 +216,27 @@ class ProfileUserControllerTest extends TestCase
         $user->refresh();
         $this->assertEquals("https://avatars.laravel.cloud/{$user->email}", $user->profile_icon);
     }
+
+    public function test_if_profile_shows_other_user_when_selected_by_admin(): void
+    {
+        $user = User::factory()->create()->assignRole("admin");
+        $otherUser = User::factory()->create(["name" => "Other User"]);
+
+        $response = $this->actingAs($user)
+            ->get("/settings/users/{$otherUser->id}")
+            ->assertSuccessful();
+        $response->assertSee("Other User");
+    }
+
+    public function test_if_profile_shows_own_user_when_no_user_selected(): void
+    {
+        $user = User::factory()
+            ->create(["name" => "Self User"])
+            ->assignRole("admin");
+
+        $response = $this->actingAs($user)
+            ->get("/settings/users/{$user->id}")
+            ->assertSuccessful();
+        $response->assertSee("Self User");
+    }
 }
