@@ -8,6 +8,7 @@ use App\Models\SettingCategory;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class SettingCategoryTest extends TestCase
@@ -34,6 +35,31 @@ class SettingCategoryTest extends TestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame("allowed", $response->getContent());
+    }
+
+    public function test_all_permissions_are_required_by_default(): void
+    {
+        $category = SettingCategory::query()->where("slug", "ldap")->firstOrFail();
+        $category->permissions = ["settings:ldap", "settings:users"];
+        $category->save();
+
+        $user = User::factory()->create();
+        $user->givePermissionTo("settings:ldap");
+
+        $request = Request::create("/middleware-test");
+        $request->setUserResolver(fn() => $user);
+
+        try {
+            app(CheckPermissionFromArray::class)->handle(
+                $request,
+                fn(Request $request): Response => new Response("allowed"),
+                SettingCategory::class,
+                "ldap"
+            );
+            $this->fail("A user missing a required permission must be denied.");
+        } catch (HttpException $exception) {
+            $this->assertSame(403, $exception->getStatusCode());
+        }
     }
 
     public function test_setting_category_has_many_settings(): void

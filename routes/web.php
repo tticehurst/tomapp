@@ -117,7 +117,7 @@ Route::middleware(["auth", "verified", "role_or_permission:admin"])->group(
 
 Route::middleware(["auth", "verified", "role_or_permission:admin|settings:users"])->group(
     fn() => [
-        Route::patch("admin/user/{user}/rooms", [AdminUserController::class, "updateRooms"])->name("admin.user.rooms")
+        Route::patch("admin/user/{user}/rooms", [SettingControllerUser::class, "updateRooms"])->name("admin.user.rooms")
     ]
 );
 
