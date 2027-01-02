@@ -25,7 +25,7 @@ describe("log creation test", function () {
             ->fill("password", "password")
             ->click('[data-pest="login-submit"]')
             ->assertPathIsNot("/login")
-            ->navigate("/admin/logs")
+            ->navigate("/logs")
             ->assertSee("User logged in")
             ->assertNoJavaScriptErrors();
     });
@@ -40,7 +40,7 @@ describe("log creation test", function () {
             ->fill("password_confirmation", "password")
             ->click('[data-pest="register-submit"]')
             ->assertPathIsNot("/register")
-            ->navigate("/admin/logs")
+            ->navigate("/logs")
             ->assertSee("User registered")
             ->assertNoJavaScriptErrors();
     });
@@ -58,7 +58,7 @@ describe("log filter test", function () {
 
         expect($log->log_content)->toBe("This is a unique log content for testing search functionality.");
 
-        visit("/admin/logs")
+        visit("/logs")
             ->fill("q", "unique log content")
             ->keys('input[name="q"]', ["Enter"])
             ->assertSee("This is a unique log content for testing search functionality.")
@@ -71,7 +71,7 @@ describe("log filter test", function () {
 
         Log::factory()->create(["action" => "action_a", "log_content" => "Content for A"]);
         Log::factory()->create(["action" => "action_b", "log_content" => "Content for B"]);
-        visit("/admin/logs")
+        visit("/logs")
             ->assertSeeIn("ul.list", "Content for A")
             ->assertSeeIn("ul.list", "Content for B")
             ->click('[data-pest="log-action-dropdown"] [role="button"]')
