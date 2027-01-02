@@ -15,7 +15,7 @@
         "daisyui": "^5.7.50",
         "laravel-vite-plugin": "^3.0.0",
         "nanoid": ">=6.0.2",
-        "playwright": "^1.65.2",
+        "playwright": "^1.66.1",
         "postcss": ">=8.5.35",
         "prettier": "^3.10.3",
         "prettier-plugin-blade": "^3.3.3",
